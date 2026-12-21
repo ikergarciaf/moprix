@@ -139,6 +139,9 @@ moprix subdomains example.com
 # Escaneo completo estándar (los subdominios siguen siendo opcionales)
 moprix all example.com
 
+# Perfil profundo: puertos 1-1024 + puertos habituales y crawler web acotado
+moprix all example.com --profile deep -o informe-profundo.pdf
+
 # Incluir subdominios y exportar un informe PDF
 moprix all example.com --include-subdomains -o informe.pdf
 ```
@@ -150,7 +153,7 @@ moprix all example.com --include-subdomains -o informe.pdf
 | `-o FICHERO` | Guardar informe `.pdf`, `.html`, `.json` o `.md` |
 | `--json` | Imprimir JSON procesable por scripts |
 | `-p PUERTOS` | Seleccionar puertos, por ejemplo `22,80,443,8000-8100` |
-| `--threads N` | Configurar el número de trabajadores |
+| `--threads N` | Configurar el número de trabajadores |\n| `--profile standard/deep` | Perfil estándar o profundo en `all`; el profundo amplía puertos y ejecuta el crawler acotado |
 | `--timeout SEGUNDOS` | Tiempo máximo de conexión TCP; tiempo de espera HTTP en `crawl` |
 | `--max-pages N` | Máximo de páginas del crawler (1–500; por defecto 30) |
 | `--max-depth N` | Profundidad máxima de enlaces (0–10; por defecto 2) |

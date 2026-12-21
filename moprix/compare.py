@@ -119,7 +119,7 @@ def compare_reports(baseline: dict, current: dict) -> dict:
 
     old, new = section("tls")
     if old is not None:
-        fields = ("protocol", "cipher", "subject", "issuer", "not_after", "trusted", "days_left")
+        fields = ("protocol", "cipher", "subject", "issuer", "not_after", "trusted")
         for field in fields:
             if old.get(field) != new.get(field):
                 changes.append({"category": "TLS", "key": field, "status": "changed",

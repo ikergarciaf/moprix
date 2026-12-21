@@ -1,6 +1,6 @@
-# Contribuir a MopriX
+# Contribuir a moprix
 
-Gracias por tu interés en mejorar MopriX.
+Gracias por tu interés en mejorar moprix.
 
 ## Entorno de desarrollo
 

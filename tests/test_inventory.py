@@ -69,3 +69,28 @@ def test_inventory_csv_neutralises_spreadsheet_formula_cells():
     result = build_inventory(data)
     rows = list(csv.DictReader(io.StringIO(to_csv(result))))
     assert rows[0]["version"].startswith("'=")
+
+
+
+def test_inventory_cli_exports_csv_and_json(tmp_path, capsys):
+    from moprix import cli
+
+    report_path = tmp_path / "assessment.json"
+    report_path.write_text(json.dumps(sample_report()), encoding="utf-8")
+    csv_path = tmp_path / "assets.csv"
+    json_path = tmp_path / "assets.json"
+
+    assert cli.main(["inventory", str(report_path), "-o", str(csv_path), "-q"]) == 0
+    assert "hostname,role,addresses,port" in csv_path.read_text(encoding="utf-8")
+    assert cli.main(["inventory", str(report_path), "-o", str(json_path), "--json", "-q"]) == 0
+    exported = json.loads(json_path.read_text(encoding="utf-8"))
+    assert exported["summary"]["services"] == 2
+    capsys.readouterr()
+
+
+def test_inventory_cli_rejects_unsupported_output_extension(tmp_path):
+    from moprix import cli
+
+    report_path = tmp_path / "assessment.json"
+    report_path.write_text(json.dumps(sample_report()), encoding="utf-8")
+    assert cli.main(["inventory", str(report_path), "-o", str(tmp_path / "assets.xlsx"), "-q"]) == 2

@@ -185,18 +185,18 @@ El informe PDF es el formato recomendado para entregar resultados: incluye resum
 
 ### Monitorización programada
 
-Los scripts incluidos combinan el inventario JSON y la comparación de análisis para crear un flujo periódico de seguimiento de DNS/TLS y cambios de exposición. Cada ejecución guarda un análisis JSON con fecha, lo compara con la referencia anterior y genera un PDF de cambios. La primera ejecución establece la referencia y no genera comparación.
+Los scripts incluidos combinan los informes JSON y la comparación de análisis para crear un flujo periódico de seguimiento de DNS/TLS y cambios de exposición. Cada ejecución guarda un análisis JSON con fecha, lo compara con la referencia anterior y genera un PDF de cambios. La primera ejecución establece la referencia y no genera comparación.
 
 Linux / macOS:
 
 ```bash
-bash scripts/moprix-monitor.sh example.com ./monitor/example-com
+bash scripts/moprix-monitor.sh example.com ./moprix-monitor/example-com
 ```
 
 Para ejecutarlo entre semana a las 08:00, añade una entrada en `crontab -e` (sustituye las rutas por rutas absolutas):
 
 ```cron
-0 8 * * 1-5 /bin/bash /ruta/absoluta/moprix/scripts/moprix-monitor.sh example.com /ruta/absoluta/monitor/example-com
+0 8 * * 1-5 /bin/bash /ruta/absoluta/moprix/scripts/moprix-monitor.sh example.com /ruta/absoluta/moprix-monitor/example-com
 ```
 
 Windows PowerShell:

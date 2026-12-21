@@ -5,14 +5,14 @@ BASH = r"""_moprix() {
     cur="${COMP_WORDS[COMP_CWORD]}"
     prev="${COMP_WORDS[COMP_CWORD-1]}"
     if [ "$COMP_CWORD" -eq 1 ]; then
-        COMPREPLY=( $(compgen -W "quick ports headers subdomains tls web crawl all completion --version -h --help" -- "$cur") )
+        COMPREPLY=( $(compgen -W "quick ports headers subdomains tls web crawl all compare completion --version -h --help" -- "$cur") )
         return
     fi
     case "$prev" in
         -o|--output|-w|--wordlist) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
-        completion) COMPREPLY=( $(compgen -W "bash zsh" -- "$cur") ); return ;;
+        compare) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;\n        completion) COMPREPLY=( $(compgen -W "bash zsh" -- "$cur") ); return ;;
     esac
-    COMPREPLY=( $(compgen -W "-p --ports -t --timeout --threads --no-banner --insecure -w --wordlist --port -o --output --json -q --quiet --no-color --include-subdomains -h --help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "-p --ports -t --timeout --threads --no-banner --insecure -w --wordlist --port -o --output --json -q --quiet --no-color --include-subdomains --profile --max-pages --max-depth --max-requests --delay -h --help" -- "$cur") )
 }
 complete -F _moprix moprix
 """
@@ -28,7 +28,8 @@ _moprix() {
         'tls:TLS and certificate inspection'
         'web:Cookies, CORS and HTTP method checks'
         'crawl:Bounded same-origin web surface discovery'
-        'all:Run standard modules (subdomains opt-in)'
+        'all:Run standard or deep assessment (subdomains opt-in)'
+        'compare:Compare two saved JSON assessment reports'
         'completion:Print shell completion script'
     )
     _arguments -C '1:command:->cmd' '*::arg:->args'
@@ -38,7 +39,7 @@ _moprix() {
             ;;
         args)
             _arguments \
-                '--include-subdomains[include DNS subdomain discovery]' \
+                '--include-subdomains[include DNS subdomain discovery]' \\\n                '--profile[standard or deep assessment profile]' \\
                 '--max-pages[maximum URLs to visit]' \
                 '--max-depth[maximum link depth]' \
                 '--max-requests[hard HTTP request budget]' \

@@ -190,7 +190,7 @@ Los scripts incluidos combinan los informes JSON y la comparación de análisis 
 Linux / macOS:
 
 ```bash
-bash scripts/moprix-monitor.sh example.com ./moprix-monitor/example-com
+bash scripts/moprix-monitor.sh example.com ./moprix-monitor/example-com 80,443,8080
 ```
 
 Para ejecutarlo entre semana a las 08:00, añade una entrada en `crontab -e` (sustituye las rutas por rutas absolutas):
@@ -211,7 +211,7 @@ Crea una tarea en el Programador de tareas de Windows que ejecute `powershell.ex
 -NoProfile -File "C:\moprix\scripts\moprix-monitor.ps1" -Target "example.com" -OutputDirectory "C:\moprix-monitor\example-com"
 ```
 
-Los scripts activan explícitamente el descubrimiento de subdominios mediante wordlist para poder comparar cambios DNS. Esto genera consultas DNS para las entradas incluidas; utilízalos únicamente cuando el dominio raíz y los subdominios descubiertos estén cubiertos por autorización escrita. Ejecutan el perfil estándar, por lo que la cobertura TCP se limita a los puertos comunes de moprix. Mantén el directorio de resultados en privado, ya que los informes pueden contener detalles de infraestructura. Una diferencia detectada es una observación que debe revisarse, no necesariamente una vulnerabilidad.
+Puedes añadir una lista de puertos TCP como tercer argumento del script para incluir puertos no habituales (por ejemplo, `80,443,8080`). Los scripts activan explícitamente el descubrimiento de subdominios mediante wordlist para poder comparar cambios DNS. Esto genera consultas DNS para las entradas incluidas; utilízalos únicamente cuando el dominio raíz y los subdominios descubiertos estén cubiertos por autorización escrita. Ejecutan el perfil estándar, por lo que la cobertura TCP se limita a los puertos comunes de moprix. Mantén el directorio de resultados en privado, ya que los informes pueden contener detalles de infraestructura. Una diferencia detectada es una observación que debe revisarse, no necesariamente una vulnerabilidad.
 
 ### Comparar dos análisis
 

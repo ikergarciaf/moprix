@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added reproducible installation instructions pinned to the current release and clarified how to upgrade to a selected tag.
+- Added structured GitHub issue forms and a pull request template to improve bug reports, feature proposals and review quality.
+- Corrected the Spanish contribution guide's project branding.
 - Added scheduled dependency updates and automated Python dependency and CodeQL security checks.
 - Documented semantic versioning and the release checklist for repeatable, verifiable releases.
 

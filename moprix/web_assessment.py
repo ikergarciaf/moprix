@@ -86,9 +86,7 @@ def _cookie_findings(headers, is_https: bool) -> list[dict]:
                 # A JavaScript-readable CSRF token is a common framework pattern;
                 # HttpOnly should be assessed against the application's CSRF design.
                 csrf_cookie = any(token in name.lower() for token in ("xsrf", "csrf", "anti_forgery", "antiforgery"))
-                severity = "medium" if "Secure" in missing else "low"
-                if "HttpOnly" in missing and not csrf_cookie:
-                    severity = max((severity, "low"), key=lambda level: {"low": 1, "medium": 2}.get(level, 0))
+                severity = "medium" if "Secure" in missing or ("HttpOnly" in missing and not csrf_cookie) else "low"
                 detail = "Cookie '{}' is missing: {}.".format(name, ", ".join(missing))
                 if csrf_cookie and "HttpOnly" in missing:
                     detail += " Client-side readability may be intentional for CSRF-token patterns; validate the framework's token flow before treating this as a weakness."

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 
 - Added `moprix compare` to compare saved JSON assessments, tracking changes in TCP ports, DNS subdomains, web pages/forms/parameters/resources, technology clues, HTTP configuration and TLS metadata.
 - Added standard and deep combined profiles; deep mode expands TCP coverage and runs the bounded same-origin crawler when a web service is detected.

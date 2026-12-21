@@ -151,6 +151,10 @@ moprix all example.com
 # Deep profile: ports 1-1024 plus common ports and a bounded web crawl
 moprix all example.com --profile deep -o deep-report.pdf
 
+# Separate PDF deliverables for management and technical teams
+moprix all example.com --report-mode executive -o executive.pdf
+moprix all example.com --report-mode technical -o technical.pdf
+
 # Include subdomains and export a PDF report
 moprix all example.com --include-subdomains -o report.pdf
 ```
@@ -163,6 +167,7 @@ moprix all example.com --include-subdomains -o report.pdf
 | `--json` | Print machine-readable JSON to stdout |
 | `-p PORTS` | Select ports, e.g. `22,80,443,8000-8100` |
 | `--threads N` | Set worker count |\n| `--profile standard/deep` | Standard or deep `all` profile; deep expands port coverage and runs a bounded crawler |
+| `--report-mode executive/technical/full` | Choose PDF content; full is the default |
 | `--timeout SECONDS` | TCP connection timeout; HTTP timeout for `crawl` |
 | `--max-pages N` | Maximum crawler pages (1–500; default 30) |
 | `--max-depth N` | Maximum crawler link depth (0–10; default 2) |

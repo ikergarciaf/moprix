@@ -31,6 +31,31 @@ def _origin(url: str) -> tuple[str, str, int]:
 
 
 def _normalise(url: str, base: str | None = None) -> str | None:
+    """Return a canonical HTTP(S) URL, ignoring malformed links safely.
+
+    URLs are frequently supplied by remote HTML, robots.txt and sitemap files.
+    A malformed authority (for example, an invalid port or IPv6 literal) must
+    not abort the entire crawl.
+    """
+    try:
+        absolute = urllib.parse.urljoin(base or "", url.strip())
+        p = urllib.parse.urlsplit(absolute)
+        scheme = p.scheme.lower()
+        host_value = p.hostname
+        port = p.port
+        if scheme not in ("http", "https") or not host_value:
+            return None
+        if p.username or p.password:
+            return None
+        if port is not None and not 1 <= port <= 65535:
+            return None
+        host = host_value.lower().rstrip(".")
+        netloc = f"[{host}]" if ":" in host else host
+        if port is not None and port != (443 if scheme == "https" else 80):
+            netloc += f":{port}"
+        path = urllib.parse.quote(
+            urllib.parse.unquote(p.path or "/"),
+            safe="/%:@!def _normalise(url: str, base: str | None = None) -> str | None:
     absolute = urllib.parse.urljoin(base or "", url.strip())
     p = urllib.parse.urlsplit(absolute)
     if p.scheme.lower() not in ("http", "https") or not p.hostname:
@@ -46,7 +71,17 @@ def _normalise(url: str, base: str | None = None) -> str | None:
     pairs = [(k, v) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True)
              if k.lower() not in TRACKING_PARAMS]
     query = urllib.parse.urlencode(pairs, doseq=True)
-    return urllib.parse.urlunsplit((p.scheme.lower(), netloc, path, query, ""))
+    return urllib.parse.urlunsplit((p.scheme.lower(), netloc, path, query, ""))'()*+,;=-._~",
+        )
+        pairs = [
+            (key, value)
+            for key, value in urllib.parse.parse_qsl(p.query, keep_blank_values=True)
+            if key.lower() not in TRACKING_PARAMS
+        ]
+        query = urllib.parse.urlencode(pairs, doseq=True)
+        return urllib.parse.urlunsplit((scheme, netloc, path, query, ""))
+    except (ValueError, UnicodeError):
+        return None
 
 
 class _PageParser(HTMLParser):

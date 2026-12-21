@@ -68,18 +68,27 @@ def compare_reports(baseline: dict, current: dict) -> dict:
 
     old, new = section("ports")
     if old is not None:
+        if old.get("ip") != new.get("ip"):
+            changes.append({"category": "TCP scan", "key": "resolved address", "status": "changed", "before": old.get("ip"), "after": new.get("ip")})
         _diff_maps("TCP port", _index(old.get("open_ports"), lambda x: x.get("port")),
                    _index(new.get("open_ports"), lambda x: x.get("port")), changes)
+        if old.get("ip") != new.get("ip"):
+            changes.append({"category": "TCP scan", "key": "resolved address", "status": "changed",
+                            "before": old.get("ip"), "after": new.get("ip")})
 
     old, new = section("subdomains")
     if old is not None:
         _diff_maps("subdomain", _index(old.get("found"), lambda x: x.get("subdomain")),
                    _index(new.get("found"), lambda x: x.get("subdomain")), changes)
+        if old.get("wildcard_dns") != new.get("wildcard_dns"):
+            changes.append({"category": "DNS discovery", "key": "wildcard DNS", "status": "changed", "before": old.get("wildcard_dns"), "after": new.get("wildcard_dns")})
 
     old, new = section("crawl")
     if old is not None:
         _diff_maps("web page", _index(old.get("pages"), lambda x: x.get("url")),
                    _index(new.get("pages"), lambda x: x.get("url")), changes)
+        if old.get("limits") != new.get("limits"):
+            changes.append({"category": "web crawl", "key": "crawl limits", "status": "changed", "before": old.get("limits"), "after": new.get("limits")})
         _diff_maps("form", _index(old.get("forms"), lambda x: "|".join(
             str(x.get(k, "")) for k in ("page", "method", "action"))), _index(new.get("forms"), lambda x: "|".join(
             str(x.get(k, "")) for k in ("page", "method", "action"))), changes)
@@ -95,6 +104,16 @@ def compare_reports(baseline: dict, current: dict) -> dict:
             if old.get(field) != new.get(field):
                 changes.append({"category": "HTTP header assessment", "key": field,
                                 "status": "changed", "before": old.get(field), "after": new.get(field)})
+
+    old, new = section("web")
+    if old is not None:
+        _diff_maps("web configuration finding",
+                   _index(old.get("findings"), lambda x: "|".join((str(x.get("title", "")), str(x.get("detail", ""))))),
+                   _index(new.get("findings"), lambda x: "|".join((str(x.get("title", "")), str(x.get("detail", ""))))), changes)
+        for field in ("status", "options_status", "cookies_checked"):
+            if old.get(field) != new.get(field):
+                changes.append({"category": "web configuration", "key": field, "status": "changed",
+                                "before": old.get(field), "after": new.get(field)})
 
     old, new = section("fingerprint")
     if old is not None:

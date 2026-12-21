@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added a normalised asset inventory command with JSON/CSV export and spreadsheet formula-injection protection.
+- Prevented TLS day-countdown changes from creating false-positive scan differences; certificate expiry timestamps remain compared.
+
 ## 0.10.0
 
 - Added `moprix compare` to compare saved JSON assessments, tracking changes in TCP ports, DNS subdomains, web pages/forms/parameters/resources, technology clues, HTTP configuration and TLS metadata.

@@ -67,7 +67,7 @@ def to_markdown(data: dict) -> str:
         if h.get("error"): lines.append(f"Error: {h['error']}")
         else:
             lines += [f"Grade {h['grade']} (score {h['score']}/100) for {h['url']}",""]
-            lines += [f"- {x['severity'].upper()} {x['header']} {x['status']}: {x['detail']}" for x in h["findings"]]
+            lines += [f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['header']} {x['status']}: {x['detail']}" for x in h["findings"]]
         lines.append("")
     w=data.get("web")
     if w:
@@ -76,7 +76,7 @@ def to_markdown(data: dict) -> str:
         else:
             lines += [f"- URL: {w.get('url')} (GET {w.get('status')}, OPTIONS {w.get('options_status')})",
                       f"- Cookies inspected: {w.get('cookies_checked',0)}"]
-            lines += [f"- {x['severity'].upper()} {x['title']}: {x['detail']}" for x in w.get("findings",[])]
+            lines += [f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['title']}: {x['detail']}" for x in w.get("findings",[])]
             lines += [f"- PASS: {x}" for x in w.get("passed",[])]
             lines += [f"- Note: {x}" for x in w.get("observations",[])]
         lines.append("")
@@ -108,7 +108,7 @@ def to_markdown(data: dict) -> str:
             lines += [f"- Negotiated protocol: {t['protocol']}",f"- Cipher: {t.get('cipher')}",
                       f"- Certificate expires: {t.get('not_after')} ({t.get('days_left')} days)",
                       f"- Trusted by default CA store: {'yes' if t.get('trusted') else 'no'}"]
-            lines += [f"- {x['severity'].upper()}: {x['issue']}" for x in t["findings"]]
+            lines += [f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()}: {x['issue']}" for x in t["findings"]]
         lines.append("")
     fp=data.get("fingerprint")
     if fp:
@@ -145,16 +145,16 @@ def to_html(data: dict) -> str:
     if h:
         if h.get("error"): content="<p class='error'>"+esc(h["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["detail"])+"</td></tr>" for x in h.get("findings",[]))
-            content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Severity</th><th>Header</th><th>Status</th><th>Detail</th></tr>{rows or '<tr><td colspan=4>No findings.</td></tr>'}</table>"
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["detail"])+"</td></tr>" for x in h.get("findings",[]))
+            content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Finding ID</th><th>Severity</th><th>Header</th><th>Status</th><th>Detail</th></tr>{rows or '<tr><td colspan=5>No findings.</td></tr>'}</table>"
         cards.append("<section><h2>HTTP security headers</h2>"+content+"</section>")
     w=data.get("web")
     if w:
         if w.get("error"): content="<p class='error'>"+esc(w["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+esc(x.get("detail",""))+"</td><td>"+esc(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+esc(x.get("detail",""))+"</td><td>"+esc(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
             notes="".join("<li>"+esc(x)+"</li>" for x in w.get("observations",[]))
-            content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Severity</th><th>Check</th><th>Detail</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=4>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
+            content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Finding ID</th><th>Severity</th><th>Check</th><th>Detail</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=5>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
         cards.append("<section><h2>Web configuration assessment</h2>"+content+"</section>")
     cr=data.get("crawl")
     if cr:
@@ -217,7 +217,7 @@ def to_terminal(data: dict) -> str:
         else:
             color=ui.green if h["grade"] in "AB" else ui.yellow if h["grade"]=="C" else ui.red
             out.append(f"  {h['url']} -> grade {color(h['grade'])} ({h['score']}/100)")
-            for x in h["findings"]: out.append(f"  {ui.severity(x['severity'],8)} {x['header']} {x['status']}: {x['detail']}")
+            for x in h["findings"]: out.append(f"  {x.get('id', 'MOP-UNKNOWN')} {ui.severity(x['severity'],8)} {x['header']} {x['status']}: {x['detail']}")
         out.append("")
     w=data.get("web")
     if w:
@@ -225,7 +225,7 @@ def to_terminal(data: dict) -> str:
         if w.get("error"): out.append(ui.red("  "+w["error"]))
         else:
             out.append(f"  {w.get('url')} · GET {w.get('status')} · OPTIONS {w.get('options_status')}")
-            out += [f"  {ui.severity(x['severity'],8)} {x['title']}: {x['detail']}" for x in w.get("findings",[])]
+            out += [f"  {x.get('id', 'MOP-UNKNOWN')} {ui.severity(x['severity'],8)} {x['title']}: {x['detail']}" for x in w.get("findings",[])]
             out += [f"  {ui.green('PASS')} {x}" for x in w.get("passed",[])]
             out += [f"  {ui.dim('NOTE')} {x}" for x in w.get("observations",[])]
         out.append("")
@@ -253,7 +253,7 @@ def to_terminal(data: dict) -> str:
         if t.get("error"): out.append(ui.red(f"  {t['error']}"))
         else:
             out += [f"  {t.get('protocol')}  {t.get('cipher')}",f"  expires {t.get('not_after')} ({t.get('days_left')} days) · trusted={'yes' if t.get('trusted') else 'no'}"]
-            out += [f"  {ui.severity(x['severity'],8)} {x['issue']}" for x in t["findings"]]
+            out += [f"  {x.get('id', 'MOP-UNKNOWN')} {ui.severity(x['severity'],8)} {x['issue']}" for x in t["findings"]]
         out.append("")
     fp=data.get("fingerprint")
     if fp:

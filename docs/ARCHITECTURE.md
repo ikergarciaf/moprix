@@ -35,7 +35,8 @@ It is not a vulnerability scanner, exploit framework, anonymity tool or replacem
 - `crawler.py` — same-origin link discovery, robots/sitemap parsing, form metadata and linked resource inventory.
 - `tls.py` — certificate metadata, trust result and negotiated TLS properties.
 - `subdomains.py` — wordlist loading, DNS resolution and heuristic wildcard filtering.
-- `compare.py` — compares saved JSON reports across ports, subdomains, web surface, technology, HTTP and TLS inventory.\n- `report.py` and `pdf_report.py` — terminal, JSON, Markdown, HTML and PDF output; assign stable finding identifiers.
+- `compare.py` — compares saved JSON reports across ports, subdomains, web surface, technology, HTTP and TLS inventory.
+- `report.py` and `pdf_report.py` — terminal, JSON, Markdown, HTML and PDF output; assign stable finding identifiers.
 
 ## Low-impact and privacy behaviour
 

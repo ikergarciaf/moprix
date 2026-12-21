@@ -172,7 +172,8 @@ moprix all example.com --include-subdomains -o report.pdf
 | `-p PORTS` | Select ports, e.g. `22,80,443,8000-8100` |
 | `--threads N` | Set worker count |
 | `--profile standard/deep` | Standard or deep `all` profile; deep expands port coverage and runs a bounded crawler |
-| `--report-mode executive/technical/full` | Choose PDF content; full is the default |\n| `--crawl-timeout SECONDS` | Per-request HTTP timeout for the deep profile (default 5 s) |
+| `--report-mode executive/technical/full` | Choose PDF content; full is the default |
+| `--crawl-timeout SECONDS` | Per-request HTTP timeout for the deep profile (default 5 s) |
 | `--timeout SECONDS` | TCP connection timeout; HTTP timeout for `crawl` |
 | `--max-pages N` | Maximum crawler pages (1–500; default 30) |
 | `--max-depth N` | Maximum crawler link depth (0–10; default 2) |

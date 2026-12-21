@@ -48,6 +48,7 @@ def _collect(data: dict):
     else:
         for item in headers.get("findings", []):
             findings.append({
+                "id": item.get("id", "MOP-UNKNOWN"),
                 "severity": item.get("severity", "info"),
                 "title": "{} ({})".format(item.get("header", "HTTP header"), item.get("status", "finding")),
                 "detail": item.get("detail", ""),
@@ -64,6 +65,7 @@ def _collect(data: dict):
     elif web:
         for item in web.get("findings", []):
             findings.append({
+                "id": item.get("id", "MOP-UNKNOWN"),
                 "severity": item.get("severity", "info"),
                 "title": item.get("title", "Web configuration finding"),
                 "detail": item.get("detail", ""),
@@ -119,6 +121,7 @@ def _collect(data: dict):
             for item in tls.get("findings", []):
                 issue = item.get("issue", "TLS finding")
                 findings.append({
+                    "id": item.get("id", "MOP-UNKNOWN"),
                     "severity": item.get("severity", "info"),
                     "title": issue,
                     "detail": issue,
@@ -264,7 +267,7 @@ def render_pdf(data: dict) -> bytes:
         sev = item["severity"].upper()
         color = SEVERITY.get(item["severity"], SEVERITY["info"])
         block = [
-            Paragraph("{} · {}".format(index, escape(_plain(item["title"]))), styles["h2"]),
+            Paragraph("{} · {} · {}".format(index, escape(_plain(item.get("id", "MOP-UNKNOWN"))), escape(_plain(item["title"]))), styles["h2"]),
             Paragraph("<font color='{}'><b>{}</b></font>".format(color.hexval(), escape(sev)), styles["body"]),
             _p(item["detail"], styles["body"]),
             Paragraph("<b>Evidence:</b> " + escape(_plain(item["evidence"])), styles["body"]),

@@ -32,6 +32,7 @@ Está desarrollada en Python. El reconocimiento de red utiliza la biblioteca est
 | Indicios tecnológicos | Analiza cabeceras observables y una muestra limitada de HTML |
 | Inspección TLS | Examina metadatos del certificado, confianza, protocolo y cifrado negociados |
 | Descubrimiento DNS | Enumeración opcional de subdominios mediante wordlist y filtrado comodín básico |
+| Comparación de análisis | Compara dos informes JSON e identifica activos añadidos, eliminados o modificados |
 | Informes | PDF profesional, HTML independiente, JSON y Markdown |
 
 moprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
@@ -165,6 +166,10 @@ Códigos de salida: `0` correcto, `1` fallo de módulo, `2` uso incorrecto, `130
 ## Informes
 
 El informe PDF es el formato recomendado para entregar resultados: incluye resumen ejecutivo, recuento por severidad, hallazgos con evidencias y recomendaciones, comprobaciones satisfactorias, observaciones técnicas y limitaciones. El HTML sigue disponible para consulta interactiva/local; JSON y Markdown permiten automatización y análisis posterior. Los resultados son observaciones de reconocimiento y deben validarse manualmente. moprix no es anónimo: se identifica mediante su User-Agent y el servidor puede registrar la IP de origen y las peticiones.
+
+### Comparar dos análisis
+
+Guarda los análisis originales en JSON (`-o anterior.json` y `-o actual.json`) y compáralos con `moprix compare anterior.json actual.json`. Añade `-o diferencias.pdf` para generar un informe. Una diferencia observada no es automáticamente una vulnerabilidad.
 
 ## Límites de interpretación y seguridad
 

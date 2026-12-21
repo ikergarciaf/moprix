@@ -1,13 +1,47 @@
 """Report generation with a standalone, semantic HTML assessment."""
 from __future__ import annotations
-import html, json
+import copy, hashlib, html, json, re
 from datetime import datetime, timezone
 from moprix import ui
+
+def _stable_finding_id(section: str, item: dict) -> str:
+    if section == "headers":
+        identity = str(item.get("header", "http finding")).lower()
+    elif section == "tls":
+        issue = str(item.get("issue", "tls finding")).lower()
+        if "certificate expired" in issue:
+            identity = "certificate-expired"
+        elif "certificate expires" in issue:
+            identity = "certificate-expiring"
+        elif "weak protocol negotiated" in issue:
+            identity = "weak-protocol:" + issue.split(":")[-1].strip().rstrip(".")
+        elif "self-signed" in issue:
+            identity = "self-signed-certificate"
+        elif "certificate not trusted" in issue:
+            identity = "untrusted-certificate"
+        elif "weak cipher suite" in issue:
+            identity = "weak-cipher:" + issue.split(":")[-1].strip().rstrip(".")
+        else:
+            identity = issue
+    else:
+        title = str(item.get("title", "web finding")).lower()
+        detail = str(item.get("detail", "")).lower()
+        cookie = re.search(r"cookie '([^']+)'", detail)
+        identity = title + (":cookie:" + cookie.group(1) if cookie else ":" + detail)
+    digest = hashlib.sha256((section + ":" + identity).encode("utf-8")).hexdigest()[:10].upper()
+    return "MOP-" + digest
+
 
 def build(target: str, **sections) -> dict:
     data={"tool":"moprix","version":__import__("moprix").__version__,"target":target,
           "generated":datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    data.update({k:v for k,v in sections.items() if v is not None})
+    data.update({k:copy.deepcopy(v) for k,v in sections.items() if v is not None})
+    for section in ("headers", "web", "tls"):
+        result = data.get(section)
+        if isinstance(result, dict):
+            for item in result.get("findings", []):
+                if isinstance(item, dict):
+                    item.setdefault("id", _stable_finding_id(section, item))
     return data
 
 def to_json(data: dict) -> str:

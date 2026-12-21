@@ -70,14 +70,14 @@ moprix web https://example.com
 moprix crawl https://example.com --max-pages 30 --max-depth 2 --max-requests 40 --delay 1
 moprix tls example.com --port 8443
 moprix subdomains example.com
-moprix all example.com --include-subdomains -o informe.pdf
+moprix all example.com --include-subdomains -o informe.pdf\nmoprix all example.com --profile deep -o informe-profundo.pdf
 ```
 
 El comando `crawl` descubre enlaces del mismo origen, títulos, nombres de parámetros, formularios y recursos enlazados. Analiza `robots.txt` y las URL de sitemap del mismo origen, respeta las exclusiones de robots cuando `robots.txt` está disponible, no sigue redirecciones ni envía formularios y registra los recursos enlazados sin descargarlos. Sus límites predeterminados son 30 páginas, profundidad 2, 40 peticiones y un segundo entre peticiones. Puedes ajustarlos con `--max-pages`, `--max-depth`, `--max-requests` y `--delay` (mínimo 0,5 segundos). No realiza fuerza bruta de directorios.
 
 El comando `web` realiza una comprobación GET con un Origin de prueba y una petición OPTIONS para revisar atributos de cookies, comportamiento CORS y métodos anunciados. No sigue redirecciones ni envía formularios o modifica datos. Que un método aparezca anunciado no significa por sí solo que exista una vulnerabilidad.
 
-## Comparar análisis
+El perfil `deep` amplía el escaneo TCP a los puertos 1–1024 además de los puertos habituales y ejecuta el crawler web con límites configurables si detecta un servicio web. Puedes ajustar el crawler con `--max-pages`, `--max-depth`, `--max-requests` y `--delay`. El descubrimiento de subdominios sigue requiriendo `--include-subdomains`.\n\n## Comparar análisis
 
 Guarda dos análisis en formato JSON y ejecuta `moprix compare anterior.json actual.json -o diferencias.pdf`. El comando compara puertos, subdominios, páginas, formularios, parámetros, recursos, tecnologías, hallazgos HTTP y metadatos TLS. Solo compara módulos presentes y válidos en ambos informes. Comprueba que el alcance y las opciones de ambos análisis sean equivalentes antes de interpretar los cambios.
 

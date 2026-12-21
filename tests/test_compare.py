@@ -51,5 +51,38 @@ def test_compare_rejects_different_targets_and_invalid_reports():
 
 def test_compare_marks_missing_sections_as_unavailable():
     result = compare_reports(snapshot(ports={"open_ports": []}), snapshot())
-    assert result["unavailable_sections"] == ["fingerprint", "headers", "ports", "subdomains", "tls", "crawl"]
+    assert result["unavailable_sections"] == ["crawl", "fingerprint", "headers", "ports", "subdomains", "tls"]
     assert result["changes"] == []
+
+
+
+def test_comparison_is_rendered_in_all_report_formats():
+    from moprix import report
+    from moprix.pdf_report import render_pdf
+
+    result = compare_reports(
+        snapshot(ports={"open_ports": [{"port": 80, "service": "http"}]}),
+        snapshot(ports={"open_ports": [{"port": 80, "service": "http"}, {"port": 443, "service": "https"}]}),
+    )
+    data = report.build("example.test", comparison=result)
+    assert "Scan comparison" in report.to_markdown(data)
+    assert "Scan comparison" in report.to_html(data)
+    assert "Scan comparison" in report.to_terminal(data)
+    assert render_pdf(data).startswith(b"%PDF")
+
+
+def test_compare_cli_loads_json_and_writes_report(tmp_path, capsys):
+    import json
+    from moprix import cli
+
+    baseline = snapshot(ports={"open_ports": []})
+    current = snapshot(ports={"open_ports": [{"port": 443, "service": "https"}]})
+    old_path, new_path = tmp_path / "old.json", tmp_path / "new.json"
+    old_path.write_text(json.dumps(baseline), encoding="utf-8")
+    new_path.write_text(json.dumps(current), encoding="utf-8")
+    output = tmp_path / "diff.json"
+
+    assert cli.main(["compare", str(old_path), str(new_path), "-o", str(output), "--json", "-q"]) == 0
+    data = json.loads(output.read_text(encoding="utf-8"))
+    assert data["comparison"]["counts"]["added"] == 1
+    assert "Comparison written" in capsys.readouterr().err

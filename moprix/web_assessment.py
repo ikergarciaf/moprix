@@ -9,7 +9,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 
 TEST_ORIGIN = "https://moprix-cors-check.invalid"
-USER_AGENT = "moprix/0.10.0 (+https://github.com/ikergarciaf/moprix)"
+USER_AGENT = "moprix/0.11.0 (+https://github.com/ikergarciaf/moprix)"
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):

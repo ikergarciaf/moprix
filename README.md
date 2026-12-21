@@ -220,6 +220,10 @@ See the [architecture and design notes](docs/ARCHITECTURE.md) · [arquitectura e
 
 You can start a deliberately vulnerable Docker target bound to your own machine and exercise moprix without scanning a public website. Follow the [local demo lab guide](docs/demo-lab/README.md). The container is published only on `127.0.0.1:3000`; do not change that binding to a public interface.
 
+## Automated demo reports
+
+The repository includes a manually triggered end-to-end workflow that starts the isolated OWASP Juice Shop lab, runs moprix against `127.0.0.1:3000`, and exercises PDF, JSON, CSV inventory and comparison exports. To generate real demo deliverables, open **Actions → Demo lab integration → Run workflow**. When the run finishes, download the `moprix-demo-lab-reports` artifact. The reports are generated from the current demo container; findings can vary with the upstream Juice Shop image. The workflow binds the target to loopback and always attempts to stop the container.
+
 ## Development
 
 ```bash

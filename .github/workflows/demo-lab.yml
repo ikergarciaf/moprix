@@ -1,0 +1,97 @@
+name: Demo lab integration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moprix-demo-lab
+  cancel-in-progress: true
+
+jobs:
+  demo-lab:
+    name: End-to-end demo and report generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install moprix
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Start the isolated Juice Shop lab
+        run: docker compose -f docs/demo-lab/docker-compose.yml up -d
+
+      - name: Wait for the lab to become available
+        shell: bash
+        run: |
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then
+              echo "Juice Shop is responding."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f docs/demo-lab/docker-compose.yml logs
+          echo "Juice Shop did not become ready in time."
+          exit 1
+
+      - name: Verify the installed CLI
+        run: moprix --version
+
+      - name: Generate full PDF assessment
+        run: |
+          mkdir -p artifacts
+          moprix all 127.0.0.1 --profile deep -p 3000 --threads 10 --timeout 1 --max-pages 20 --max-depth 2 --max-requests 30 --delay 0.5 -o artifacts/demo-assessment.pdf
+
+      - name: Generate machine-readable assessment
+        run: |
+          moprix all 127.0.0.1 --profile deep -p 3000 --threads 10 --timeout 1 --max-pages 20 --max-depth 2 --max-requests 30 --delay 0.5 -o artifacts/demo-assessment.json
+
+      - name: Exercise inventory and comparison exports
+        run: |
+          moprix inventory artifacts/demo-assessment.json -o artifacts/demo-inventory.csv
+          moprix inventory artifacts/demo-assessment.json -o artifacts/demo-inventory.json
+          moprix compare artifacts/demo-assessment.json artifacts/demo-assessment.json -o artifacts/demo-comparison.pdf
+
+      - name: Verify generated deliverables
+        run: |
+          test -s artifacts/demo-assessment.pdf
+          test -s artifacts/demo-assessment.json
+          test -s artifacts/demo-inventory.csv
+          test -s artifacts/demo-inventory.json
+          test -s artifacts/demo-comparison.pdf
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/demo-assessment.json").read_text(encoding="utf-8"))
+          assert report.get("tool") == "moprix"
+          assert report.get("target") == "127.0.0.1"
+          assert "ports" in report and "headers" in report and "web" in report and "crawl" in report
+          print("Assessment JSON contains the expected demo modules.")
+          PY
+
+      - name: Upload demo deliverables
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moprix-demo-lab-reports
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop the demo lab
+        if: always()
+        run: docker compose -f docs/demo-lab/docker-compose.yml down

@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--json",action="store_true",help="Print JSON to stdout")
         sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
         sp.add_argument("--no-color",action="store_true",help="Disable colored output")
+        sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
     def port_opts(sp):
         sp.add_argument("-p","--ports",help="e.g. 22,80,8000-8100 (default: common ports)")
         sp.add_argument("-t","--timeout",type=float,default=1.0,help="Connect timeout in seconds")
@@ -69,16 +70,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--json",action="store_true",help="Print JSON to stdout")
     sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
     sp.add_argument("--no-color",action="store_true",help="Disable colored output")
+    sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
     sp=sub.add_parser("completion",help="Print a shell completion script")
     sp.add_argument("shell",choices=sorted(completions.SCRIPTS))
     return p
 
-def write_output(data: dict,path: str) -> None:
+def write_output(data: dict,path: str,report_mode: str="full") -> None:
     ext=Path(path).suffix.lower()
     renderers={".json":report.to_json,".md":report.to_markdown,".html":report.to_html,".pdf":__import__("moprix.pdf_report",fromlist=["render_pdf"]).render_pdf}
     if ext not in renderers: raise ValueError("Output file must end in .pdf, .html, .json or .md")
     out=Path(path); out.parent.mkdir(parents=True,exist_ok=True)
-    rendered=renderers[ext](data)
+    rendered=renderers[ext](data,mode=report_mode) if ext==".pdf" else renderers[ext](data)
     if ext==".pdf": out.write_bytes(rendered)
     else: out.write_text(rendered,encoding="utf-8")
 
@@ -191,7 +193,7 @@ def main(argv: list[str] | None=None) -> int:
             data=report.build(result["target"],comparison=result)
             print(report.to_json(data) if args.json else report.to_terminal(data))
             if args.output:
-                write_output(data,args.output)
+                write_output(data,args.output,args.report_mode)
                 ui.status(f"Comparison written to {args.output}",args.quiet)
             return 0
         except (ValueError,FileNotFoundError) as exc:
@@ -209,7 +211,7 @@ def main(argv: list[str] | None=None) -> int:
     data=report.build(host,**sections)
     print(report.to_json(data) if args.json else report.to_terminal(data))
     if args.output:
-        write_output(data,args.output); ui.status(f"Report written to {args.output}",args.quiet)
+        write_output(data,args.output,args.report_mode); ui.status(f"Report written to {args.output}",args.quiet)
     failed=any(isinstance(v,dict) and v.get("error") for v in sections.values())
     if args.command in ("quick","all"): failed=bool(sections.get("ports",{}).get("error"))
     return 1 if failed else 0

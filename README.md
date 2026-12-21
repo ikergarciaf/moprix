@@ -32,6 +32,7 @@ It is built in Python. Network reconnaissance uses the standard library; ReportL
 | Technology hints | Uses observable response headers and a bounded HTML sample |
 | TLS inspection | Reads certificate metadata, trust status and negotiated protocol/cipher |
 | DNS discovery | Optional wordlist-based subdomain discovery with basic wildcard filtering |
+| Scan comparison | Compare two JSON reports and identify added, removed or changed inventory items |
 | Reporting | Professional PDF, standalone HTML, JSON and Markdown reports |
 
 moprix is an initial reconnaissance tool — **not** an exploit framework, vulnerability scanner, or replacement for Nmap.
@@ -174,6 +175,10 @@ Exit codes: `0` success, `1` module failure, `2` invalid usage, `130` interrupte
 ## Reports
 
 The PDF report is the recommended deliverable for sharing: it includes an executive summary, severity counts, findings with evidence and remediation guidance, successful checks, technical observations and limitations. HTML remains available for local browser review; JSON and Markdown support automation and further analysis. Results are reconnaissance observations and should be manually validated. moprix is not anonymous: it identifies itself with its User-Agent, and the target server can log the source IP and requests.
+
+### Compare two assessments
+
+Save the original assessments as JSON (`-o before.json` and `-o after.json`) and compare them with `moprix compare before.json after.json`. Add `-o changes.pdf` to generate a report. An observed difference is not automatically a vulnerability.
 
 ## Interpretation and safety limits
 

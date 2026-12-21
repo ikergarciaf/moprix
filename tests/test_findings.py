@@ -1,0 +1,31 @@
+"""Stable finding identifier tests."""
+from moprix import report
+
+
+def test_finding_ids_are_stable_and_input_sections_are_not_mutated():
+    original = {
+        "findings": [
+            {"header": "Content-Security-Policy", "status": "missing",
+             "severity": "high", "detail": "CSP is absent."}
+        ]
+    }
+    first = report.build("example.test", headers=original)
+    second = report.build("example.test", headers=original)
+
+    first_id = first["headers"]["findings"][0]["id"]
+    assert first_id.startswith("MOP-")
+    assert first_id == second["headers"]["findings"][0]["id"]
+    assert "id" not in original["findings"][0]
+    assert first_id in report.to_markdown(first)
+    assert first_id in report.to_html(first)
+    assert first_id in report.to_terminal(first)
+
+
+def test_tls_expiry_finding_id_does_not_change_with_countdown():
+    first = report.build("example.test", tls={"findings": [
+        {"severity": "medium", "issue": "Certificate expires in 14 days."}
+    ]})
+    later = report.build("example.test", tls={"findings": [
+        {"severity": "medium", "issue": "Certificate expires in 3 days."}
+    ]})
+    assert first["tls"]["findings"][0]["id"] == later["tls"]["findings"][0]["id"]

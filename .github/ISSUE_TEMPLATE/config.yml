@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/ikergarciaf/moprix/security/advisories/new
     about: Report security vulnerabilities privately. Do not open a public issue.
   - name: Usage and documentation
-    url: https://github.com/ikergarciaf/moprix/discussions
-    about: Ask usage questions or discuss documentation improvements.
+    url: https://github.com/ikergarciaf/moprix/blob/main/docs/GUIA_USUARIO.md
+    about: Read the Spanish user guide before opening a bug report.

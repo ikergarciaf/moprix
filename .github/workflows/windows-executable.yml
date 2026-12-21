@@ -37,7 +37,7 @@ jobs:
           $hash = (Get-FileHash .\dist\moprix.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  moprix.exe" | Out-File .\dist\moprix.exe.sha256 -Encoding ascii
       - name: Upload executable artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: moprix-windows-x64
           path: |

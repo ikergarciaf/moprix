@@ -102,7 +102,7 @@ def audit(url: str, timeout: float = 5.0, verify_tls: bool = True) -> dict:
     if not verify_tls:
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-    req = urllib.request.Request(url, method="GET", headers={"User-Agent": "moprix/0.11.0"})
+    req = urllib.request.Request(url, method="GET", headers={"User-Agent": "moprix/0.12.0"})
     try:
         with _open_response(req, timeout, ctx) as resp:
             headers, status, final = dict(resp.headers), resp.status, resp.geturl()

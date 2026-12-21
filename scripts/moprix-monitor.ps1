@@ -3,7 +3,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$Target,
 
-    [string]$OutputDirectory = ".\moprix-monitor"
+    [string]$OutputDirectory = ".\moprix-monitor",
+
+    [string]$Ports = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,7 +22,12 @@ $changes = Join-Path $OutputDirectory "$timestamp-changes.pdf"
 
 # Subdomain discovery is explicit so recurring runs can track DNS assets.
 # Use this script only when the target and discovered subdomains are in scope.
-& moprix all $Target --profile standard --include-subdomains -o $current
+$arguments = @("all", $Target, "--profile", "standard", "--include-subdomains")
+if ($Ports) {
+    $arguments += @("-p", $Ports)
+}
+$arguments += @("-o", $current)
+& moprix @arguments
 if ($LASTEXITCODE -ne 0) {
     throw "The moprix assessment failed with exit code $LASTEXITCODE."
 }

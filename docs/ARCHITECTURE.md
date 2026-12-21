@@ -40,6 +40,7 @@ The inventory command creates a normalised view of hosts, IP addresses and TCP s
 - `tls.py` — certificate metadata, trust result and negotiated TLS properties.
 - `subdomains.py` — wordlist loading, DNS resolution and heuristic wildcard filtering.
 - `compare.py` — compares saved JSON reports across ports, subdomains, web surface, technology, HTTP and TLS inventory.
+- `inventory.py` — normalises hosts, IP addresses and TCP services for JSON/CSV export.
 - `report.py` and `pdf_report.py` — terminal, JSON, Markdown, HTML and PDF output; assign stable finding identifiers.
 
 ## Low-impact and privacy behaviour

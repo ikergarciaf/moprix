@@ -33,6 +33,7 @@ def test_deep_profile_expands_ports_and_runs_bounded_crawler(monkeypatch):
     assert 80 in calls["ports"] and 443 in calls["ports"]
     assert calls["crawl_url"] == "http://example.test"
     assert calls["crawl"]["max_pages"] == 30
+    assert calls["crawl"]["timeout"] == 5.0
     assert "crawl" in sections
 
 

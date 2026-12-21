@@ -85,6 +85,15 @@ def to_markdown(data: dict) -> str:
             lines += [f"- {x['name']} — {x['source']}: {x['evidence']}" for x in fp.get("technologies",[])] or ["No technology signatures detected."]
             lines.append(f"_{fp.get('note','')}_")
         lines.append("")
+    comparison=data.get("comparison")
+    if comparison:
+        lines += ["## Scan comparison", "",
+                  f"- Added: {comparison.get('counts',{}).get('added',0)}; removed: {comparison.get('counts',{}).get('removed',0)}; changed: {comparison.get('counts',{}).get('changed',0)}",
+                  f"- Compared sections: {', '.join(comparison.get('compared_sections',[])) or 'none'}"]
+        for item in comparison.get("changes",[]):
+            lines.append(f"- {item.get('status','changed').upper()} {item.get('category')}: {item.get('key')} (before: {item.get('before')}; after: {item.get('after')})")
+        lines.append(comparison.get("interpretation",""))
+        lines.append("")
     if data.get("skipped"): lines += ["## Skipped",""]+[f"- {x}" for x in data["skipped"]]
     return "\n".join(lines)
 
@@ -141,6 +150,10 @@ def to_html(data: dict) -> str:
             items="".join("<li><b>"+esc(x["name"])+"</b> — "+esc(x["source"])+": "+esc(x["evidence"])+"</li>" for x in fp.get("technologies",[]))
             content="<p>Page title: "+esc(str(fp.get("title") or "not detected"))+"</p><ul>"+(items or "<li>No technology signatures detected.</li>")+"</ul><p class='muted'>"+esc(fp.get("note",""))+"</p>"
         cards.append("<section><h2>Web technology fingerprinting</h2>"+content+"</section>")
+    comparison=data.get("comparison")
+    if comparison:
+        changes="".join("<tr><td>"+esc(str(x.get("status","")).upper())+"</td><td>"+esc(str(x.get("category","")))+"</td><td><code>"+esc(str(x.get("key","")))+"</code></td><td>"+esc(str(x.get("before")))+"</td><td>"+esc(str(x.get("after")))+"</td></tr>" for x in comparison.get("changes",[]))
+        cards.append("<section><h2>Scan comparison</h2><p>Added: "+str(comparison.get("counts",{}).get("added",0))+" · Removed: "+str(comparison.get("counts",{}).get("removed",0))+" · Changed: "+str(comparison.get("counts",{}).get("changed",0))+"</p><table><tr><th>Status</th><th>Category</th><th>Item</th><th>Before</th><th>After</th></tr>"+(changes or "<tr><td colspan='5'>No differences in comparable inventory.</td></tr>")+"</table><p class='muted'>"+esc(comparison.get("interpretation",""))+"</p></section>")
     if data.get("skipped"):
         cards.append("<section><h2>Modules not run</h2><ul>"+"".join("<li>"+esc(x)+"</li>" for x in data["skipped"])+"</ul></section>")
     return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -215,6 +228,14 @@ def to_terminal(data: dict) -> str:
         else:
             out.append(f"  Title: {fp.get('title') or 'not detected'}")
             out += [f"  {x['name']} ({x['source']}: {x['evidence']})" for x in fp.get("technologies",[])] or ["  No technology signatures detected."]
+        out.append("")
+    comparison=data.get("comparison")
+    if comparison:
+        out.append(ui.bold(ui.blue("== Scan comparison ==")))
+        counts=comparison.get("counts",{})
+        out.append("  +{} added · -{} removed · ~{} changed".format(counts.get("added",0),counts.get("removed",0),counts.get("changed",0)))
+        out += ["  {} {}: {}".format(x.get("status","").upper(),x.get("category",""),x.get("key","")) for x in comparison.get("changes",[])]
+        out.append("  "+comparison.get("interpretation",""))
         out.append("")
     out += [ui.dim(f"  skipped: {x}") for x in data.get("skipped",[])]
     return "\n".join(out)

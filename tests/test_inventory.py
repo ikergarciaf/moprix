@@ -57,7 +57,7 @@ def test_inventory_json_csv_and_terminal_exports_are_readable():
     result = build_inventory(sample_report())
     assert json.loads(to_json(result))["summary"]["services"] == 2
     rows = list(csv.DictReader(io.StringIO(to_csv(result))))
-    assert len(rows) == 3
+    assert len(rows) == 4
     assert rows[0]["hostname"] == "api.example.test"
     assert "TCP services: 2" in to_terminal(result)
 

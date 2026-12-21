@@ -152,17 +152,22 @@ def to_csv(inventory: dict) -> str:
     return buffer.getvalue()
 
 
+def _terminal_safe(value) -> str:
+    text = "" if value is None else str(value)
+    return "".join(char for char in text if char.isprintable() or char == "\t")
+
+
 def to_terminal(inventory: dict) -> str:
     summary = inventory.get("summary", {})
     lines = [
-        "moprix asset inventory: {}".format(inventory.get("target", "")),
+        "moprix asset inventory: {}".format(_terminal_safe(inventory.get("target", ""))),
         "Hosts: {} | Addresses: {} | TCP services: {}".format(
             summary.get("hosts", 0), summary.get("addresses", 0), summary.get("services", 0)),
     ]
     for host in inventory.get("hosts", []):
-        lines.append("{} [{}]".format(host.get("hostname"), host.get("role")))
-        lines.append("  Addresses: {}".format(", ".join(host.get("addresses", [])) or "not resolved"))
+        lines.append("{} [{}]".format(_terminal_safe(host.get("hostname")), _terminal_safe(host.get("role"))))
+        lines.append("  Addresses: {}".format(", ".join(_terminal_safe(x) for x in host.get("addresses", [])) or "not resolved"))
         for service in host.get("services", []):
             lines.append("  TCP/{} {} {}".format(
-                service.get("port"), service.get("service"), service.get("version", "")).rstrip())
+                service.get("port"), _terminal_safe(service.get("service")), _terminal_safe(service.get("version", ""))).rstrip())
     return "\n".join(lines)

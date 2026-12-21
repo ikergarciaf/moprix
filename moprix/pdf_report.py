@@ -82,8 +82,30 @@ def _collect(data: dict):
             crawl.get("pages_visited", 0), len(crawl.get("forms", [])),
             len(crawl.get("parameter_names", [])), len(crawl.get("resources", [])),
             crawl.get("limits", {}).get("delay_seconds", "unknown"))))
-        observations.append(("Crawler scope", "Same-origin only; robots.txt HTTP {}; {} URLs excluded by robots.txt.".format(
-            crawl.get("robots", {}).get("status", "unknown"), len(crawl.get("robots_blocked", [])))))
+        observations.append(("Crawler scope", "Same-origin only; robots.txt HTTP {}; {} URLs excluded by robots.txt. HTTP requests: {}; request budget exhausted: {}.".format(
+            crawl.get("robots", {}).get("status", "unknown"), len(crawl.get("robots_blocked", [])),
+            crawl.get("requests_made", 0), "yes" if crawl.get("request_budget_exhausted") else "no")))
+        for sitemap in crawl.get("sitemaps", []):
+            observations.append(("Sitemap", "{} — HTTP {}; {} URLs discovered.".format(
+                sitemap.get("url", ""), sitemap.get("status", "unknown"), sitemap.get("urls_found", 0))))
+        for page in crawl.get("pages", []):
+            observations.append(("Discovered page", "HTTP {}; depth {}; title: {}; type: {}; bytes read: {}; truncated: {}. URL: {}".format(
+                page.get("status", "unknown"), page.get("depth", 0), page.get("title") or "not detected",
+                page.get("content_type") or "unknown", page.get("bytes_read", 0),
+                "yes" if page.get("truncated") else "no", page.get("url", ""))))
+        for form in crawl.get("forms", []):
+            fields = ", ".join("{} ({})".format(field.get("name", ""), field.get("type", "unknown"))
+                               for field in form.get("fields", [])) or "no eligible field names detected"
+            observations.append(("Discovered form", "{} {}; fields: {}; submitted: no. Page: {}".format(
+                form.get("method", "GET"), form.get("action", ""), fields, form.get("page", ""))))
+        if crawl.get("parameter_names"):
+            observations.append(("Parameter names", ", ".join(crawl.get("parameter_names", []))))
+        if crawl.get("resources"):
+            observations.append(("Linked same-origin resources", "{}".format(", ".join(crawl.get("resources", [])))))
+        for item in crawl.get("robots_blocked", []):
+            observations.append(("Excluded by robots.txt", item))
+        for item in crawl.get("potentially_sensitive_paths", []):
+            observations.append(("Path naming hint", "{} — {}".format(item.get("url", ""), item.get("note", ""))))
         for item in crawl.get("redirects", []):
             observations.append(("Redirect observed", "{} -> {} (HTTP {}; not followed).".format(
                 item.get("from", ""), item.get("to", ""), item.get("status", ""))))

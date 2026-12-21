@@ -55,23 +55,7 @@ def _normalise(url: str, base: str | None = None) -> str | None:
             netloc += f":{port}"
         path = urllib.parse.quote(
             urllib.parse.unquote(p.path or "/"),
-            safe="/%:@!def _normalise(url: str, base: str | None = None) -> str | None:
-    absolute = urllib.parse.urljoin(base or "", url.strip())
-    p = urllib.parse.urlsplit(absolute)
-    if p.scheme.lower() not in ("http", "https") or not p.hostname:
-        return None
-    if p.username or p.password:
-        return None
-    host = p.hostname.lower().rstrip(".")
-    netloc = f"[{host}]" if ":" in host else host
-    port = p.port
-    if port and port != (443 if p.scheme.lower() == "https" else 80):
-        netloc += f":{port}"
-    path = urllib.parse.quote(urllib.parse.unquote(p.path or "/"), safe="/%:@!$&'()*+,;=-._~")
-    pairs = [(k, v) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True)
-             if k.lower() not in TRACKING_PARAMS]
-    query = urllib.parse.urlencode(pairs, doseq=True)
-    return urllib.parse.urlunsplit((p.scheme.lower(), netloc, path, query, ""))'()*+,;=-._~",
+            safe="/%:@!$&'()*+,;=-._~",
         )
         pairs = [
             (key, value)
@@ -82,7 +66,6 @@ def _normalise(url: str, base: str | None = None) -> str | None:
         return urllib.parse.urlunsplit((scheme, netloc, path, query, ""))
     except (ValueError, UnicodeError):
         return None
-
 
 class _PageParser(HTMLParser):
     def __init__(self):

@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Reports-PDF%20%7C%20HTML-0f766e" alt="PDF and HTML reports">
 </p>
 
-**English** · [Español](README.es.md) · [User guide](docs/USER_GUIDE.md) · [Guía de uso](docs/GUIA_USUARIO.md)
+**English** · [Español](README.es.md) · [User guide](docs/USER_GUIDE.md) · [Guía de uso](docs/GUIA_USUARIO.md) · [Release process](docs/RELEASING.md)
 
 moprix is a lightweight command-line toolkit for the initial reconnaissance stage of an **authorized** security assessment. It helps map exposed TCP services, inspect web security headers, identify response-based technology clues, review TLS certificates and optionally discover subdomains.
 

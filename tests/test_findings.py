@@ -4,6 +4,7 @@ from moprix import report
 
 def test_finding_ids_are_stable_and_input_sections_are_not_mutated():
     original = {
+        "url": "https://example.test", "status": 200, "grade": "D", "score": 40,
         "findings": [
             {"header": "Content-Security-Policy", "status": "missing",
              "severity": "high", "detail": "CSP is absent."}

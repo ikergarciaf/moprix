@@ -80,6 +80,10 @@ El comando `web` realiza una comprobación GET con un Origin de prueba y una pet
 
 El perfil `deep` amplía el escaneo TCP a los puertos 1–1024 además de los puertos habituales y ejecuta el crawler web con límites configurables si detecta un servicio web. Puedes ajustar el crawler con `--max-pages`, `--max-depth`, `--max-requests` y `--delay`. El descubrimiento de subdominios sigue requiriendo `--include-subdomains`.
 
+## Inventario de activos
+
+A partir de un informe JSON guardado, ejecuta moprix inventory informe.json -o inventario.csv o -o inventario.json. El inventario recoge el objetivo, subdominios descubiertos, direcciones IP y servicios TCP observados. No implica que los subdominios se hayan sometido a un escaneo de puertos.
+
 ## Comparar análisis
 
 Guarda dos análisis en formato JSON y ejecuta `moprix compare anterior.json actual.json -o diferencias.pdf`. El comando compara puertos, subdominios, páginas, formularios, parámetros, recursos, tecnologías, hallazgos HTTP y metadatos TLS. Solo compara módulos presentes y válidos en ambos informes. Comprueba que el alcance y las opciones de ambos análisis sean equivalentes antes de interpretar los cambios.

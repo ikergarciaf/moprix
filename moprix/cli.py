@@ -3,12 +3,12 @@ from __future__ import annotations
 import argparse, ipaddress, sys
 from pathlib import Path
 from urllib.parse import urlparse
-from moprix import __version__, compare, completions, crawler, fingerprint, headers, ports, report, subdomains, tls, ui, web_assessment
+from moprix import __version__, compare, completions, crawler, fingerprint, headers, inventory, ports, report, subdomains, tls, ui, web_assessment
 
 BANNER = """\n+------------------------------------------+\n|                  moprix                  |\n|       Network reconnaissance toolkit     |\n|                 v{v:<8}                 |\n+------------------------------------------+\n"""
 WEB_PORTS=[(443,"https"),(80,"http"),(8443,"https"),(8080,"http"),(8000,"http")]
 TLS_PORTS=(443,8443)
-COMMANDS={"quick","ports","headers","subdomains","tls","web","crawl","all","completion","compare"}
+COMMANDS={"quick","ports","headers","subdomains","tls","web","crawl","all","completion","compare","inventory"}
 
 def normalize_target(raw: str) -> str:
     host=urlparse(raw.strip() if "://" in raw else "//"+raw.strip()).hostname
@@ -64,6 +64,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--crawl-timeout",type=float,default=5.0,help="Deep profile HTTP request timeout in seconds")
     sp.add_argument("--include-subdomains",action="store_true",help="Also enumerate subdomains")
     sp.add_argument("-w","--wordlist",help="Custom subdomain wordlist"); threads(sp)
+    sp=sub.add_parser("inventory",help="Export a normalised asset inventory from a saved JSON report")
+    sp.add_argument("report",help="Saved moprix JSON assessment")
+    sp.add_argument("-o","--output",help="Write inventory (.json or .csv)")
+    sp.add_argument("--json",action="store_true",help="Print JSON to stdout")
+    sp.add_argument("-q","--quiet",action="store_true",help="Suppress status messages")
+    sp.add_argument("--no-color",action="store_true",help="Disable colored output")
     sp=sub.add_parser("compare",help="Compare two saved moprix JSON reports")
     sp.add_argument("baseline",help="Earlier moprix JSON report")
     sp.add_argument("current",help="Newer moprix JSON report")
@@ -184,6 +190,24 @@ def main(argv: list[str] | None=None) -> int:
     args=build_parser().parse_args(argv)
     if args.command=="completion":
         print(completions.SCRIPTS[args.shell],end=""); return 0
+    if args.command=="inventory":
+        ui.setup(False if args.no_color else None)
+        try:
+            if args.output and Path(args.output).suffix.lower() not in (".json",".csv"):
+                raise ValueError("Inventory output must end in .json or .csv")
+            source=compare.load_report(args.report)
+            result=inventory.build_inventory(source)
+            print(inventory.to_json(result) if args.json else inventory.to_terminal(result))
+            if args.output:
+                output=Path(args.output)
+                output.parent.mkdir(parents=True,exist_ok=True)
+                rendered=inventory.to_csv(result) if output.suffix.lower()==".csv" else inventory.to_json(result)
+                with output.open("w",encoding="utf-8",newline="") as stream:
+                    stream.write(rendered)
+                ui.status(f"Asset inventory written to {args.output}",args.quiet)
+            return 0
+        except (ValueError,FileNotFoundError) as exc:
+            ui.error(str(exc)); return 2
     if args.command=="compare":
         ui.setup(False if args.no_color else None)
         try:

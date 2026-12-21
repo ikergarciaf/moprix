@@ -25,6 +25,10 @@ No es un escáner de vulnerabilidades, un framework de explotación, una herrami
 | Subcomandos específicos | Comprobaciones concretas | Puertos, cabeceras, configuración web, crawler, subdominios o TLS |
 | `all` | Evaluación combinada estándar o profunda | `standard`: puertos habituales y comprobaciones HTTP/TLS. `deep`: puertos 1–1024 más habituales y crawler web acotado. Subdominios siguen siendo opcionales. |
 
+## Inventario y seguimiento
+
+El comando inventory genera una vista normalizada de hosts, direcciones IP y servicios TCP incluidos en un informe guardado. No realiza nuevas conexiones ni atribuye puertos a subdominios que no se hayan escaneado. compare ignora el contador diario days_left de TLS para evitar cambios artificiales, pero compara la fecha real de expiración.
+
 ## Separación de módulos
 
 - `cli.py` — argumentos y orquestación; no aplica una verificación de autorización.
@@ -36,6 +40,7 @@ No es un escáner de vulnerabilidades, un framework de explotación, una herrami
 - `tls.py` — metadatos de certificados, confianza y propiedades TLS negociadas.
 - `subdomains.py` — carga de wordlists, resolución DNS y filtrado wildcard heurístico.
 - `compare.py` — comparación de informes JSON guardados, con inventario de puertos, subdominios, superficie web, tecnologías, HTTP y TLS.
+- `inventory.py` — normalización de hosts, direcciones IP y servicios TCP para exportación JSON/CSV.
 - `report.py` y `pdf_report.py` — salida en terminal, JSON, Markdown, HTML y PDF; asignan identificadores estables a los hallazgos.
 
 ## Comportamiento de bajo impacto y privacidad

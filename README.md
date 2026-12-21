@@ -33,6 +33,7 @@ It is built in Python. Network reconnaissance uses the standard library; ReportL
 | TLS inspection | Reads certificate metadata, trust status and negotiated protocol/cipher |
 | DNS discovery | Optional wordlist-based subdomain discovery with basic wildcard filtering |
 | Scan comparison | Compare two JSON reports and identify added, removed or changed inventory items |
+| Asset inventory | Export hosts, IPs and TCP services to JSON or CSV from a saved report |
 | Reporting | Professional PDF, standalone HTML, JSON and Markdown reports |
 
 moprix is an initial reconnaissance tool — **not** an exploit framework, vulnerability scanner, or replacement for Nmap.
@@ -154,6 +155,7 @@ moprix all example.com
 
 # Deep profile: ports 1-1024 plus common ports and a bounded web crawl
 moprix all example.com --profile deep -o deep-report.pdf
+moprix inventory assessment.json -o inventory.csv
 
 # Separate PDF deliverables for management and technical teams
 moprix all example.com --report-mode executive -o executive.pdf
@@ -189,6 +191,10 @@ Exit codes: `0` success, `1` module failure, `2` invalid usage, `130` interrupte
 ## Reports
 
 The PDF report is the recommended deliverable for sharing: it includes an executive summary, severity counts, findings with evidence and remediation guidance, successful checks, technical observations and limitations. HTML remains available for local browser review; JSON and Markdown support automation and further analysis. Results are reconnaissance observations and should be manually validated. moprix is not anonymous: it identifies itself with its User-Agent, and the target server can log the source IP and requests.
+
+### Asset inventory
+
+Create a normalised inventory from a saved JSON report: moprix inventory assessment.json -o inventory.csv (or inventory.json). It includes the target, discovered subdomains, resolved IP addresses and observed TCP services. It does not imply that discovered subdomains were port-scanned. CSV cells are neutralised against spreadsheet formula injection.
 
 ### Compare two assessments
 

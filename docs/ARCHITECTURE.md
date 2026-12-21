@@ -25,6 +25,10 @@ It is not a vulnerability scanner, exploit framework, anonymity tool or replacem
 | Focused subcommands | Specific checks | Ports, headers, web configuration, crawler, subdomains or TLS |
 | `all` | Standard or deep combined assessment | `standard`: common ports and HTTP/TLS checks. `deep`: ports 1–1024 plus common ports and a bounded web crawl. Subdomains remain opt-in. |
 
+## Inventory and change tracking
+
+The inventory command creates a normalised view of hosts, IP addresses and TCP services present in a saved report. It does not open new connections or imply that discovered subdomains were port-scanned. compare ignores the rolling TLS days_left countdown to avoid artificial daily changes while still comparing the certificate's actual expiry timestamp.
+
 ## Module boundaries
 
 - `cli.py` — argument parsing and orchestration; it does not enforce authorization.
@@ -36,6 +40,7 @@ It is not a vulnerability scanner, exploit framework, anonymity tool or replacem
 - `tls.py` — certificate metadata, trust result and negotiated TLS properties.
 - `subdomains.py` — wordlist loading, DNS resolution and heuristic wildcard filtering.
 - `compare.py` — compares saved JSON reports across ports, subdomains, web surface, technology, HTTP and TLS inventory.
+- `inventory.py` — normalises hosts, IP addresses and TCP services for JSON/CSV export.
 - `report.py` and `pdf_report.py` — terminal, JSON, Markdown, HTML and PDF output; assign stable finding identifiers.
 
 ## Low-impact and privacy behaviour

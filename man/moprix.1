@@ -39,6 +39,9 @@ Discover same-origin pages and linked resources, parse forms and parameter names
 .B all
 Run standard reconnaissance modules. Use --profile deep for ports 1-1024 plus common ports and a bounded web crawl. Subdomain discovery is opt-in with --include-subdomains.
 .TP
+.B inventory
+Export a normalised host, IP address and TCP service inventory from a saved moprix JSON report. Use -o with .json or .csv.
+.TP
 .B compare
 Compare two saved moprix JSON reports for changes in ports, subdomains, web surface, HTTP findings, technology clues and TLS metadata. Both reports must refer to the same target.
 .TP
@@ -73,7 +76,7 @@ Maximum crawler link depth (0-10; default 2).
 .BR \-\-max-requests " " \fIN\fR
 Crawler HTTP request budget, including robots.txt and sitemap requests (1-1000; default 40).
 .TP
-.BR \\-crawl-timeout " " \\fISECONDS\\fR
+.BR \-crawl-timeout " " \fISECONDS\fR
 HTTP request timeout for the deep profile crawler (default 5 seconds).
 .TP
 .BR \-\-delay " " \fISECONDS\fR

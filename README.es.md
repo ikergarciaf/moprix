@@ -33,6 +33,7 @@ Está desarrollada en Python. El reconocimiento de red utiliza la biblioteca est
 | Inspección TLS | Examina metadatos del certificado, confianza, protocolo y cifrado negociados |
 | Descubrimiento DNS | Enumeración opcional de subdominios mediante wordlist y filtrado comodín básico |
 | Comparación de análisis | Compara dos informes JSON e identifica activos añadidos, eliminados o modificados |
+| Inventario de activos | Exporta hosts, IP y servicios TCP a JSON o CSV desde un informe |
 | Informes | PDF profesional, HTML independiente, JSON y Markdown |
 
 moprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
@@ -145,6 +146,7 @@ moprix all example.com
 
 # Perfil profundo: puertos 1-1024 + puertos habituales y crawler web acotado
 moprix all example.com --profile deep -o informe-profundo.pdf
+moprix inventory informe.json -o inventario.csv
 
 # Informes PDF separados para dirección y equipo técnico
 moprix all example.com --report-mode executive -o resumen.pdf

@@ -207,6 +207,10 @@ Consulta las [notas de arquitectura y diseño](docs/ARCHITECTURE.md) · [versió
 
 Puedes levantar un objetivo deliberadamente vulnerable en Docker, limitado a tu propio equipo, y probar los módulos de moprix sin depender de una web externa. Consulta la [guía del laboratorio local](docs/demo-lab/README.md). El contenedor se publica únicamente en `127.0.0.1:3000`; no cambies ese enlace a una interfaz pública.
 
+## Informes de demostración automatizados
+
+El repositorio incluye un flujo manual de extremo a extremo que inicia el laboratorio aislado de OWASP Juice Shop, ejecuta moprix contra `127.0.0.1:3000` y comprueba las exportaciones PDF, JSON, inventario CSV y comparación. Para generar entregables reales de demostración, abre **Actions → Demo lab integration → Run workflow**. Cuando termine la ejecución, descarga el artefacto `moprix-demo-lab-reports`. Los informes se generan con la versión actual de la imagen de Juice Shop, por lo que los hallazgos pueden variar. El flujo limita el servicio a loopback e intenta detener el contenedor incluso si falla una fase.
+
 ## Desarrollo
 
 ```bash

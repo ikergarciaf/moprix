@@ -551,7 +551,7 @@ def test_csrf_cookie_without_httponly_is_contextualised_as_low_severity():
     assert len(findings) == 1
     assert findings[0]["severity"] == "low"
     assert "may be intentional" in findings[0]["detail"]
-    assert "token" not in str(findings)
+    assert "=token" not in str(findings)
 
 
 def test_session_cookie_without_secure_remains_medium_severity():

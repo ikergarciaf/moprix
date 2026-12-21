@@ -70,14 +70,17 @@ moprix web https://example.com
 moprix crawl https://example.com --max-pages 30 --max-depth 2 --max-requests 40 --delay 1
 moprix tls example.com --port 8443
 moprix subdomains example.com
-moprix all example.com --include-subdomains -o report.pdf\nmoprix all example.com --profile deep -o deep-report.pdf
+moprix all example.com --include-subdomains -o report.pdf
+moprix all example.com --profile deep -o deep-report.pdf
 ```
 
 The `crawl` command discovers same-origin links, page titles, parameter names, forms and linked resources. It parses `robots.txt` and same-origin sitemap URLs, respects robots exclusions when `robots.txt` is available, does not follow redirects or submit forms, and records linked assets without fetching them. Defaults are 30 pages, depth 2, 40 requests and a one-second delay. Configure them with `--max-pages`, `--max-depth`, `--max-requests` and `--delay` (minimum 0.5 seconds). It does not brute-force directories.
 
 The `web` command sends one GET request with a harmless test Origin and one OPTIONS request to review cookie attributes, CORS response behaviour and advertised HTTP methods. It does not follow redirects, submit forms or modify application data. An advertised method is not automatically a vulnerability.
 
-The `deep` profile expands TCP scanning to ports 1–1024 plus the common ports and runs the bounded web crawler when a web service is detected. Tune the crawler with `--max-pages`, `--max-depth`, `--max-requests` and `--delay`. Subdomain discovery still requires `--include-subdomains`.\n\n## Compare assessments
+The `deep` profile expands TCP scanning to ports 1–1024 plus the common ports and runs the bounded web crawler when a web service is detected. Tune the crawler with `--max-pages`, `--max-depth`, `--max-requests` and `--delay`. Subdomain discovery still requires `--include-subdomains`.
+
+## Compare assessments
 
 Save two assessments as JSON and run `moprix compare before.json after.json -o changes.pdf`. The command compares ports, subdomains, pages, forms, parameter names, resources, technologies, HTTP findings and TLS metadata. It compares only modules present and valid in both reports. Make sure both assessments use equivalent scope and options before interpreting changes.
 

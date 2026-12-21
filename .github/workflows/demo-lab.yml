@@ -2,12 +2,8 @@ name: Demo lab integration
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - ".github/workflows/demo-lab.yml"
-      - "docs/demo-lab/**"
-      - "moprix/**"
-      - "pyproject.toml"
+  push:
+    branches: [main]
 
 permissions:
   contents: read

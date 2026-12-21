@@ -10,6 +10,10 @@ from urllib.parse import urlsplit
 
 def _hostname(value: str) -> str:
     raw = value.strip()
+    try:
+        return str(ipaddress.ip_address(raw.strip("[]")))
+    except ValueError:
+        pass
     parsed = urlsplit(raw if "://" in raw else "//" + raw)
     host = parsed.hostname
     if not host:

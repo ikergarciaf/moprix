@@ -48,7 +48,7 @@ def grab_banner(sock: socket.socket, host: str, timeout: float, probe_http: bool
     try:
         sock.settimeout(timeout)
         host_header = f"[{host}]" if ":" in host else host
-        sock.sendall(f"HEAD / HTTP/1.0\r\nHost: {host_header}\r\nUser-Agent: moprix/0.9.0\r\nConnection: close\r\n\r\n".encode())
+        sock.sendall(f"HEAD / HTTP/1.0\r\nHost: {host_header}\r\nUser-Agent: moprix/0.10.0\r\nConnection: close\r\n\r\n".encode())
         return _clean(sock.recv(512))
     except (socket.timeout, OSError): return ""
 

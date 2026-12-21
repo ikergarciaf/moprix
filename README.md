@@ -191,6 +191,10 @@ The PDF report is the recommended deliverable for sharing: it includes an execut
 
 See the [architecture and design notes](docs/ARCHITECTURE.md) · [arquitectura en español](docs/ARQUITECTURA.md) for module boundaries, implementation decisions and known limitations.
 
+## Try it locally without public targets
+
+You can start a deliberately vulnerable Docker target bound to your own machine and exercise moprix without scanning a public website. Follow the [local demo lab guide](docs/demo-lab/README.md). The container is published only on `127.0.0.1:3000`; do not change that binding to a public interface.
+
 ## Development
 
 ```bash

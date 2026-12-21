@@ -58,6 +58,10 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
+### Standalone Windows executable
+
+For each published version, download `moprix.exe` and `moprix.exe.sha256` from [GitHub Releases](https://github.com/ikergarciaf/moprix/releases). Verify the SHA-256 by comparing `(Get-FileHash moprix.exe -Algorithm SHA256).Hash` with the contents of `moprix.exe.sha256` before running it. The standalone build targets Windows x64 and is not digitally signed; follow your organisation's execution policies.
+
 ### Linux / macOS
 
 ```bash

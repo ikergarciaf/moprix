@@ -64,3 +64,19 @@ def test_pdf_supports_executive_technical_and_full_modes():
     assert len({executive, technical, full}) == 3
     with pytest.raises(ValueError):
         render_pdf(data, mode="unknown")
+
+
+
+def test_cli_exposes_pdf_report_modes_and_passes_mode_to_renderer(tmp_path, monkeypatch):
+    from moprix import cli, pdf_report
+
+    args = cli.build_parser().parse_args(["all", "example.test", "--report-mode", "executive"])
+    assert args.report_mode == "executive"
+
+    seen = {}
+    monkeypatch.setattr(pdf_report, "render_pdf", lambda data, mode="full": (
+        seen.update({"mode": mode}) or b"%PDF-test"))
+    output = tmp_path / "executive.pdf"
+    cli.write_output({"tool": "moprix"}, str(output), report_mode="technical")
+    assert seen["mode"] == "technical"
+    assert output.read_bytes() == b"%PDF-test"

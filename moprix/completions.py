@@ -12,7 +12,7 @@ BASH = r"""_moprix() {
         -o|--output|-w|--wordlist|compare) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
         completion) COMPREPLY=( $(compgen -W "bash zsh" -- "$cur") ); return ;;
     esac
-    COMPREPLY=( $(compgen -W "-p --ports -t --timeout --threads --no-banner --insecure -w --wordlist --port -o --output --json -q --quiet --no-color --include-subdomains --profile --max-pages --max-depth --max-requests --delay -h --help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "-p --ports -t --timeout --threads --no-banner --insecure -w --wordlist --port -o --output --json -q --quiet --no-color --include-subdomains --profile --report-mode --max-pages --max-depth --max-requests --delay -h --help" -- "$cur") )
 }
 complete -F _moprix moprix
 """
@@ -41,6 +41,7 @@ _moprix() {
             _arguments \
                 '--include-subdomains[include DNS subdomain discovery]' \
                 '--profile[standard or deep assessment profile]' \
+                '--report-mode[executive, technical or full PDF]' \
                 '--max-pages[maximum URLs to visit]' \
                 '--max-depth[maximum link depth]' \
                 '--max-requests[hard HTTP request budget]' \

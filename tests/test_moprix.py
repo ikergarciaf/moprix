@@ -566,6 +566,18 @@ def test_session_cookie_without_secure_remains_medium_severity():
     assert "secret" not in str(findings)
 
 
+def test_session_cookie_without_httponly_remains_medium_severity():
+    from moprix import web_assessment
+    class Headers:
+        def get_all(self, name, default=None):
+            return ["sessionid=secret; Path=/; Secure; SameSite=Lax"] if name == "Set-Cookie" else default
+    findings = web_assessment._cookie_findings(Headers(), True)
+    assert len(findings) == 1
+    assert findings[0]["severity"] == "medium"
+    assert "HttpOnly" in findings[0]["detail"]
+    assert "secret" not in str(findings)
+
+
 def test_web_assessment_cors_detects_reflected_origin():
     from moprix import web_assessment
     findings, passed = web_assessment._cors_findings({

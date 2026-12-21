@@ -203,7 +203,7 @@ The included wrappers turn the existing JSON assessment and comparison features 
 Linux / macOS:
 
 ```bash
-bash scripts/moprix-monitor.sh example.com ./moprix-monitor/example-com
+bash scripts/moprix-monitor.sh example.com ./moprix-monitor/example-com 80,443,8080
 ```
 
 For a weekday run at 08:00, add an entry to `crontab -e` (replace the paths with absolute paths):
@@ -224,7 +224,7 @@ Create a Windows Task Scheduler task that runs `powershell.exe` with arguments s
 -NoProfile -File "C:\moprix\scripts\moprix-monitor.ps1" -Target "example.com" -OutputDirectory "C:\moprix-monitor\example-com"
 ```
 
-The wrappers explicitly enable wordlist-based subdomain discovery so DNS changes can be compared. This sends DNS queries for the bundled wordlist; use it only when the root domain and discovered subdomains are covered by written authorisation. They run the standard profile, so TCP coverage remains limited to moprix's common-port set. Keep the output directory private because reports can contain infrastructure details. A detected difference is an observation to review, not automatically a vulnerability.
+You can pass a comma-separated TCP port list as the third Bash argument or with `-Ports` in PowerShell to include non-standard ports (for example, `80,443,8080`). The wrappers explicitly enable wordlist-based subdomain discovery so DNS changes can be compared. This sends DNS queries for the bundled wordlist; use it only when the root domain and discovered subdomains are covered by written authorisation. They run the standard profile, so TCP coverage remains limited to moprix's common-port set. Keep the output directory private because reports can contain infrastructure details. A detected difference is an observation to review, not automatically a vulnerability.
 
 ### Compare two assessments
 

@@ -12,7 +12,7 @@ BASH = r"""_moprix() {
         -o|--output|-w|--wordlist|compare) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
         completion) COMPREPLY=( $(compgen -W "bash zsh" -- "$cur") ); return ;;
     esac
-    COMPREPLY=( $(compgen -W "-p --ports -t --timeout --threads --no-banner --insecure -w --wordlist --port -o --output --json -q --quiet --no-color --include-subdomains --profile --report-mode --max-pages --max-depth --max-requests --delay -h --help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "-p --ports -t --timeout --threads --no-banner --insecure -w --wordlist --port -o --output --json -q --quiet --no-color --include-subdomains --profile --report-mode --crawl-timeout --max-pages --max-depth --max-requests --delay -h --help" -- "$cur") )
 }
 complete -F _moprix moprix
 """

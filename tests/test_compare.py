@@ -101,3 +101,18 @@ def test_compare_detects_web_configuration_changes():
                for x in result["changes"])
     assert any(x["key"] == "options_status" and x["status"] == "changed"
                for x in result["changes"])
+
+
+
+def test_compare_ignores_rolling_tls_days_left_but_tracks_certificate_expiry():
+    old = snapshot(tls={"protocol": "TLSv1.3", "not_after": "2027-02-06T00:00:00+00:00",
+                       "days_left": 46, "trusted": True})
+    new = snapshot(tls={"protocol": "TLSv1.3", "not_after": "2027-02-06T00:00:00+00:00",
+                       "days_left": 45, "trusted": True})
+    result = compare_reports(old, new)
+    assert result["changes"] == []
+
+    new["tls"]["not_after"] = "2027-03-06T00:00:00+00:00"
+    result = compare_reports(old, new)
+    assert any(x["category"] == "TLS" and x["key"] == "not_after" and x["status"] == "changed"
+               for x in result["changes"])

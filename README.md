@@ -166,7 +166,8 @@ moprix all example.com --include-subdomains -o report.pdf
 | `-o FILE` | Save a `.pdf`, `.html`, `.json` or `.md` report |
 | `--json` | Print machine-readable JSON to stdout |
 | `-p PORTS` | Select ports, e.g. `22,80,443,8000-8100` |
-| `--threads N` | Set worker count |\n| `--profile standard/deep` | Standard or deep `all` profile; deep expands port coverage and runs a bounded crawler |
+| `--threads N` | Set worker count |
+| `--profile standard/deep` | Standard or deep `all` profile; deep expands port coverage and runs a bounded crawler |
 | `--report-mode executive/technical/full` | Choose PDF content; full is the default |
 | `--timeout SECONDS` | TCP connection timeout; HTTP timeout for `crawl` |
 | `--max-pages N` | Maximum crawler pages (1–500; default 30) |

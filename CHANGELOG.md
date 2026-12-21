@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Hardened crawler URL normalisation so malformed ports and IPv6 authorities in remote links are ignored instead of aborting the crawl.
+
 ## 0.11.0 - 2026-12-21
 
 - Added a normalised asset inventory command with JSON/CSV export, spreadsheet formula-injection protection and terminal output sanitisation.

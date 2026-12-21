@@ -83,12 +83,21 @@ def _cookie_findings(headers, is_https: bool) -> list[dict]:
             if not morsel["samesite"]:
                 missing.append("SameSite")
             if missing:
+                # A JavaScript-readable CSRF token is a common framework pattern;
+                # HttpOnly should be assessed against the application's CSRF design.
+                csrf_cookie = any(token in name.lower() for token in ("xsrf", "csrf", "anti_forgery", "antiforgery"))
+                severity = "medium" if "Secure" in missing else "low"
+                if "HttpOnly" in missing and not csrf_cookie:
+                    severity = max((severity, "low"), key=lambda level: {"low": 1, "medium": 2}.get(level, 0))
+                detail = "Cookie '{}' is missing: {}.".format(name, ", ".join(missing))
+                if csrf_cookie and "HttpOnly" in missing:
+                    detail += " Client-side readability may be intentional for CSRF-token patterns; validate the framework's token flow before treating this as a weakness."
                 findings.append({
-                    "severity": "medium" if "Secure" in missing or "HttpOnly" in missing else "low",
+                    "severity": severity,
                     "title": "Cookie missing security attributes",
-                    "detail": "Cookie '{}' is missing: {}.".format(name, ", ".join(missing)),
+                    "detail": detail,
                     "evidence": "Set-Cookie attributes were inspected; cookie values are not collected.",
-                    "recommendation": "Set HttpOnly for cookies not accessed by client-side scripts, Secure on HTTPS, and an appropriate SameSite value (Lax or Strict where compatible).",
+                    "recommendation": "Set Secure on HTTPS cookies. Use HttpOnly for session/authentication cookies that do not need JavaScript access; assess CSRF-token cookies against the framework's documented design. Set an appropriate SameSite value (Lax or Strict where compatible).",
                 })
     return findings
 

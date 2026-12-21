@@ -84,6 +84,36 @@ El perfil `deep` amplía el escaneo TCP a los puertos 1–1024 además de los pu
 
 A partir de un informe JSON guardado, ejecuta moprix inventory informe.json -o inventario.csv o -o inventario.json. El inventario recoge el objetivo, subdominios descubiertos, direcciones IP y servicios TCP observados. No implica que los subdominios se hayan sometido a un escaneo de puertos.
 
+### Monitorización programada
+
+Los scripts incluidos combinan los informes JSON y la comparación de análisis para crear un flujo periódico de seguimiento de DNS/TLS y cambios de exposición. Cada ejecución guarda un análisis JSON con fecha, lo compara con la referencia anterior y genera un PDF de cambios. La primera ejecución establece la referencia y no genera comparación.
+
+Linux / macOS:
+
+```bash
+bash scripts/moprix-monitor.sh example.com ./moprix-monitor/example-com 80,443,8080
+```
+
+Para ejecutarlo entre semana a las 08:00, añade una entrada en `crontab -e` (sustituye las rutas por rutas absolutas):
+
+```cron
+0 8 * * 1-5 /bin/bash /ruta/absoluta/moprix/scripts/moprix-monitor.sh example.com /ruta/absoluta/moprix-monitor/example-com
+```
+
+Windows PowerShell:
+
+```powershell
+.\scripts\moprix-monitor.ps1 -Target example.com -OutputDirectory C:\moprix-monitor\example-com
+```
+
+Crea una tarea en el Programador de tareas de Windows que ejecute `powershell.exe` con argumentos similares a estos:
+
+```text
+-NoProfile -File "C:\moprix\scripts\moprix-monitor.ps1" -Target "example.com" -OutputDirectory "C:\moprix-monitor\example-com"
+```
+
+Puedes añadir una lista de puertos TCP como tercer argumento del script para incluir puertos no habituales (por ejemplo, `80,443,8080`). Los scripts activan explícitamente el descubrimiento de subdominios mediante wordlist para poder comparar cambios DNS. Esto genera consultas DNS para las entradas incluidas; utilízalos únicamente cuando el dominio raíz y los subdominios descubiertos estén cubiertos por autorización escrita. Ejecutan el perfil estándar, por lo que la cobertura TCP se limita a los puertos comunes de moprix. Mantén el directorio de resultados en privado, ya que los informes pueden contener detalles de infraestructura. Una diferencia detectada es una observación que debe revisarse, no necesariamente una vulnerabilidad.
+
 ## Comparar análisis
 
 Guarda dos análisis en formato JSON y ejecuta `moprix compare anterior.json actual.json -o diferencias.pdf`. El comando compara puertos, subdominios, páginas, formularios, parámetros, recursos, tecnologías, hallazgos HTTP y metadatos TLS. Solo compara módulos presentes y válidos en ambos informes. Comprueba que el alcance y las opciones de ambos análisis sean equivalentes antes de interpretar los cambios.

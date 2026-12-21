@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added Linux and Windows scheduled-assessment wrappers that retain timestamped JSON baselines and generate PDF change reports for recurring DNS and exposure tracking.
 - Hardened crawler URL normalisation so malformed ports and IPv6 authorities in remote links are ignored instead of aborting the crawl.
 
 ## 0.11.0 - 2026-12-21

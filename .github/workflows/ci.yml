@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -21,6 +24,24 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Run tests
         run: python -m pytest -q
+      - name: Validate Linux monitoring helper syntax
+        run: bash -n scripts/moprix-monitor.sh
+      - name: Exercise Linux monitoring helper against a local HTTP server
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m http.server 3000 --bind 127.0.0.1 > "$RUNNER_TEMP/moprix-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          bash scripts/moprix-monitor.sh 127.0.0.1 "$RUNNER_TEMP/moprix-monitor" 3000
+          sleep 1
+          bash scripts/moprix-monitor.sh 127.0.0.1 "$RUNNER_TEMP/moprix-monitor" 3000
+          test -s "$RUNNER_TEMP/moprix-monitor/latest.json"
+          test -s "$RUNNER_TEMP/moprix-monitor/"*-changes.pdf
 
   package:
     runs-on: ubuntu-latest
@@ -51,6 +72,32 @@ jobs:
         run: python -m pytest -q
       - name: Smoke-test installed CLI
         run: moprix --version
+      - name: Validate PowerShell monitoring helper syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/moprix-monitor.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+      - name: Exercise PowerShell monitoring helper against a local HTTP server
+        shell: pwsh
+        run: |
+          $monitorDirectory = Join-Path $env:TEMP "moprix-monitor-smoke"
+          $server = Start-Process -FilePath python -ArgumentList @("-m", "http.server", "3000", "--bind", "127.0.0.1") -PassThru -WindowStyle Hidden
+          try {
+            Start-Sleep -Seconds 2
+            & .\scripts\moprix-monitor.ps1 -Target 127.0.0.1 -OutputDirectory $monitorDirectory -Ports 3000
+            Start-Sleep -Seconds 1
+            & .\scripts\moprix-monitor.ps1 -Target 127.0.0.1 -OutputDirectory $monitorDirectory -Ports 3000
+            if (-not (Test-Path (Join-Path $monitorDirectory "latest.json"))) { throw "Monitoring baseline was not created." }
+            if (-not (Get-ChildItem -Path $monitorDirectory -Filter "*-changes.pdf")) { throw "Monitoring comparison PDF was not created." }
+          }
+          finally {
+            Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+          }
 
   windows-executable:
     runs-on: windows-latest

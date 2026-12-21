@@ -29,3 +29,16 @@ def test_tls_expiry_finding_id_does_not_change_with_countdown():
         {"severity": "medium", "issue": "Certificate expires in 3 days."}
     ]})
     assert first["tls"]["findings"][0]["id"] == later["tls"]["findings"][0]["id"]
+
+
+
+def test_pdf_finding_collection_preserves_stable_ids():
+    from moprix.pdf_report import _collect
+
+    data = report.build("example.test", headers={
+        "url": "https://example.test", "status": 200, "score": 50, "grade": "D",
+        "findings": [{"header": "Content-Security-Policy", "status": "missing",
+                      "severity": "high", "detail": "CSP is missing."}],
+    })
+    findings, _, _ = _collect(data)
+    assert findings[0]["id"] == data["headers"]["findings"][0]["id"]

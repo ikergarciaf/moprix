@@ -318,7 +318,7 @@ def render_pdf(data: dict, mode: str = "full") -> bytes:
             story.append(_p("No additional technical observations were recorded.", styles["body"]))
 
     story += [
-        Paragraph("5. Scope, limitations and interpretation", styles["h1"]),
+        Paragraph(("3. Scope, limitations and interpretation" if mode == "executive" else "4. Scope, limitations and interpretation" if mode == "technical" else "5. Scope, limitations and interpretation"), styles["h1"]),
         _p("Only the modules shown in this report were executed. Modules marked as not run or unavailable were not assessed. Open ports are exposure observations, not vulnerabilities by themselves. Service banners and technology fingerprints are clues and may be incomplete or inaccurate. HTTP header grades are indicative. TLS inspection reports the negotiated protocol and does not enumerate every protocol version supported by the endpoint.", styles["body"]),
         _p("moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests. Findings should be manually verified and prioritised in the context of the application, business impact and authorised scope.", styles["body"]),
         Spacer(1, 3*mm),

@@ -17,7 +17,7 @@ from html.parser import HTMLParser
 from urllib.robotparser import RobotFileParser
 
 
-USER_AGENT = "moprix/0.9.0 (+https://github.com/ikergarciaf/moprix)"
+USER_AGENT = "moprix/0.10.0 (+https://github.com/ikergarciaf/moprix)"
 SENSITIVE_HINTS = (".env", ".git", "backup", "dump", "config", "secret", "private", "debug")
 TRACKING_PARAMS = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"}
 

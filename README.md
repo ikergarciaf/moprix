@@ -252,7 +252,7 @@ You can start a deliberately vulnerable Docker target bound to your own machine 
 
 ## Automated demo reports
 
-The repository includes a manually triggered end-to-end workflow that starts the isolated OWASP Juice Shop lab, runs moprix against `127.0.0.1:3000`, and exercises PDF, JSON, CSV inventory and comparison exports. To generate real demo deliverables, open **Actions → Demo lab integration → Run workflow**. When the run finishes, download the `moprix-demo-lab-reports` artifact. The reports are generated from the current demo container; findings can vary with the upstream Juice Shop image. The workflow binds the target to loopback and always attempts to stop the container.
+The repository includes a manually triggered end-to-end workflow that starts the isolated OWASP Juice Shop lab, runs moprix against `127.0.0.1:3000`, and exercises PDF, JSON, CSV inventory and comparison exports. To generate real demo deliverables, open [Actions → Demo lab integration → Run workflow](https://github.com/ikergarciaf/moprix/actions/workflows/demo-lab.yml). When the run finishes, download the `moprix-demo-lab-reports` artifact. The reports are generated from the current demo container; findings can vary with the upstream Juice Shop image. The workflow binds the target to loopback and always attempts to stop the container.
 
 ## Development
 

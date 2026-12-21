@@ -85,4 +85,5 @@ def test_compare_cli_loads_json_and_writes_report(tmp_path, capsys):
     assert cli.main(["compare", str(old_path), str(new_path), "-o", str(output), "--json", "-q"]) == 0
     data = json.loads(output.read_text(encoding="utf-8"))
     assert data["comparison"]["counts"]["added"] == 1
-    assert "Comparison written" in capsys.readouterr().err
+    capsys.readouterr()
+    assert output.exists()

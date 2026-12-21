@@ -163,7 +163,8 @@ moprix all example.com --include-subdomains -o informe.pdf
 | `-p PUERTOS` | Seleccionar puertos, por ejemplo `22,80,443,8000-8100` |
 | `--threads N` | Configurar el número de trabajadores |
 | `--profile standard/deep` | Perfil estándar o profundo en `all`; el profundo amplía puertos y ejecuta el crawler acotado |
-| `--report-mode executive/technical/full` | Elige el contenido del PDF; por defecto genera el informe completo |\n| `--crawl-timeout SEGUNDOS` | Tiempo máximo de cada petición HTTP del perfil profundo (por defecto 5 s) |
+| `--report-mode executive/technical/full` | Elige el contenido del PDF; por defecto genera el informe completo |
+| `--crawl-timeout SEGUNDOS` | Tiempo máximo de cada petición HTTP del perfil profundo (por defecto 5 s) |
 | `--timeout SEGUNDOS` | Tiempo máximo de conexión TCP; tiempo de espera HTTP en `crawl` |
 | `--max-pages N` | Máximo de páginas del crawler (1–500; por defecto 30) |
 | `--max-depth N` | Profundidad máxima de enlaces (0–10; por defecto 2) |

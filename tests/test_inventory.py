@@ -94,3 +94,14 @@ def test_inventory_cli_rejects_unsupported_output_extension(tmp_path):
     report_path = tmp_path / "assessment.json"
     report_path.write_text(json.dumps(sample_report()), encoding="utf-8")
     assert cli.main(["inventory", str(report_path), "-o", str(tmp_path / "assets.xlsx"), "-q"]) == 2
+
+
+
+def test_inventory_terminal_output_strips_control_sequences():
+    data = {"tool": "moprix", "target": "example.test",
+            "ports": {"open_ports": [{"port": 443, "service": "https",
+                                       "version": "nginx\x1b[31mRED"}]}}
+    result = build_inventory(data)
+    rendered = to_terminal(result)
+    assert "\x1b" not in rendered
+    assert "nginx[31mRED" in rendered

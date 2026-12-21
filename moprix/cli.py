@@ -95,6 +95,11 @@ def pick_web_url(host: str,open_ports: list[dict]) -> str | None:
 
 def run(args: argparse.Namespace,host: str) -> dict:
     cmd,quiet=args.command,args.quiet
+    if cmd=="all" and getattr(args,"profile","standard")=="deep":
+        if not 1 <= args.max_pages <= 500: raise ValueError("max-pages must be between 1 and 500")
+        if not 0 <= args.max_depth <= 10: raise ValueError("max-depth must be between 0 and 10")
+        if not 1 <= args.max_requests <= 1000: raise ValueError("max-requests must be between 1 and 1000")
+        if not 0.5 <= args.delay <= 60: raise ValueError("delay must be between 0.5 and 60 seconds")
     sections={}; skipped=[]
     if cmd in ("ports","quick","all"):
         if getattr(args,"ports",None):

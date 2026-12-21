@@ -142,6 +142,10 @@ moprix all example.com
 # Perfil profundo: puertos 1-1024 + puertos habituales y crawler web acotado
 moprix all example.com --profile deep -o informe-profundo.pdf
 
+# Informes PDF separados para dirección y equipo técnico
+moprix all example.com --report-mode executive -o resumen.pdf
+moprix all example.com --report-mode technical -o tecnico.pdf
+
 # Incluir subdominios y exportar un informe PDF
 moprix all example.com --include-subdomains -o informe.pdf
 ```
@@ -154,6 +158,7 @@ moprix all example.com --include-subdomains -o informe.pdf
 | `--json` | Imprimir JSON procesable por scripts |
 | `-p PUERTOS` | Seleccionar puertos, por ejemplo `22,80,443,8000-8100` |
 | `--threads N` | Configurar el número de trabajadores |\n| `--profile standard/deep` | Perfil estándar o profundo en `all`; el profundo amplía puertos y ejecuta el crawler acotado |
+| `--report-mode executive/technical/full` | Elige el contenido del PDF; por defecto genera el informe completo |
 | `--timeout SEGUNDOS` | Tiempo máximo de conexión TCP; tiempo de espera HTTP en `crawl` |
 | `--max-pages N` | Máximo de páginas del crawler (1–500; por defecto 30) |
 | `--max-depth N` | Profundidad máxima de enlaces (0–10; por defecto 2) |

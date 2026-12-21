@@ -50,7 +50,7 @@ def compare_reports(baseline: dict, current: dict) -> dict:
     if baseline.get("tool") != "moprix" or current.get("tool") != "moprix":
         raise ValueError("Both inputs must be moprix JSON reports.")
     old_target, new_target = baseline.get("target"), current.get("target")
-    if not old_target or not new_target or old_target.casefold() != new_target.casefold():
+    if not isinstance(old_target, str) or not isinstance(new_target, str) or not old_target.strip() or old_target.casefold() != new_target.casefold():
         raise ValueError("Reports must refer to the same target.")
     changes = []
     compared, unavailable = [], []
@@ -90,8 +90,8 @@ def compare_reports(baseline: dict, current: dict) -> dict:
             str(x.get(k, "")) for k in ("page", "method", "action"))), _index(new.get("forms"), lambda x: "|".join(
             str(x.get(k, "")) for k in ("page", "method", "action"))), changes)
         for field, category in (("parameter_names", "parameter"), ("resources", "resource")):
-            _diff_maps(category, {str(x): x for x in old.get(field, [])},
-                       {str(x): x for x in new.get(field, [])}, changes)
+            _diff_maps(category, {str(x): x for x in (old.get(field) or [])},
+                       {str(x): x for x in (new.get(field) or [])}, changes)
 
     old, new = section("headers")
     if old is not None:

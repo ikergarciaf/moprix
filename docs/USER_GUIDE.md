@@ -83,6 +83,8 @@ Save two assessments as JSON and run `moprix compare before.json after.json -o c
 
 ## Reports
 
+Choose `--report-mode executive`, `--report-mode technical` or `--report-mode full` (default) to create a management summary, a technical deliverable or a combined PDF. Example: `moprix all example.com --report-mode executive -o executive.pdf`.
+
 Use `-o` to write a report. Supported extensions are `.pdf`, `.html`, `.json` and `.md`. PDF is the recommended deliverable and includes an executive summary, findings, evidence, remediation guidance and limitations. HTML can be opened locally in a browser. Use `--json` to print JSON to standard output for scripts.
 
 ## Important interpretation limits

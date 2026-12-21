@@ -23,7 +23,7 @@ It is not a vulnerability scanner, exploit framework, anonymity tool or replacem
 | `moprix TARGET` / `quick` | Fast first look | Common TCP ports, HTTP headers and technology hints, TLS when detected |
 | `moprix` | Guided operation | Interactive selection of a profile or module |
 | Focused subcommands | Specific checks | Ports, headers, web configuration, crawler, subdomains or TLS |
-| `all` | Standard combined assessment | TCP, HTTP and TLS checks; DNS subdomains only with `--include-subdomains` |
+| `all` | Standard or deep combined assessment | `standard`: common ports and HTTP/TLS checks. `deep`: ports 1–1024 plus common ports and a bounded web crawl. Subdomains remain opt-in. |
 
 ## Module boundaries
 
@@ -35,7 +35,8 @@ It is not a vulnerability scanner, exploit framework, anonymity tool or replacem
 - `crawler.py` — same-origin link discovery, robots/sitemap parsing, form metadata and linked resource inventory.
 - `tls.py` — certificate metadata, trust result and negotiated TLS properties.
 - `subdomains.py` — wordlist loading, DNS resolution and heuristic wildcard filtering.
-- `report.py` and `pdf_report.py` — terminal, JSON, Markdown, HTML and PDF output.
+- `compare.py` — compares saved JSON reports across ports, subdomains, web surface, technology, HTTP and TLS inventory.
+- `report.py` and `pdf_report.py` — terminal, JSON, Markdown, HTML and PDF output; assign stable finding identifiers.
 
 ## Low-impact and privacy behaviour
 

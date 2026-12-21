@@ -32,6 +32,7 @@ It is built in Python. Network reconnaissance uses the standard library; ReportL
 | Technology hints | Uses observable response headers and a bounded HTML sample |
 | TLS inspection | Reads certificate metadata, trust status and negotiated protocol/cipher |
 | DNS discovery | Optional wordlist-based subdomain discovery with basic wildcard filtering |
+| Scan comparison | Compare two JSON reports and identify added, removed or changed inventory items |
 | Reporting | Professional PDF, standalone HTML, JSON and Markdown reports |
 
 moprix is an initial reconnaissance tool — **not** an exploit framework, vulnerability scanner, or replacement for Nmap.
@@ -56,6 +57,10 @@ If PowerShell blocks activation, allow it only for the current process:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
+
+### Standalone Windows executable
+
+For each published version, download `moprix.exe` and `moprix.exe.sha256` from [GitHub Releases](https://github.com/ikergarciaf/moprix/releases). Verify the SHA-256 by comparing `(Get-FileHash moprix.exe -Algorithm SHA256).Hash` with the contents of `moprix.exe.sha256` before running it. The standalone build targets Windows x64 and is not digitally signed; follow your organisation's execution policies.
 
 ### Linux / macOS
 
@@ -147,6 +152,13 @@ moprix subdomains example.com
 # Standard full scan (subdomains remain opt-in)
 moprix all example.com
 
+# Deep profile: ports 1-1024 plus common ports and a bounded web crawl
+moprix all example.com --profile deep -o deep-report.pdf
+
+# Separate PDF deliverables for management and technical teams
+moprix all example.com --report-mode executive -o executive.pdf
+moprix all example.com --report-mode technical -o technical.pdf
+
 # Include subdomains and export a PDF report
 moprix all example.com --include-subdomains -o report.pdf
 ```
@@ -159,6 +171,9 @@ moprix all example.com --include-subdomains -o report.pdf
 | `--json` | Print machine-readable JSON to stdout |
 | `-p PORTS` | Select ports, e.g. `22,80,443,8000-8100` |
 | `--threads N` | Set worker count |
+| `--profile standard/deep` | Standard or deep `all` profile; deep expands port coverage and runs a bounded crawler |
+| `--report-mode executive/technical/full` | Choose PDF content; full is the default |
+| `--crawl-timeout SECONDS` | Per-request HTTP timeout for the deep profile (default 5 s) |
 | `--timeout SECONDS` | TCP connection timeout; HTTP timeout for `crawl` |
 | `--max-pages N` | Maximum crawler pages (1–500; default 30) |
 | `--max-depth N` | Maximum crawler link depth (0–10; default 2) |
@@ -175,6 +190,10 @@ Exit codes: `0` success, `1` module failure, `2` invalid usage, `130` interrupte
 
 The PDF report is the recommended deliverable for sharing: it includes an executive summary, severity counts, findings with evidence and remediation guidance, successful checks, technical observations and limitations. HTML remains available for local browser review; JSON and Markdown support automation and further analysis. Results are reconnaissance observations and should be manually validated. moprix is not anonymous: it identifies itself with its User-Agent, and the target server can log the source IP and requests.
 
+### Compare two assessments
+
+Save the original assessments as JSON (`-o before.json` and `-o after.json`) and compare them with `moprix compare before.json after.json`. Add `-o changes.pdf` to generate a report. An observed difference is not automatically a vulnerability.
+
 ## Interpretation and safety limits
 
 - moprix uses TCP connect scanning; it is not a SYN scanner.
@@ -190,6 +209,10 @@ The PDF report is the recommended deliverable for sharing: it includes an execut
 - moprix does not execute exploits, perform credential attacks, validate CVEs or run intrusive vulnerability checks.
 
 See the [architecture and design notes](docs/ARCHITECTURE.md) · [arquitectura en español](docs/ARQUITECTURA.md) for module boundaries, implementation decisions and known limitations.
+
+## Try it locally without public targets
+
+You can start a deliberately vulnerable Docker target bound to your own machine and exercise moprix without scanning a public website. Follow the [local demo lab guide](docs/demo-lab/README.md). The container is published only on `127.0.0.1:3000`; do not change that binding to a public interface.
 
 ## Development
 

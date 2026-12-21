@@ -32,6 +32,7 @@ Está desarrollada en Python. El reconocimiento de red utiliza la biblioteca est
 | Indicios tecnológicos | Analiza cabeceras observables y una muestra limitada de HTML |
 | Inspección TLS | Examina metadatos del certificado, confianza, protocolo y cifrado negociados |
 | Descubrimiento DNS | Enumeración opcional de subdominios mediante wordlist y filtrado comodín básico |
+| Comparación de análisis | Compara dos informes JSON e identifica activos añadidos, eliminados o modificados |
 | Informes | PDF profesional, HTML independiente, JSON y Markdown |
 
 moprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
@@ -56,6 +57,10 @@ Si PowerShell bloquea la activación, permite la ejecución solo en el proceso a
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
+
+### Ejecutable independiente para Windows
+
+Cuando se publique una versión, podrás descargar `moprix.exe` y `moprix.exe.sha256` desde [GitHub Releases](https://github.com/ikergarciaf/moprix/releases). Verifica el SHA-256 comparando `(Get-FileHash moprix.exe -Algorithm SHA256).Hash` con el contenido de `moprix.exe.sha256` antes de ejecutarlo. El ejecutable es para Windows x64 y no está firmado digitalmente; aplica las políticas de ejecución de tu organización.
 
 ### Linux / macOS
 
@@ -138,6 +143,13 @@ moprix subdomains example.com
 # Escaneo completo estándar (los subdominios siguen siendo opcionales)
 moprix all example.com
 
+# Perfil profundo: puertos 1-1024 + puertos habituales y crawler web acotado
+moprix all example.com --profile deep -o informe-profundo.pdf
+
+# Informes PDF separados para dirección y equipo técnico
+moprix all example.com --report-mode executive -o resumen.pdf
+moprix all example.com --report-mode technical -o tecnico.pdf
+
 # Incluir subdominios y exportar un informe PDF
 moprix all example.com --include-subdomains -o informe.pdf
 ```
@@ -150,6 +162,9 @@ moprix all example.com --include-subdomains -o informe.pdf
 | `--json` | Imprimir JSON procesable por scripts |
 | `-p PUERTOS` | Seleccionar puertos, por ejemplo `22,80,443,8000-8100` |
 | `--threads N` | Configurar el número de trabajadores |
+| `--profile standard/deep` | Perfil estándar o profundo en `all`; el profundo amplía puertos y ejecuta el crawler acotado |
+| `--report-mode executive/technical/full` | Elige el contenido del PDF; por defecto genera el informe completo |
+| `--crawl-timeout SEGUNDOS` | Tiempo máximo de cada petición HTTP del perfil profundo (por defecto 5 s) |
 | `--timeout SEGUNDOS` | Tiempo máximo de conexión TCP; tiempo de espera HTTP en `crawl` |
 | `--max-pages N` | Máximo de páginas del crawler (1–500; por defecto 30) |
 | `--max-depth N` | Profundidad máxima de enlaces (0–10; por defecto 2) |
@@ -166,6 +181,10 @@ Códigos de salida: `0` correcto, `1` fallo de módulo, `2` uso incorrecto, `130
 
 El informe PDF es el formato recomendado para entregar resultados: incluye resumen ejecutivo, recuento por severidad, hallazgos con evidencias y recomendaciones, comprobaciones satisfactorias, observaciones técnicas y limitaciones. El HTML sigue disponible para consulta interactiva/local; JSON y Markdown permiten automatización y análisis posterior. Los resultados son observaciones de reconocimiento y deben validarse manualmente. moprix no es anónimo: se identifica mediante su User-Agent y el servidor puede registrar la IP de origen y las peticiones.
 
+### Comparar dos análisis
+
+Guarda los análisis originales en JSON (`-o anterior.json` y `-o actual.json`) y compáralos con `moprix compare anterior.json actual.json`. Añade `-o diferencias.pdf` para generar un informe. Una diferencia observada no es automáticamente una vulnerabilidad.
+
 ## Límites de interpretación y seguridad
 
 - moprix utiliza escaneo TCP connect; no es un escáner SYN.
@@ -181,6 +200,10 @@ El informe PDF es el formato recomendado para entregar resultados: incluye resum
 - moprix no ejecuta exploits, ataques de credenciales, validación de CVE ni comprobaciones intrusivas de vulnerabilidades.
 
 Consulta las [notas de arquitectura y diseño](docs/ARCHITECTURE.md) · [versión en español](docs/ARQUITECTURA.md) para conocer los módulos, las decisiones de implementación y las limitaciones conocidas.
+
+## Prueba local sin sistemas públicos
+
+Puedes levantar un objetivo deliberadamente vulnerable en Docker, limitado a tu propio equipo, y probar los módulos de moprix sin depender de una web externa. Consulta la [guía del laboratorio local](docs/demo-lab/README.md). El contenedor se publica únicamente en `127.0.0.1:3000`; no cambies ese enlace a una interfaz pública.
 
 ## Desarrollo
 

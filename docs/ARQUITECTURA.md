@@ -23,7 +23,7 @@ No es un escáner de vulnerabilidades, un framework de explotación, una herrami
 | `moprix OBJETIVO` / `quick` | Primera revisión rápida | Puertos TCP comunes, cabeceras e indicios HTTP, TLS si se detecta |
 | `moprix` | Uso guiado | Selección interactiva de perfil o módulo |
 | Subcomandos específicos | Comprobaciones concretas | Puertos, cabeceras, configuración web, crawler, subdominios o TLS |
-| `all` | Evaluación combinada estándar | Comprobaciones TCP, HTTP y TLS; subdominios solo con `--include-subdomains` |
+| `all` | Evaluación combinada estándar o profunda | `standard`: puertos habituales y comprobaciones HTTP/TLS. `deep`: puertos 1–1024 más habituales y crawler web acotado. Subdominios siguen siendo opcionales. |
 
 ## Separación de módulos
 
@@ -35,7 +35,8 @@ No es un escáner de vulnerabilidades, un framework de explotación, una herrami
 - `crawler.py` — descubrimiento de enlaces del mismo origen, análisis de robots/sitemaps, metadatos de formularios e inventario de recursos enlazados.
 - `tls.py` — metadatos de certificados, confianza y propiedades TLS negociadas.
 - `subdomains.py` — carga de wordlists, resolución DNS y filtrado wildcard heurístico.
-- `report.py` y `pdf_report.py` — salida en terminal, JSON, Markdown, HTML y PDF.
+- `compare.py` — comparación de informes JSON guardados, con inventario de puertos, subdominios, superficie web, tecnologías, HTTP y TLS.
+- `report.py` y `pdf_report.py` — salida en terminal, JSON, Markdown, HTML y PDF; asignan identificadores estables a los hallazgos.
 
 ## Comportamiento de bajo impacto y privacidad
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0
+
+- Added `moprix compare` to compare saved JSON assessments, tracking changes in TCP ports, DNS subdomains, web pages/forms/parameters/resources, technology clues, HTTP configuration and TLS metadata.
+- Added standard and deep combined profiles; deep mode expands TCP coverage and runs the bounded same-origin crawler when a web service is detected.
+- Added stable MOP finding identifiers to structured, terminal, HTML and PDF reports.
+- Added executive, technical and combined PDF deliverables with a CLI `--report-mode` selector.
+- Added a local Docker demo lab and automated Windows x64 executable packaging, SHA-256 checksum generation and GitHub Release attachment.
+
 ## 0.9.0
 
 - Added a same-origin web crawler for discovered links, page titles, forms and parameter names, technology hints, linked resources, redirects, robots.txt and sitemap.xml.

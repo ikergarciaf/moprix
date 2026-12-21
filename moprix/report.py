@@ -1,13 +1,47 @@
 """Report generation with a standalone, semantic HTML assessment."""
 from __future__ import annotations
-import html, json
+import copy, hashlib, html, json, re
 from datetime import datetime, timezone
 from moprix import ui
+
+def _stable_finding_id(section: str, item: dict) -> str:
+    if section == "headers":
+        identity = str(item.get("header", "http finding")).lower()
+    elif section == "tls":
+        issue = str(item.get("issue", "tls finding")).lower()
+        if "certificate expired" in issue:
+            identity = "certificate-expired"
+        elif "certificate expires" in issue:
+            identity = "certificate-expiring"
+        elif "weak protocol negotiated" in issue:
+            identity = "weak-protocol:" + issue.split(":")[-1].strip().rstrip(".")
+        elif "self-signed" in issue:
+            identity = "self-signed-certificate"
+        elif "certificate not trusted" in issue:
+            identity = "untrusted-certificate"
+        elif "weak cipher suite" in issue:
+            identity = "weak-cipher:" + issue.split(":")[-1].strip().rstrip(".")
+        else:
+            identity = issue
+    else:
+        title = str(item.get("title", "web finding")).lower()
+        detail = str(item.get("detail", "")).lower()
+        cookie = re.search(r"cookie '([^']+)'", detail)
+        identity = title + (":cookie:" + cookie.group(1) if cookie else ":" + detail)
+    digest = hashlib.sha256((section + ":" + identity).encode("utf-8")).hexdigest()[:10].upper()
+    return "MOP-" + digest
+
 
 def build(target: str, **sections) -> dict:
     data={"tool":"moprix","version":__import__("moprix").__version__,"target":target,
           "generated":datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    data.update({k:v for k,v in sections.items() if v is not None})
+    data.update({k:copy.deepcopy(v) for k,v in sections.items() if v is not None})
+    for section in ("headers", "web", "tls"):
+        result = data.get(section)
+        if isinstance(result, dict):
+            for item in result.get("findings", []):
+                if isinstance(item, dict):
+                    item.setdefault("id", _stable_finding_id(section, item))
     return data
 
 def to_json(data: dict) -> str:
@@ -33,7 +67,7 @@ def to_markdown(data: dict) -> str:
         if h.get("error"): lines.append(f"Error: {h['error']}")
         else:
             lines += [f"Grade {h['grade']} (score {h['score']}/100) for {h['url']}",""]
-            lines += [f"- {x['severity'].upper()} {x['header']} {x['status']}: {x['detail']}" for x in h["findings"]]
+            lines += [f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['header']} {x['status']}: {x['detail']}" for x in h["findings"]]
         lines.append("")
     w=data.get("web")
     if w:
@@ -42,7 +76,7 @@ def to_markdown(data: dict) -> str:
         else:
             lines += [f"- URL: {w.get('url')} (GET {w.get('status')}, OPTIONS {w.get('options_status')})",
                       f"- Cookies inspected: {w.get('cookies_checked',0)}"]
-            lines += [f"- {x['severity'].upper()} {x['title']}: {x['detail']}" for x in w.get("findings",[])]
+            lines += [f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['title']}: {x['detail']}" for x in w.get("findings",[])]
             lines += [f"- PASS: {x}" for x in w.get("passed",[])]
             lines += [f"- Note: {x}" for x in w.get("observations",[])]
         lines.append("")
@@ -74,7 +108,7 @@ def to_markdown(data: dict) -> str:
             lines += [f"- Negotiated protocol: {t['protocol']}",f"- Cipher: {t.get('cipher')}",
                       f"- Certificate expires: {t.get('not_after')} ({t.get('days_left')} days)",
                       f"- Trusted by default CA store: {'yes' if t.get('trusted') else 'no'}"]
-            lines += [f"- {x['severity'].upper()}: {x['issue']}" for x in t["findings"]]
+            lines += [f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()}: {x['issue']}" for x in t["findings"]]
         lines.append("")
     fp=data.get("fingerprint")
     if fp:
@@ -84,6 +118,15 @@ def to_markdown(data: dict) -> str:
             lines.append(f"Page title: {fp.get('title') or 'not detected'}")
             lines += [f"- {x['name']} — {x['source']}: {x['evidence']}" for x in fp.get("technologies",[])] or ["No technology signatures detected."]
             lines.append(f"_{fp.get('note','')}_")
+        lines.append("")
+    comparison=data.get("comparison")
+    if comparison:
+        lines += ["## Scan comparison", "",
+                  f"- Added: {comparison.get('counts',{}).get('added',0)}; removed: {comparison.get('counts',{}).get('removed',0)}; changed: {comparison.get('counts',{}).get('changed',0)}",
+                  f"- Compared sections: {', '.join(comparison.get('compared_sections',[])) or 'none'}"]
+        for item in comparison.get("changes",[]):
+            lines.append(f"- {item.get('status','changed').upper()} {item.get('category')}: {item.get('key')} (before: {item.get('before')}; after: {item.get('after')})")
+        lines.append(comparison.get("interpretation",""))
         lines.append("")
     if data.get("skipped"): lines += ["## Skipped",""]+[f"- {x}" for x in data["skipped"]]
     return "\n".join(lines)
@@ -102,16 +145,16 @@ def to_html(data: dict) -> str:
     if h:
         if h.get("error"): content="<p class='error'>"+esc(h["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["detail"])+"</td></tr>" for x in h.get("findings",[]))
-            content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Severity</th><th>Header</th><th>Status</th><th>Detail</th></tr>{rows or '<tr><td colspan=4>No findings.</td></tr>'}</table>"
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["detail"])+"</td></tr>" for x in h.get("findings",[]))
+            content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Finding ID</th><th>Severity</th><th>Header</th><th>Status</th><th>Detail</th></tr>{rows or '<tr><td colspan=5>No findings.</td></tr>'}</table>"
         cards.append("<section><h2>HTTP security headers</h2>"+content+"</section>")
     w=data.get("web")
     if w:
         if w.get("error"): content="<p class='error'>"+esc(w["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+esc(x.get("detail",""))+"</td><td>"+esc(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+esc(x.get("detail",""))+"</td><td>"+esc(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
             notes="".join("<li>"+esc(x)+"</li>" for x in w.get("observations",[]))
-            content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Severity</th><th>Check</th><th>Detail</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=4>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
+            content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Finding ID</th><th>Severity</th><th>Check</th><th>Detail</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=5>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
         cards.append("<section><h2>Web configuration assessment</h2>"+content+"</section>")
     cr=data.get("crawl")
     if cr:
@@ -131,7 +174,7 @@ def to_html(data: dict) -> str:
         else:
             items=[("Negotiated protocol",t.get("protocol")),("Cipher",t.get("cipher")),("Subject",t.get("subject")),("Issuer",t.get("issuer")),("Certificate expiry",t.get("not_after")),("Days remaining",t.get("days_left")),("Trusted by system CA store",t.get("trusted"))]
             dl="".join(f"<dt>{esc(k)}</dt><dd>{esc(str(v))}</dd>" for k,v in items)
-            findings="".join(f"<li><b>{esc(x['severity'].upper())}</b> — {esc(x['issue'])}</li>" for x in t.get("findings",[]))
+            findings="".join(f"<li><code>{esc(x.get('id','MOP-UNKNOWN'))}</code> <b>{esc(x['severity'].upper())}</b> — {esc(x['issue'])}</li>" for x in t.get("findings",[]))
             content=f"<dl>{dl}</dl><h3>Findings</h3><ul>{findings or '<li>No findings based on collected data.</li>'}</ul><p class='muted'>Only the negotiated protocol is reported; supported legacy versions are not exhaustively tested.</p>"
         cards.append("<section><h2>TLS inspection</h2>"+content+"</section>")
     fp=data.get("fingerprint")
@@ -141,6 +184,10 @@ def to_html(data: dict) -> str:
             items="".join("<li><b>"+esc(x["name"])+"</b> — "+esc(x["source"])+": "+esc(x["evidence"])+"</li>" for x in fp.get("technologies",[]))
             content="<p>Page title: "+esc(str(fp.get("title") or "not detected"))+"</p><ul>"+(items or "<li>No technology signatures detected.</li>")+"</ul><p class='muted'>"+esc(fp.get("note",""))+"</p>"
         cards.append("<section><h2>Web technology fingerprinting</h2>"+content+"</section>")
+    comparison=data.get("comparison")
+    if comparison:
+        changes="".join("<tr><td>"+esc(str(x.get("status","")).upper())+"</td><td>"+esc(str(x.get("category","")))+"</td><td><code>"+esc(str(x.get("key","")))+"</code></td><td>"+esc(str(x.get("before")))+"</td><td>"+esc(str(x.get("after")))+"</td></tr>" for x in comparison.get("changes",[]))
+        cards.append("<section><h2>Scan comparison</h2><p>Added: "+str(comparison.get("counts",{}).get("added",0))+" · Removed: "+str(comparison.get("counts",{}).get("removed",0))+" · Changed: "+str(comparison.get("counts",{}).get("changed",0))+"</p><table><tr><th>Status</th><th>Category</th><th>Item</th><th>Before</th><th>After</th></tr>"+(changes or "<tr><td colspan='5'>No differences in comparable inventory.</td></tr>")+"</table><p class='muted'>"+esc(comparison.get("interpretation",""))+"</p></section>")
     if data.get("skipped"):
         cards.append("<section><h2>Modules not run</h2><ul>"+"".join("<li>"+esc(x)+"</li>" for x in data["skipped"])+"</ul></section>")
     return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -170,7 +217,7 @@ def to_terminal(data: dict) -> str:
         else:
             color=ui.green if h["grade"] in "AB" else ui.yellow if h["grade"]=="C" else ui.red
             out.append(f"  {h['url']} -> grade {color(h['grade'])} ({h['score']}/100)")
-            for x in h["findings"]: out.append(f"  {ui.severity(x['severity'],8)} {x['header']} {x['status']}: {x['detail']}")
+            for x in h["findings"]: out.append(f"  {x.get('id', 'MOP-UNKNOWN')} {ui.severity(x['severity'],8)} {x['header']} {x['status']}: {x['detail']}")
         out.append("")
     w=data.get("web")
     if w:
@@ -178,7 +225,7 @@ def to_terminal(data: dict) -> str:
         if w.get("error"): out.append(ui.red("  "+w["error"]))
         else:
             out.append(f"  {w.get('url')} · GET {w.get('status')} · OPTIONS {w.get('options_status')}")
-            out += [f"  {ui.severity(x['severity'],8)} {x['title']}: {x['detail']}" for x in w.get("findings",[])]
+            out += [f"  {x.get('id', 'MOP-UNKNOWN')} {ui.severity(x['severity'],8)} {x['title']}: {x['detail']}" for x in w.get("findings",[])]
             out += [f"  {ui.green('PASS')} {x}" for x in w.get("passed",[])]
             out += [f"  {ui.dim('NOTE')} {x}" for x in w.get("observations",[])]
         out.append("")
@@ -206,7 +253,7 @@ def to_terminal(data: dict) -> str:
         if t.get("error"): out.append(ui.red(f"  {t['error']}"))
         else:
             out += [f"  {t.get('protocol')}  {t.get('cipher')}",f"  expires {t.get('not_after')} ({t.get('days_left')} days) · trusted={'yes' if t.get('trusted') else 'no'}"]
-            out += [f"  {ui.severity(x['severity'],8)} {x['issue']}" for x in t["findings"]]
+            out += [f"  {x.get('id', 'MOP-UNKNOWN')} {ui.severity(x['severity'],8)} {x['issue']}" for x in t["findings"]]
         out.append("")
     fp=data.get("fingerprint")
     if fp:
@@ -215,6 +262,14 @@ def to_terminal(data: dict) -> str:
         else:
             out.append(f"  Title: {fp.get('title') or 'not detected'}")
             out += [f"  {x['name']} ({x['source']}: {x['evidence']})" for x in fp.get("technologies",[])] or ["  No technology signatures detected."]
+        out.append("")
+    comparison=data.get("comparison")
+    if comparison:
+        out.append(ui.bold(ui.blue("== Scan comparison ==")))
+        counts=comparison.get("counts",{})
+        out.append("  +{} added · -{} removed · ~{} changed".format(counts.get("added",0),counts.get("removed",0),counts.get("changed",0)))
+        out += ["  {} {}: {}".format(x.get("status","").upper(),x.get("category",""),x.get("key","")) for x in comparison.get("changes",[])]
+        out.append("  "+comparison.get("interpretation",""))
         out.append("")
     out += [ui.dim(f"  skipped: {x}") for x in data.get("skipped",[])]
     return "\n".join(out)

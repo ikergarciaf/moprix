@@ -1,0 +1,55 @@
+name: Build standalone Windows executable
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-executable:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+          python -m pip install pyinstaller
+      - name: Build standalone executable
+        run: pyinstaller --clean --noconfirm --onefile --name moprix --collect-all reportlab --collect-data moprix moprix/__main__.py
+      - name: Smoke-test executable
+        run: |
+          .\dist\moprix.exe --version
+          .\dist\moprix.exe --help
+          .\dist\moprix.exe completion bash > $null
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash .\dist\moprix.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  moprix.exe" | Out-File .\dist\moprix.exe.sha256 -Encoding ascii
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moprix-windows-x64
+          path: |
+            dist/moprix.exe
+            dist/moprix.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - name: Attach executable to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/moprix.exe
+            dist/moprix.exe.sha256
+          generate_release_notes: true

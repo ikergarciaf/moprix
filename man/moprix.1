@@ -1,4 +1,4 @@
-.TH moprix 1 "2026" "moprix 0.9.0" "User Commands"
+.TH moprix 1 "2026" "moprix 0.10.0" "User Commands"
 .SH NAME
 moprix \- lightweight reconnaissance toolkit for authorized security testing
 .SH SYNOPSIS
@@ -37,7 +37,10 @@ Run low-impact HTTP checks for cookie attributes, CORS response behaviour and ad
 Discover same-origin pages and linked resources, parse forms and parameter names without submitting them, and inspect robots.txt and sitemap.xml. Uses sequential requests, a configurable delay and hard page/request limits. Respects robots.txt and does not follow redirects.
 .TP
 .B all
-Run standard reconnaissance modules. Subdomain discovery is opt-in with --include-subdomains.
+Run standard reconnaissance modules. Use --profile deep for ports 1-1024 plus common ports and a bounded web crawl. Subdomain discovery is opt-in with --include-subdomains.
+.TP
+.B compare
+Compare two saved moprix JSON reports for changes in ports, subdomains, web surface, HTTP findings, technology clues and TLS metadata. Both reports must refer to the same target.
 .TP
 .B completion bash|zsh
 Print a shell completion script.
@@ -55,6 +58,12 @@ Worker threads.
 .BR \-w ", " \-\-wordlist " " \fIFILE\fR
 Custom subdomain wordlist.
 .TP
+.BR \-\-report-mode " " \fIEXECUTIVE|TECHNICAL|FULL\fR
+Choose PDF report content. The default is full; executive provides a concise management summary and technical includes detailed evidence and observations.
+.TP
+.BR \-\-profile " " \fISTANDARD|DEEP\fR
+Select the standard or deep profile for the all command. Deep scans ports 1-1024 plus common ports and runs the bounded crawler when a web service is detected.
+.TP
 .BR \-\-max-pages " " \fIN\fR
 Maximum crawler pages (1-500; default 30).
 .TP
@@ -63,6 +72,9 @@ Maximum crawler link depth (0-10; default 2).
 .TP
 .BR \-\-max-requests " " \fIN\fR
 Crawler HTTP request budget, including robots.txt and sitemap requests (1-1000; default 40).
+.TP
+.BR \\-crawl-timeout " " \\fISECONDS\\fR
+HTTP request timeout for the deep profile crawler (default 5 seconds).
 .TP
 .BR \-\-delay " " \fISECONDS\fR
 Minimum delay between crawler HTTP requests (0.5-60; default 1).
@@ -94,4 +106,6 @@ The CLI does not verify authorization or enforce scope. Run moprix only against 
 moprix example.com
 moprix ports scanme.nmap.org \\-p 20\\-100,443
 moprix all example.com \\-include-subdomains \\-o report.pdf
+moprix all example.com \\-profile deep \\-o deep-report.pdf
+moprix compare before.json after.json \\-o changes.pdf
 .fi

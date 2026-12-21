@@ -3,12 +3,12 @@ from __future__ import annotations
 import argparse, ipaddress, sys
 from pathlib import Path
 from urllib.parse import urlparse
-from moprix import __version__, completions, crawler, fingerprint, headers, ports, report, subdomains, tls, ui, web_assessment
+from moprix import __version__, compare, completions, crawler, fingerprint, headers, ports, report, subdomains, tls, ui, web_assessment
 
 BANNER = """\n+------------------------------------------+\n|                  moprix                  |\n|       Network reconnaissance toolkit     |\n|                 v{v:<8}                 |\n+------------------------------------------+\n"""
 WEB_PORTS=[(443,"https"),(80,"http"),(8443,"https"),(8080,"http"),(8000,"http")]
 TLS_PORTS=(443,8443)
-COMMANDS={"quick","ports","headers","subdomains","tls","web","crawl","all","completion"}
+COMMANDS={"quick","ports","headers","subdomains","tls","web","crawl","all","completion","compare"}
 
 def normalize_target(raw: str) -> str:
     host=urlparse(raw.strip() if "://" in raw else "//"+raw.strip()).hostname
@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--json",action="store_true",help="Print JSON to stdout")
         sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
         sp.add_argument("--no-color",action="store_true",help="Disable colored output")
+        sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
     def port_opts(sp):
         sp.add_argument("-p","--ports",help="e.g. 22,80,8000-8100 (default: common ports)")
         sp.add_argument("-t","--timeout",type=float,default=1.0,help="Connect timeout in seconds")
@@ -55,18 +56,32 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--insecure",action="store_true",help="Skip TLS verification")
     sp=sub.add_parser("all",help="Standard modules; subdomain discovery is opt-in")
     common(sp); port_opts(sp); sp.add_argument("--insecure",action="store_true",help="Skip TLS verification")
+    sp.add_argument("--profile",choices=("standard","deep"),default="standard",help="Assessment profile (deep scans ports 1-1024 plus common ports and crawls a detected web service)")
+    sp.add_argument("--max-pages",type=int,default=30,help="Deep profile crawler page limit (1-500)")
+    sp.add_argument("--max-depth",type=int,default=2,help="Deep profile crawler depth (0-10)")
+    sp.add_argument("--max-requests",type=int,default=40,help="Deep profile crawler request budget (1-1000)")
+    sp.add_argument("--delay",type=float,default=1.0,help="Deep profile crawler delay (0.5-60 seconds)")
+    sp.add_argument("--crawl-timeout",type=float,default=5.0,help="Deep profile HTTP request timeout in seconds")
     sp.add_argument("--include-subdomains",action="store_true",help="Also enumerate subdomains")
     sp.add_argument("-w","--wordlist",help="Custom subdomain wordlist"); threads(sp)
+    sp=sub.add_parser("compare",help="Compare two saved moprix JSON reports")
+    sp.add_argument("baseline",help="Earlier moprix JSON report")
+    sp.add_argument("current",help="Newer moprix JSON report")
+    sp.add_argument("-o","--output",help="Write comparison (.pdf, .html, .json or .md)")
+    sp.add_argument("--json",action="store_true",help="Print JSON to stdout")
+    sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
+    sp.add_argument("--no-color",action="store_true",help="Disable colored output")
+    sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
     sp=sub.add_parser("completion",help="Print a shell completion script")
     sp.add_argument("shell",choices=sorted(completions.SCRIPTS))
     return p
 
-def write_output(data: dict,path: str) -> None:
+def write_output(data: dict,path: str,report_mode: str="full") -> None:
     ext=Path(path).suffix.lower()
     renderers={".json":report.to_json,".md":report.to_markdown,".html":report.to_html,".pdf":__import__("moprix.pdf_report",fromlist=["render_pdf"]).render_pdf}
     if ext not in renderers: raise ValueError("Output file must end in .pdf, .html, .json or .md")
     out=Path(path); out.parent.mkdir(parents=True,exist_ok=True)
-    rendered=renderers[ext](data)
+    rendered=renderers[ext](data,mode=report_mode) if ext==".pdf" else renderers[ext](data)
     if ext==".pdf": out.write_bytes(rendered)
     else: out.write_text(rendered,encoding="utf-8")
 
@@ -83,9 +98,20 @@ def pick_web_url(host: str,open_ports: list[dict]) -> str | None:
 
 def run(args: argparse.Namespace,host: str) -> dict:
     cmd,quiet=args.command,args.quiet
+    if cmd=="all" and getattr(args,"profile","standard")=="deep":
+        if not 1 <= args.max_pages <= 500: raise ValueError("max-pages must be between 1 and 500")
+        if not 0 <= args.max_depth <= 10: raise ValueError("max-depth must be between 0 and 10")
+        if not 1 <= args.max_requests <= 1000: raise ValueError("max-requests must be between 1 and 1000")
+        if not 0.5 <= args.delay <= 60: raise ValueError("delay must be between 0.5 and 60 seconds")
+        if args.crawl_timeout <= 0: raise ValueError("crawl-timeout must be greater than zero")
     sections={}; skipped=[]
     if cmd in ("ports","quick","all"):
-        port_list=ports.parse_ports(args.ports) if getattr(args,"ports",None) else ports.TOP_PORTS
+        if getattr(args,"ports",None):
+            port_list=ports.parse_ports(args.ports)
+        elif cmd=="all" and getattr(args,"profile","standard")=="deep":
+            port_list=sorted(set(range(1,1025)) | set(ports.TOP_PORTS))
+        else:
+            port_list=ports.TOP_PORTS
         ui.status(f"Scanning {len(port_list)} TCP ports on {host}...",quiet)
         progress=ui.Progress("ports",enabled=not quiet)
         sections["ports"]=ports.scan(host,port_list,timeout=args.timeout,threads=getattr(args,"threads",None) or 100,banners=not args.no_banner,progress=progress)
@@ -108,6 +134,11 @@ def run(args: argparse.Namespace,host: str) -> dict:
             if cmd=="all":
                 ui.status(f"Checking cookies, CORS and HTTP methods on {url}...",quiet)
                 sections["web"]=web_assessment.audit(url,verify_tls=not getattr(args,"insecure",False))
+                if getattr(args,"profile","standard")=="deep":
+                    ui.status(f"Discovering same-origin web surface on {url}...",quiet)
+                    sections["crawl"]=crawler.crawl(url,max_pages=args.max_pages,max_depth=args.max_depth,
+                        max_requests=args.max_requests,delay=args.delay,timeout=args.crawl_timeout,
+                        verify_tls=not getattr(args,"insecure",False))
         elif cmd!="headers": skipped.append("headers: no web port detected")
     if cmd=="subdomains" or (cmd=="all" and args.include_subdomains):
         if is_ip(host):
@@ -153,6 +184,22 @@ def main(argv: list[str] | None=None) -> int:
     args=build_parser().parse_args(argv)
     if args.command=="completion":
         print(completions.SCRIPTS[args.shell],end=""); return 0
+    if args.command=="compare":
+        ui.setup(False if args.no_color else None)
+        try:
+            if args.output and Path(args.output).suffix.lower() not in (".json",".md",".html",".pdf"):
+                raise ValueError("Output file must end in .pdf, .html, .json or .md")
+            baseline=compare.load_report(args.baseline)
+            current=compare.load_report(args.current)
+            result=compare.compare_reports(baseline,current)
+            data=report.build(result["target"],comparison=result)
+            print(report.to_json(data) if args.json else report.to_terminal(data))
+            if args.output:
+                write_output(data,args.output,args.report_mode)
+                ui.status(f"Comparison written to {args.output}",args.quiet)
+            return 0
+        except (ValueError,FileNotFoundError) as exc:
+            ui.error(str(exc)); return 2
     ui.setup(False if args.no_color else None)
     if not args.quiet: print(ui.cyan(BANNER.format(v=__version__)),file=sys.stderr)
     try:
@@ -166,7 +213,7 @@ def main(argv: list[str] | None=None) -> int:
     data=report.build(host,**sections)
     print(report.to_json(data) if args.json else report.to_terminal(data))
     if args.output:
-        write_output(data,args.output); ui.status(f"Report written to {args.output}",args.quiet)
+        write_output(data,args.output,args.report_mode); ui.status(f"Report written to {args.output}",args.quiet)
     failed=any(isinstance(v,dict) and v.get("error") for v in sections.values())
     if args.command in ("quick","all"): failed=bool(sections.get("ports",{}).get("error"))
     return 1 if failed else 0

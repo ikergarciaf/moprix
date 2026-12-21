@@ -2,8 +2,8 @@
 # Run a recurring authorised assessment and compare it with the previous run.
 set -euo pipefail
 
-if [[ $# -lt 1 || $# -gt 2 ]]; then
-  echo "Usage: moprix-monitor.sh <target> [output-directory]" >&2
+if [[ $# -lt 1 || $# -gt 3 ]]; then
+  echo "Usage: moprix-monitor.sh <target> [output-directory] [ports]" >&2
   exit 2
 fi
 
@@ -23,7 +23,11 @@ CHANGES="$OUTPUT_DIR/$TIMESTAMP-changes.pdf"
 
 # Subdomain discovery is explicit here so recurring runs can track DNS assets.
 # Use this wrapper only when the target and discovered subdomains are in scope.
-moprix all "$TARGET" --profile standard --include-subdomains -o "$CURRENT"
+if [[ -n "${3:-}" ]]; then
+  moprix all "$TARGET" --profile standard --include-subdomains -p "$3" -o "$CURRENT"
+else
+  moprix all "$TARGET" --profile standard --include-subdomains -o "$CURRENT"
+fi
 
 if [[ -f "$LATEST" ]]; then
   moprix compare "$LATEST" "$CURRENT" -o "$CHANGES"

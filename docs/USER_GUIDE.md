@@ -80,6 +80,10 @@ The `web` command sends one GET request with a harmless test Origin and one OPTI
 
 The `deep` profile expands TCP scanning to ports 1–1024 plus the common ports and runs the bounded web crawler when a web service is detected. Tune the crawler with `--max-pages`, `--max-depth`, `--max-requests` and `--delay`. Subdomain discovery still requires `--include-subdomains`.
 
+## Asset inventory
+
+From a saved JSON report, run moprix inventory assessment.json -o inventory.csv or -o inventory.json. The inventory includes the target, discovered subdomains, IP addresses and observed TCP services. It does not imply that discovered subdomains were port-scanned.
+
 ## Compare assessments
 
 Save two assessments as JSON and run `moprix compare before.json after.json -o changes.pdf`. The command compares ports, subdomains, pages, forms, parameter names, resources, technologies, HTTP findings and TLS metadata. It compares only modules present and valid in both reports. Make sure both assessments use equivalent scope and options before interpreting changes.

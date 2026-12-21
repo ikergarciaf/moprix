@@ -77,6 +77,10 @@ The `crawl` command discovers same-origin links, page titles, parameter names, f
 
 The `web` command sends one GET request with a harmless test Origin and one OPTIONS request to review cookie attributes, CORS response behaviour and advertised HTTP methods. It does not follow redirects, submit forms or modify application data. An advertised method is not automatically a vulnerability.
 
+## Compare assessments
+
+Save two assessments as JSON and run `moprix compare before.json after.json -o changes.pdf`. The command compares ports, subdomains, pages, forms, parameter names, resources, technologies, HTTP findings and TLS metadata. It compares only modules present and valid in both reports. Make sure both assessments use equivalent scope and options before interpreting changes.
+
 ## Reports
 
 Use `-o` to write a report. Supported extensions are `.pdf`, `.html`, `.json` and `.md`. PDF is the recommended deliverable and includes an executive summary, findings, evidence, remediation guidance and limitations. HTML can be opened locally in a browser. Use `--json` to print JSON to standard output for scripts.

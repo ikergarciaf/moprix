@@ -154,6 +154,19 @@ def _collect(data: dict):
         if subs.get("wildcard_dns"):
             observations.append(("Wildcard DNS", "Detected; subdomain results may include false positives."))
         observations.append(("Subdomain discovery", "{} names tested; {} resolved.".format(subs.get("tested", 0), len(subs.get("found", [])))))
+    comparison = data.get("comparison") or {}
+    if comparison:
+        counts = comparison.get("counts", {})
+        observations.append(("Scan comparison", "Added: {}; removed: {}; changed: {}.".format(
+            counts.get("added", 0), counts.get("removed", 0), counts.get("changed", 0))))
+        for item in comparison.get("changes", []):
+            observations.append(("{} {}".format(item.get("status", "changed").title(), item.get("category", "inventory")),
+                                 "{}; before: {}; after: {}".format(item.get("key", ""),
+                                 item.get("before"), item.get("after"))))
+        if comparison.get("unavailable_sections"):
+            observations.append(("Comparison limitations", "Sections unavailable on one or both reports: {}.".format(
+                ", ".join(comparison.get("unavailable_sections", [])))))
+        observations.append(("Comparison interpretation", comparison.get("interpretation", "")))
     for skipped in data.get("skipped", []):
         observations.append(("Module not run", skipped))
     return findings, passed, observations

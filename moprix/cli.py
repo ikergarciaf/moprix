@@ -121,7 +121,7 @@ def run(args: argparse.Namespace,host: str) -> dict:
     if cmd=="crawl":
         crawl_url=args.target if "://" in args.target else "https://"+args.target
         ui.status(f"Discovering same-origin web surface on {crawl_url}...",quiet)
-        sections["crawl"]=crawler.crawl(crawl_url,max_pages=args.max_pages,max_depth=args.max_depth,max_requests=args.max_requests,delay=args.delay,timeout=args.crawl_timeout,verify_tls=not args.insecure)
+        sections["crawl"]=crawler.crawl(crawl_url,max_pages=args.max_pages,max_depth=args.max_depth,max_requests=args.max_requests,delay=args.delay,timeout=args.timeout,verify_tls=not args.insecure)
     if cmd=="web":
         ui.status(f"Checking cookies, CORS and HTTP methods on {args.target}...",quiet)
         sections["web"]=web_assessment.audit(args.target,verify_tls=not getattr(args,"insecure",False))
@@ -137,7 +137,7 @@ def run(args: argparse.Namespace,host: str) -> dict:
                 if getattr(args,"profile","standard")=="deep":
                     ui.status(f"Discovering same-origin web surface on {url}...",quiet)
                     sections["crawl"]=crawler.crawl(url,max_pages=args.max_pages,max_depth=args.max_depth,
-                        max_requests=args.max_requests,delay=args.delay,timeout=args.timeout,
+                        max_requests=args.max_requests,delay=args.delay,timeout=args.crawl_timeout,
                         verify_tls=not getattr(args,"insecure",False))
         elif cmd!="headers": skipped.append("headers: no web port detected")
     if cmd=="subdomains" or (cmd=="all" and args.include_subdomains):

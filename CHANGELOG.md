@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added scheduled dependency updates and automated Python dependency and CodeQL security checks.
+- Documented semantic versioning and the release checklist for repeatable, verifiable releases.
+
 ## 0.12.0 - 2026-12-21
 
 - Added Linux Bash and Windows PowerShell scheduled-assessment helpers with timestamped JSON history, a rolling baseline, optional custom TCP ports and PDF change reports.

@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Informes-PDF%20%7C%20HTML-0f766e" alt="PDF and HTML reports">
 </p>
 
-[English](README.md) · **Español** · [Guía de uso](docs/GUIA_USUARIO.md) · [User guide](docs/USER_GUIDE.md)
+[English](README.md) · **Español** · [Guía de uso](docs/GUIA_USUARIO.md) · [User guide](docs/USER_GUIDE.md) · [Proceso de publicación](docs/RELEASING.md)
 
 moprix es una herramienta ligera de terminal para la fase inicial de reconocimiento de una auditoría de seguridad **autorizada**. Permite identificar servicios TCP expuestos, revisar cabeceras de seguridad web, detectar indicios tecnológicos a partir de respuestas HTTP, inspeccionar certificados TLS, descubrir páginas web del mismo origen y enumerar subdominios de forma opcional.
 

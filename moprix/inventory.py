@@ -19,7 +19,7 @@ def _hostname(value: str) -> str:
 
 def _csv_safe(value) -> str:
     text = "" if value is None else str(value)
-    if text.startswith(("=", "+", "-", "@", "\t", "\r")):
+    if text.lstrip(" \t\r\n").startswith(("=", "+", "-", "@")):
         return "'" + text
     return text
 
@@ -56,7 +56,8 @@ def build_inventory(data: dict) -> dict:
         }
     }
 
-    for item in (data.get("subdomains") or {}).get("found", []):
+    subdomains = data.get("subdomains") if isinstance(data.get("subdomains"), dict) else {}
+    for item in subdomains.get("found", []):
         if not isinstance(item, dict):
             continue
         name = item.get("subdomain")

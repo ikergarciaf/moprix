@@ -51,7 +51,7 @@ def test_compare_rejects_different_targets_and_invalid_reports():
 
 def test_compare_marks_missing_sections_as_unavailable():
     result = compare_reports(snapshot(ports={"open_ports": []}), snapshot())
-    assert result["unavailable_sections"] == ["crawl", "fingerprint", "headers", "ports", "subdomains", "tls"]
+    assert result["unavailable_sections"] == ["crawl", "fingerprint", "headers", "ports", "subdomains", "tls", "web"]
     assert result["changes"] == []
 
 
@@ -87,3 +87,17 @@ def test_compare_cli_loads_json_and_writes_report(tmp_path, capsys):
     assert data["comparison"]["counts"]["added"] == 1
     capsys.readouterr()
     assert output.exists()
+
+
+
+def test_compare_detects_web_configuration_changes():
+    old = snapshot(web={"status": 200, "options_status": 204, "cookies_checked": 1,
+                        "findings": [{"title": "CORS wildcard", "detail": "Allows all origins."}]})
+    new = snapshot(web={"status": 200, "options_status": 200, "cookies_checked": 2,
+                        "findings": [{"title": "CORS wildcard", "detail": "Allows all origins."},
+                                     {"title": "TRACE advertised", "detail": "TRACE is enabled."}]})
+    result = compare_reports(old, new)
+    assert any(x["category"] == "web configuration finding" and x["status"] == "added"
+               for x in result["changes"])
+    assert any(x["key"] == "options_status" and x["status"] == "changed"
+               for x in result["changes"])

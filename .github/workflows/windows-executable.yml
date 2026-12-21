@@ -34,12 +34,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: moprix-windows-x64
-          path: dist/moprix.exe
-          if-no-files-found: error
+          path: |\n            dist/moprix.exe\n            dist/moprix.exe.sha256\n          if-no-files-found: error
           retention-days: 30
       - name: Attach executable to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/moprix.exe
-          generate_release_notes: true
+          files: |\n            dist/moprix.exe\n            dist/moprix.exe.sha256\n          generate_release_notes: true

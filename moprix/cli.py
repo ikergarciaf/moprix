@@ -61,6 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--max-depth",type=int,default=2,help="Deep profile crawler depth (0-10)")
     sp.add_argument("--max-requests",type=int,default=40,help="Deep profile crawler request budget (1-1000)")
     sp.add_argument("--delay",type=float,default=1.0,help="Deep profile crawler delay (0.5-60 seconds)")
+    sp.add_argument("--crawl-timeout",type=float,default=5.0,help="Deep profile HTTP request timeout in seconds")
     sp.add_argument("--include-subdomains",action="store_true",help="Also enumerate subdomains")
     sp.add_argument("-w","--wordlist",help="Custom subdomain wordlist"); threads(sp)
     sp=sub.add_parser("compare",help="Compare two saved moprix JSON reports")
@@ -102,6 +103,7 @@ def run(args: argparse.Namespace,host: str) -> dict:
         if not 0 <= args.max_depth <= 10: raise ValueError("max-depth must be between 0 and 10")
         if not 1 <= args.max_requests <= 1000: raise ValueError("max-requests must be between 1 and 1000")
         if not 0.5 <= args.delay <= 60: raise ValueError("delay must be between 0.5 and 60 seconds")
+        if args.crawl_timeout <= 0: raise ValueError("crawl-timeout must be greater than zero")
     sections={}; skipped=[]
     if cmd in ("ports","quick","all"):
         if getattr(args,"ports",None):
@@ -119,7 +121,7 @@ def run(args: argparse.Namespace,host: str) -> dict:
     if cmd=="crawl":
         crawl_url=args.target if "://" in args.target else "https://"+args.target
         ui.status(f"Discovering same-origin web surface on {crawl_url}...",quiet)
-        sections["crawl"]=crawler.crawl(crawl_url,max_pages=args.max_pages,max_depth=args.max_depth,max_requests=args.max_requests,delay=args.delay,timeout=args.timeout,verify_tls=not args.insecure)
+        sections["crawl"]=crawler.crawl(crawl_url,max_pages=args.max_pages,max_depth=args.max_depth,max_requests=args.max_requests,delay=args.delay,timeout=args.crawl_timeout,verify_tls=not args.insecure)
     if cmd=="web":
         ui.status(f"Checking cookies, CORS and HTTP methods on {args.target}...",quiet)
         sections["web"]=web_assessment.audit(args.target,verify_tls=not getattr(args,"insecure",False))

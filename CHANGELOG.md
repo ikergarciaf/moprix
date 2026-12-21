@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 - 2026-12-21
 
 - Added a normalised asset inventory command with JSON/CSV export and spreadsheet formula-injection protection.
 - Prevented TLS day-countdown changes from creating false-positive scan differences; certificate expiry timestamps remain compared.
+- Added portable JSON/CSV asset inventory exports for hosts, IP addresses and observed TCP services.
 
 ## 0.10.0
 

@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 - 2026-12-21
 
-- Added Linux and Windows scheduled-assessment wrappers that retain timestamped JSON baselines and generate PDF change reports for recurring DNS and exposure tracking.
+- Added Linux Bash and Windows PowerShell scheduled-assessment helpers with timestamped JSON history, a rolling baseline, optional custom TCP ports and PDF change reports.
 - Hardened crawler URL normalisation so malformed ports and IPv6 authorities in remote links are ignored instead of aborting the crawl.
+- Added an end-to-end Docker demo workflow that generates and validates PDF/JSON assessments, JSON/CSV inventories and PDF comparison reports from the isolated Juice Shop lab.
+- Expanded CI to exercise the monitoring helpers on Linux and Windows and restricted the standard CI token to read-only repository contents.
 
 ## 0.11.0 - 2026-12-21
 

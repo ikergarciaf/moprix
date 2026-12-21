@@ -84,6 +84,36 @@ The `deep` profile expands TCP scanning to ports 1–1024 plus the common ports 
 
 From a saved JSON report, run moprix inventory assessment.json -o inventory.csv or -o inventory.json. The inventory includes the target, discovered subdomains, IP addresses and observed TCP services. It does not imply that discovered subdomains were port-scanned.
 
+### Scheduled monitoring
+
+The included wrappers turn the existing JSON inventory and comparison features into a simple recurring DNS/TLS and exposure-change workflow. Each run stores a timestamped JSON assessment, compares it with the previous baseline and writes a PDF change report. The first run creates the baseline and does not produce a comparison.
+
+Linux / macOS:
+
+```bash
+bash scripts/moprix-monitor.sh example.com ./monitor/example-com
+```
+
+For a weekday run at 08:00, add an entry to `crontab -e` (replace the paths with absolute paths):
+
+```cron
+0 8 * * 1-5 /bin/bash /absolute/path/moprix/scripts/moprix-monitor.sh example.com /absolute/path/monitor/example-com
+```
+
+Windows PowerShell:
+
+```powershell
+.\scripts\moprix-monitor.ps1 -Target example.com -OutputDirectory C:\moprix-monitor\example-com
+```
+
+Create a Windows Task Scheduler task that runs `powershell.exe` with arguments similar to:
+
+```text
+-NoProfile -File "C:\moprix\scripts\moprix-monitor.ps1" -Target "example.com" -OutputDirectory "C:\moprix-monitor\example-com"
+```
+
+The wrappers explicitly enable wordlist-based subdomain discovery so DNS changes can be compared. This sends DNS queries for the bundled wordlist; use it only when the root domain and discovered subdomains are covered by written authorisation. They run the standard profile, so TCP coverage remains limited to moprix's common-port set. Keep the output directory private because reports can contain infrastructure details. A detected difference is an observation to review, not automatically a vulnerability.
+
 ## Compare assessments
 
 Save two assessments as JSON and run `moprix compare before.json after.json -o changes.pdf`. The command compares ports, subdomains, pages, forms, parameter names, resources, technologies, HTTP findings and TLS metadata. It compares only modules present and valid in both reports. Make sure both assessments use equivalent scope and options before interpreting changes.

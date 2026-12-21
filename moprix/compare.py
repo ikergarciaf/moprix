@@ -72,9 +72,6 @@ def compare_reports(baseline: dict, current: dict) -> dict:
             changes.append({"category": "TCP scan", "key": "resolved address", "status": "changed", "before": old.get("ip"), "after": new.get("ip")})
         _diff_maps("TCP port", _index(old.get("open_ports"), lambda x: x.get("port")),
                    _index(new.get("open_ports"), lambda x: x.get("port")), changes)
-        if old.get("ip") != new.get("ip"):
-            changes.append({"category": "TCP scan", "key": "resolved address", "status": "changed",
-                            "before": old.get("ip"), "after": new.get("ip")})
 
     old, new = section("subdomains")
     if old is not None:

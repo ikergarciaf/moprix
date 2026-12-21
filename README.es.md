@@ -182,6 +182,10 @@ El informe PDF es el formato recomendado para entregar resultados: incluye resum
 
 Consulta las [notas de arquitectura y diseño](docs/ARCHITECTURE.md) · [versión en español](docs/ARQUITECTURA.md) para conocer los módulos, las decisiones de implementación y las limitaciones conocidas.
 
+## Prueba local sin sistemas públicos
+
+Puedes levantar un objetivo deliberadamente vulnerable en Docker, limitado a tu propio equipo, y probar los módulos de moprix sin depender de una web externa. Consulta la [guía del laboratorio local](docs/demo-lab/README.md). El contenedor se publica únicamente en `127.0.0.1:3000`; no cambies ese enlace a una interfaz pública.
+
 ## Desarrollo
 
 ```bash

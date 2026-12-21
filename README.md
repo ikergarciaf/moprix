@@ -198,18 +198,18 @@ Create a normalised inventory from a saved JSON report: moprix inventory assessm
 
 ### Scheduled monitoring
 
-The included wrappers turn the existing JSON inventory and comparison features into a simple recurring DNS/TLS and exposure-change workflow. Each run stores a timestamped JSON assessment, compares it with the previous baseline and writes a PDF change report. The first run creates the baseline and does not produce a comparison.
+The included wrappers turn the existing JSON assessment and comparison features into a simple recurring DNS/TLS and exposure-change workflow. Each run stores a timestamped JSON assessment, compares it with the previous baseline and writes a PDF change report. The first run creates the baseline and does not produce a comparison.
 
 Linux / macOS:
 
 ```bash
-bash scripts/moprix-monitor.sh example.com ./monitor/example-com
+bash scripts/moprix-monitor.sh example.com ./moprix-monitor/example-com
 ```
 
 For a weekday run at 08:00, add an entry to `crontab -e` (replace the paths with absolute paths):
 
 ```cron
-0 8 * * 1-5 /bin/bash /absolute/path/moprix/scripts/moprix-monitor.sh example.com /absolute/path/monitor/example-com
+0 8 * * 1-5 /bin/bash /absolute/path/moprix/scripts/moprix-monitor.sh example.com /absolute/path/moprix-monitor/example-com
 ```
 
 Windows PowerShell:

@@ -65,7 +65,7 @@ jobs:
           python -m pip install .
           python -m pip install pyinstaller
       - name: Build standalone executable
-        run: pyinstaller --clean --noconfirm --onefile --name moprix --collect-all reportlab moprix/__main__.py
+        run: pyinstaller --clean --noconfirm --onefile --name moprix --collect-all reportlab --collect-data moprix moprix/__main__.py
       - name: Smoke-test standalone executable
         run: |
           .\dist\moprix.exe --version

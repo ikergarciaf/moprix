@@ -43,3 +43,24 @@ def test_pdf_finding_collection_preserves_stable_ids():
     })
     findings, _, _ = _collect(data)
     assert findings[0]["id"] == data["headers"]["findings"][0]["id"]
+
+
+
+def test_pdf_supports_executive_technical_and_full_modes():
+    import pytest
+    from moprix.pdf_report import render_pdf
+
+    data = report.build("example.test", headers={
+        "url": "https://example.test", "status": 200, "score": 40, "grade": "D",
+        "findings": [{"header": "Content-Security-Policy", "status": "missing",
+                      "severity": "high", "detail": "CSP is missing."}],
+    })
+    executive = render_pdf(data, mode="executive")
+    technical = render_pdf(data, mode="technical")
+    full = render_pdf(data, mode="full")
+    assert executive.startswith(b"%PDF")
+    assert technical.startswith(b"%PDF")
+    assert full.startswith(b"%PDF")
+    assert len({executive, technical, full}) == 3
+    with pytest.raises(ValueError):
+        render_pdf(data, mode="unknown")

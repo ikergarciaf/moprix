@@ -2,7 +2,6 @@
 from __future__ import annotations
 import argparse, ipaddress, sys
 from pathlib import Path
-import json
 from urllib.parse import urlparse
 from moprix import __version__, compare, completions, crawler, fingerprint, headers, ports, report, subdomains, tls, ui, web_assessment
 
@@ -56,6 +55,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--insecure",action="store_true",help="Skip TLS verification")
     sp=sub.add_parser("all",help="Standard modules; subdomain discovery is opt-in")
     common(sp); port_opts(sp); sp.add_argument("--insecure",action="store_true",help="Skip TLS verification")
+    sp.add_argument("--profile",choices=("standard","deep"),default="standard",help="Assessment profile (deep scans ports 1-1024 plus common ports and crawls a detected web service)")
+    sp.add_argument("--max-pages",type=int,default=30,help="Deep profile crawler page limit (1-500)")
+    sp.add_argument("--max-depth",type=int,default=2,help="Deep profile crawler depth (0-10)")
+    sp.add_argument("--max-requests",type=int,default=40,help="Deep profile crawler request budget (1-1000)")
+    sp.add_argument("--delay",type=float,default=1.0,help="Deep profile crawler delay (0.5-60 seconds)")
     sp.add_argument("--include-subdomains",action="store_true",help="Also enumerate subdomains")
     sp.add_argument("-w","--wordlist",help="Custom subdomain wordlist"); threads(sp)
     sp=sub.add_parser("compare",help="Compare two saved moprix JSON reports")
@@ -93,7 +97,12 @@ def run(args: argparse.Namespace,host: str) -> dict:
     cmd,quiet=args.command,args.quiet
     sections={}; skipped=[]
     if cmd in ("ports","quick","all"):
-        port_list=ports.parse_ports(args.ports) if getattr(args,"ports",None) else ports.TOP_PORTS
+        if getattr(args,"ports",None):
+            port_list=ports.parse_ports(args.ports)
+        elif cmd=="all" and getattr(args,"profile","standard")=="deep":
+            port_list=sorted(set(range(1,1025)) | set(ports.TOP_PORTS))
+        else:
+            port_list=ports.TOP_PORTS
         ui.status(f"Scanning {len(port_list)} TCP ports on {host}...",quiet)
         progress=ui.Progress("ports",enabled=not quiet)
         sections["ports"]=ports.scan(host,port_list,timeout=args.timeout,threads=getattr(args,"threads",None) or 100,banners=not args.no_banner,progress=progress)
@@ -116,6 +125,11 @@ def run(args: argparse.Namespace,host: str) -> dict:
             if cmd=="all":
                 ui.status(f"Checking cookies, CORS and HTTP methods on {url}...",quiet)
                 sections["web"]=web_assessment.audit(url,verify_tls=not getattr(args,"insecure",False))
+                if getattr(args,"profile","standard")=="deep":
+                    ui.status(f"Discovering same-origin web surface on {url}...",quiet)
+                    sections["crawl"]=crawler.crawl(url,max_pages=args.max_pages,max_depth=args.max_depth,
+                        max_requests=args.max_requests,delay=args.delay,timeout=args.timeout,
+                        verify_tls=not getattr(args,"insecure",False))
         elif cmd!="headers": skipped.append("headers: no web port detected")
     if cmd=="subdomains" or (cmd=="all" and args.include_subdomains):
         if is_ip(host):

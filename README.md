@@ -148,6 +148,9 @@ moprix subdomains example.com
 # Standard full scan (subdomains remain opt-in)
 moprix all example.com
 
+# Deep profile: ports 1-1024 plus common ports and a bounded web crawl
+moprix all example.com --profile deep -o deep-report.pdf
+
 # Include subdomains and export a PDF report
 moprix all example.com --include-subdomains -o report.pdf
 ```
@@ -159,7 +162,7 @@ moprix all example.com --include-subdomains -o report.pdf
 | `-o FILE` | Save a `.pdf`, `.html`, `.json` or `.md` report |
 | `--json` | Print machine-readable JSON to stdout |
 | `-p PORTS` | Select ports, e.g. `22,80,443,8000-8100` |
-| `--threads N` | Set worker count |
+| `--threads N` | Set worker count |\n| `--profile standard/deep` | Standard or deep `all` profile; deep expands port coverage and runs a bounded crawler |
 | `--timeout SECONDS` | TCP connection timeout; HTTP timeout for `crawl` |
 | `--max-pages N` | Maximum crawler pages (1–500; default 30) |
 | `--max-depth N` | Maximum crawler link depth (0–10; default 2) |

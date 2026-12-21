@@ -239,7 +239,7 @@ Puedes levantar un objetivo deliberadamente vulnerable en Docker, limitado a tu 
 
 ## Informes de demostración automatizados
 
-El repositorio incluye un flujo manual de extremo a extremo que inicia el laboratorio aislado de OWASP Juice Shop, ejecuta moprix contra `127.0.0.1:3000` y comprueba las exportaciones PDF, JSON, inventario CSV y comparación. Para generar entregables reales de demostración, abre **Actions → Demo lab integration → Run workflow**. Cuando termine la ejecución, descarga el artefacto `moprix-demo-lab-reports`. Los informes se generan con la versión actual de la imagen de Juice Shop, por lo que los hallazgos pueden variar. El flujo limita el servicio a loopback e intenta detener el contenedor incluso si falla una fase.
+El repositorio incluye un flujo manual de extremo a extremo que inicia el laboratorio aislado de OWASP Juice Shop, ejecuta moprix contra `127.0.0.1:3000` y comprueba las exportaciones PDF, JSON, inventario CSV y comparación. Para generar entregables reales de demostración, abre [Actions → Demo lab integration → Run workflow](https://github.com/ikergarciaf/moprix/actions/workflows/demo-lab.yml). Cuando termine la ejecución, descarga el artefacto `moprix-demo-lab-reports`. Los informes se generan con la versión actual de la imagen de Juice Shop, por lo que los hallazgos pueden variar. El flujo limita el servicio a loopback e intenta detener el contenedor incluso si falla una fase.
 
 ## Desarrollo
 

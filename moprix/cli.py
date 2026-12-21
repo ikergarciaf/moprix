@@ -2,13 +2,14 @@
 from __future__ import annotations
 import argparse, ipaddress, sys
 from pathlib import Path
+import json
 from urllib.parse import urlparse
-from moprix import __version__, completions, crawler, fingerprint, headers, ports, report, subdomains, tls, ui, web_assessment
+from moprix import __version__, compare, completions, crawler, fingerprint, headers, ports, report, subdomains, tls, ui, web_assessment
 
 BANNER = """\n+------------------------------------------+\n|                  moprix                  |\n|       Network reconnaissance toolkit     |\n|                 v{v:<8}                 |\n+------------------------------------------+\n"""
 WEB_PORTS=[(443,"https"),(80,"http"),(8443,"https"),(8080,"http"),(8000,"http")]
 TLS_PORTS=(443,8443)
-COMMANDS={"quick","ports","headers","subdomains","tls","web","crawl","all","completion"}
+COMMANDS={"quick","ports","headers","subdomains","tls","web","crawl","all","completion","compare"}
 
 def normalize_target(raw: str) -> str:
     host=urlparse(raw.strip() if "://" in raw else "//"+raw.strip()).hostname
@@ -57,6 +58,13 @@ def build_parser() -> argparse.ArgumentParser:
     common(sp); port_opts(sp); sp.add_argument("--insecure",action="store_true",help="Skip TLS verification")
     sp.add_argument("--include-subdomains",action="store_true",help="Also enumerate subdomains")
     sp.add_argument("-w","--wordlist",help="Custom subdomain wordlist"); threads(sp)
+    sp=sub.add_parser("compare",help="Compare two saved moprix JSON reports")
+    sp.add_argument("baseline",help="Earlier moprix JSON report")
+    sp.add_argument("current",help="Newer moprix JSON report")
+    sp.add_argument("-o","--output",help="Write comparison (.pdf, .html, .json or .md)")
+    sp.add_argument("--json",action="store_true",help="Print JSON to stdout")
+    sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
+    sp.add_argument("--no-color",action="store_true",help="Disable colored output")
     sp=sub.add_parser("completion",help="Print a shell completion script")
     sp.add_argument("shell",choices=sorted(completions.SCRIPTS))
     return p
@@ -153,6 +161,22 @@ def main(argv: list[str] | None=None) -> int:
     args=build_parser().parse_args(argv)
     if args.command=="completion":
         print(completions.SCRIPTS[args.shell],end=""); return 0
+    if args.command=="compare":
+        ui.setup(False if args.no_color else None)
+        try:
+            if args.output and Path(args.output).suffix.lower() not in (".json",".md",".html",".pdf"):
+                raise ValueError("Output file must end in .pdf, .html, .json or .md")
+            baseline=compare.load_report(args.baseline)
+            current=compare.load_report(args.current)
+            result=compare.compare_reports(baseline,current)
+            data=report.build(result["target"],comparison=result)
+            print(report.to_json(data) if args.json else report.to_terminal(data))
+            if args.output:
+                write_output(data,args.output)
+                ui.status(f"Comparison written to {args.output}",args.quiet)
+            return 0
+        except (ValueError,FileNotFoundError) as exc:
+            ui.error(str(exc)); return 2
     ui.setup(False if args.no_color else None)
     if not args.quiet: print(ui.cyan(BANNER.format(v=__version__)),file=sys.stderr)
     try:

@@ -202,7 +202,8 @@ def main(argv: list[str] | None=None) -> int:
                 output=Path(args.output)
                 output.parent.mkdir(parents=True,exist_ok=True)
                 rendered=inventory.to_csv(result) if output.suffix.lower()==".csv" else inventory.to_json(result)
-                output.write_text(rendered,encoding="utf-8",newline="")
+                with output.open("w",encoding="utf-8",newline="") as stream:
+                    stream.write(rendered)
                 ui.status(f"Asset inventory written to {args.output}",args.quiet)
             return 0
         except (ValueError,FileNotFoundError) as exc:

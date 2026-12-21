@@ -67,6 +67,7 @@ def _normalise(url: str, base: str | None = None) -> str | None:
     except (ValueError, UnicodeError):
         return None
 
+
 class _PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)

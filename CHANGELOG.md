@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed Spanish PDF rendering so translated text is rebuilt into ReportLab paragraphs and table cells instead of changing only their source strings.
+- Removed a duplicate executive summary from standalone HTML reports, retaining the prioritised summary with the finding table.
+
 - Added elapsed-time feedback to interactive terminal progress indicators, including a completion line for each measured phase.
 - Guarded progress percentage calculation when a module reports an empty workload.
 

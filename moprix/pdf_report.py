@@ -192,7 +192,8 @@ def _collect(data: dict):
         opened = ports.get("open_ports", [])
         observations.append(("TCP ports", "{} open out of {} TCP connection attempts across {} resolved address(es). UDP was not scanned.".format(len(opened), ports.get("scanned", 0), len(ports.get("addresses", [ports.get("ip")]) or []))))
         for item in opened:
-            observations.append(("Open port {}".format(item.get("port")), "{}; {}".format(item.get("service", "unknown"), item.get("version") or "no version identified")))
+            address = item.get("ip") or ports.get("ip") or "unknown"
+            observations.append(("Open port {}".format(item.get("port")), "IP {}; {}; {}".format(address, item.get("service", "unknown"), item.get("version") or "no version identified")))
     fp = data.get("fingerprint") or {}
     if fp.get("error"):
         observations.append(("Technology fingerprinting unavailable", fp["error"]))

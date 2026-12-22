@@ -7,11 +7,10 @@ import urllib.request
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit, urlunsplit
 
+from moprix import USER_AGENT
+
 
 TEST_ORIGIN = "https://moprix-cors-check.invalid"
-USER_AGENT = "moprix/0.12.0 (+https://github.com/ikergarciaf/moprix)"
-
-
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """Keep probes on the exact URL supplied by the operator."""
 

@@ -72,15 +72,30 @@ def compare_reports(baseline: dict, current: dict) -> dict:
         if old.get("ip") != new.get("ip"):
             changes.append({"category": "TCP scan", "key": "resolved address", "status": "changed", "before": old.get("ip"), "after": new.get("ip")})
         old_scope, new_scope = old.get("requested_ports"), new.get("requested_ports")
-        if isinstance(old_scope, list) and isinstance(new_scope, list):
-            if set(old_scope) != set(new_scope):
+        comparable_ports = None
+        valid_old_scope = isinstance(old_scope, list) and all(
+            isinstance(port, int) and not isinstance(port, bool) and 1 <= port <= 65535
+            for port in old_scope
+        )
+        valid_new_scope = isinstance(new_scope, list) and all(
+            isinstance(port, int) and not isinstance(port, bool) and 1 <= port <= 65535
+            for port in new_scope
+        )
+        if valid_old_scope and valid_new_scope:
+            old_set, new_set = set(old_scope), set(new_scope)
+            if old_set != new_set:
                 scope_warnings.append(
                     "TCP port scan coverage differs between the baseline and current report; "
-                    "port additions/removals may reflect scope changes."
+                    "only ports tested in both scans are compared."
                 )
+                comparable_ports = old_set & new_set
+                if not comparable_ports:
+                    scope_warnings.append(
+                        "No common TCP ports were tested; the TCP port inventory was not compared."
+                    )
         else:
             scope_warnings.append(
-                "TCP port scope metadata is missing from one or both reports; "
+                "TCP port scope metadata is missing or invalid in one or both reports; "
                 "port additions/removals may not be directly comparable."
             )
         if old.get("timeout_seconds") is not None and new.get("timeout_seconds") is not None:
@@ -89,8 +104,14 @@ def compare_reports(baseline: dict, current: dict) -> dict:
                     "TCP connection timeout differs between reports; slow or filtered services "
                     "may be classified differently."
                 )
-        _diff_maps("TCP port", _index(old.get("open_ports"), lambda x: x.get("port")),
-                   _index(new.get("open_ports"), lambda x: x.get("port")), changes)
+        if comparable_ports is None or comparable_ports:
+            old_open = old.get("open_ports", [])
+            new_open = new.get("open_ports", [])
+            if comparable_ports is not None:
+                old_open = [item for item in old_open if isinstance(item, dict) and item.get("port") in comparable_ports]
+                new_open = [item for item in new_open if isinstance(item, dict) and item.get("port") in comparable_ports]
+            _diff_maps("TCP port", _index(old_open, lambda x: x.get("port")),
+                       _index(new_open, lambda x: x.get("port")), changes)
 
     old, new = section("subdomains")
     if old is not None:

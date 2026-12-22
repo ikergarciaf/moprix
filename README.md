@@ -40,6 +40,21 @@ moprix is an initial reconnaissance tool — **not** an exploit framework, vulne
 
 ## Installation
 
+### Recommended stable installation (pipx)
+
+For a reproducible installation, use a published release tag instead of installing the moving `main` branch. The current release is `v0.12.0`:
+
+```bash
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
+```
+
+When a newer release is published, replace the tag with that version. To upgrade an existing pipx installation to a specific release, reinstall it with the new tag:
+
+```bash
+pipx uninstall moprix
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
+```
+
 ### Windows (PowerShell)
 
 ```powershell
@@ -81,7 +96,7 @@ moprix --help
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install git+https://github.com/ikergarciaf/moprix.git
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
 ```
 
 If the `moprix` command is not found immediately after `pipx ensurepath`, close and reopen the terminal, then run `moprix --help`.
@@ -92,7 +107,7 @@ Install Python 3, Git and pipx using your distribution's package manager, then r
 
 ```bash
 pipx ensurepath
-pipx install git+https://github.com/ikergarciaf/moprix.git
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
 ```
 
 ## Usage

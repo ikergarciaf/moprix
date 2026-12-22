@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible problem in moprix.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, private target data, client information or scan reports from real engagements. Report security vulnerabilities privately using the Security Advisory link.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behaviour and what you expected instead.
+      placeholder: A clear, concise description.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: moprix version
+      description: Output of `moprix --version`.
+      placeholder: "0.12.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Operating system
+      options:
+        - Kali Linux
+        - Debian / Ubuntu
+        - Other Linux
+        - Windows
+        - macOS
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include a minimal command using a local or deliberately safe test target.
+      placeholder: |
+        1. Run ...
+        2. Use ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output
+      description: Remove IP addresses, hostnames, tokens and any sensitive data before posting.
+      render: text
+    validations:
+      required: false

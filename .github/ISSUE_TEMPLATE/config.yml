@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability (private report)
+    url: https://github.com/ikergarciaf/moprix/security/advisories/new
+    about: Report security vulnerabilities privately. Do not open a public issue.
+  - name: Usage and documentation
+    url: https://github.com/ikergarciaf/moprix/blob/main/docs/GUIA_USUARIO.md
+    about: Read the Spanish user guide before opening a bug report.

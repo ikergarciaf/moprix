@@ -40,6 +40,21 @@ moprix está orientada al reconocimiento inicial: **no** es un framework de expl
 
 ## Instalación
 
+### Instalación estable recomendada (pipx)
+
+Para instalar una versión reproducible, utiliza una etiqueta de release en lugar de la rama `main`. La versión publicada actualmente es `v0.12.0`:
+
+```bash
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
+```
+
+Cuando se publique una versión nueva, sustituye la etiqueta por su número. Para actualizar una instalación de pipx a una versión concreta, reinstálala con la nueva etiqueta:
+
+```bash
+pipx uninstall moprix
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
+```
+
 ### Windows (PowerShell)
 
 ```powershell
@@ -61,7 +76,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ### Ejecutable independiente para Windows
 
-Cuando se publique una versión, podrás descargar `moprix.exe` y `moprix.exe.sha256` desde [GitHub Releases](https://github.com/ikergarciaf/moprix/releases). Verifica el SHA-256 comparando `(Get-FileHash moprix.exe -Algorithm SHA256).Hash` con el contenido de `moprix.exe.sha256` antes de ejecutarlo. El ejecutable es para Windows x64 y no está firmado digitalmente; aplica las políticas de ejecución de tu organización.
+En cada versión publicada, podrás descargar `moprix.exe` y `moprix.exe.sha256` desde [GitHub Releases](https://github.com/ikergarciaf/moprix/releases). Verifica el SHA-256 comparando `(Get-FileHash moprix.exe -Algorithm SHA256).Hash` con el contenido de `moprix.exe.sha256` antes de ejecutarlo. El ejecutable es para Windows x64 y no está firmado digitalmente; aplica las políticas de ejecución de tu organización.
 
 ### Linux / macOS
 
@@ -81,7 +96,7 @@ moprix --help
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install git+https://github.com/ikergarciaf/moprix.git
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
 ```
 
 Si el comando `moprix` no aparece tras `pipx ensurepath`, cierra y vuelve a abrir la terminal.

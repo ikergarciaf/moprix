@@ -1,0 +1,33 @@
+name: Cleanup authorized-site validation logs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-authorized-scan-logs.yml"
+  workflow_run:
+    workflows: ["Release moprix"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Remove the earlier run containing target-specific output
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run delete 51125446546 --repo "$GITHUB_REPOSITORY"
+          echo "Removed the previous public validation run."
+
+      - name: Remove completed release workflow logs
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run delete "${{ github.event.workflow_run.id }}" --repo "$GITHUB_REPOSITORY"
+          echo "Removed target-validation logs after release completion."

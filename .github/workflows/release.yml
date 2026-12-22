@@ -95,15 +95,24 @@ jobs:
           # Fixed target and conservative limits: four TCP ports, five workers,
           # one-second connect timeout, no banner grabbing, and a same-origin
           # crawler capped at 20 pages / 30 requests with a one-second delay.
-          moprix all sport.cdpuebla.es -p 80,443,8080,8443 --threads 5 --timeout 1 --no-banner -q --no-color -o artifacts/site-assessment.json
-          moprix crawl https://sport.cdpuebla.es/ --max-pages 20 --max-depth 2 --max-requests 30 --delay 1 --timeout 5 -q --no-color -o artifacts/site-crawl.json
+          set -euo pipefail
+          # Keep target-specific findings out of public Actions logs. All scan output
+          # is written only to ephemeral runner files and is never uploaded.
+          if ! moprix all sport.cdpuebla.es -p 80,443,8080,8443 --threads 5 --timeout 1 --no-banner -q --no-color -o artifacts/site-assessment.json > artifacts/site-assessment-scan.log 2>&1; then
+            echo "The bounded authorized-site assessment failed; details remain on the ephemeral runner."
+            exit 1
+          fi
+          if ! moprix crawl https://sport.cdpuebla.es/ --max-pages 20 --max-depth 2 --max-requests 30 --delay 1 --timeout 5 -q --no-color -o artifacts/site-crawl.json > artifacts/site-crawl-scan.log 2>&1; then
+            echo "The bounded same-origin crawl failed; details remain on the ephemeral runner."
+            exit 1
+          fi
       - name: Regenerate and validate report formats offline
         run: |
           set -euo pipefail
           for source in site-assessment site-crawl; do
-            moprix report "artifacts/$source.json" -o "artifacts/$source.pdf" --language es --report-mode full -q --no-color
-            moprix report "artifacts/$source.json" -o "artifacts/$source.html" --language es -q --no-color
-            moprix report "artifacts/$source.json" -o "artifacts/$source.md" --language es -q --no-color
+            moprix report "artifacts/$source.json" -o "artifacts/$source.pdf" --language es --report-mode full -q --no-color > /dev/null 2>&1
+            moprix report "artifacts/$source.json" -o "artifacts/$source.html" --language es -q --no-color > /dev/null 2>&1
+            moprix report "artifacts/$source.json" -o "artifacts/$source.md" --language es -q --no-color > /dev/null 2>&1
           done
           python - <<'PY'
           import json

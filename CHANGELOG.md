@@ -12,6 +12,7 @@
 - Clarified TCP-only scanning scope and documented that UDP is not scanned.
 - Require Python 3.11+ and ReportLab 5.1.3+ for the maintained PDF dependency chain.
 - Updated GitHub Actions dependencies and aligned installation, compatibility and security documentation.
+- Added a gated release workflow that validates tests, performs a bounded authorized-site assessment, builds the Windows executable and publishes a checksum-verified GitHub Release.
 
 ## 0.12.0 - 2026-12-21
 

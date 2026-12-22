@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/cleanup-authorized-scan-logs.yml"
+  workflow_dispatch:
   workflow_run:
     workflows: ["Release moprix"]
     types: [completed]

@@ -111,7 +111,7 @@ def test_findings_include_evidence_confidence_and_manual_validation():
 
 def test_finding_confidence_and_validation_are_visible_in_reports():
     data = report.build("example.test", headers={
-        "url": "https://example.test", "status": 200,
+        "url": "https://example.test", "status": 200, "grade": "D", "score": 40,
         "findings": [{"header": "Content-Security-Policy", "status": "missing",
                       "severity": "high", "detail": "CSP is absent."}],
     })

@@ -36,7 +36,9 @@ It is built in Python. Network reconnaissance uses the standard library; ReportL
 | Asset inventory | Export hosts, IPs and TCP services to JSON or CSV from a saved report |
 | Reporting | Professional PDF, standalone HTML, JSON and Markdown reports |
 
-The terminal starts with a prioritised summary of findings and successful checks, followed by module-level evidence. Standalone HTML reports include an executive summary and a severity-ordered findings table; PDF reports provide executive, technical and full modes. JSON output remains suitable for automation. Severity is a prioritisation aid, not proof of exploitability.\n\nmoprix is an initial reconnaissance tool — **not** an exploit framework, vulnerability scanner, or replacement for Nmap.
+The terminal starts with a prioritised summary of findings and successful checks, followed by module-level evidence. Standalone HTML reports include an executive summary and a severity-ordered findings table; PDF reports provide executive, technical and full modes. JSON output remains suitable for automation. Severity is a prioritisation aid, not proof of exploitability.
+
+moprix is an initial reconnaissance tool — **not** an exploit framework, vulnerability scanner, or replacement for Nmap.
 
 ## Installation
 

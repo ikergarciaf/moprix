@@ -40,8 +40,14 @@ def test_progress_reports_elapsed_time_and_completion(monkeypatch, capsys):
 
     stream = TTY()
     monkeypatch.setattr(ui.sys, "stderr", stream)
-    ticks = iter([10.0, 12.4, 13.1])
-    monkeypatch.setattr(ui.time, "monotonic", lambda: next(ticks))
+    class Clock:
+        ticks = iter([10.0, 12.4, 13.1])
+
+        @staticmethod
+        def monotonic():
+            return next(Clock.ticks)
+
+    monkeypatch.setattr(ui, "time", Clock)
 
     progress = ui.Progress("ports")
     progress(5, 10)
@@ -64,7 +70,12 @@ def test_progress_handles_empty_total_without_division_error(monkeypatch, capsys
 
     stream = TTY()
     monkeypatch.setattr(ui.sys, "stderr", stream)
-    monkeypatch.setattr(ui.time, "monotonic", lambda: 1.0)
+    class Clock:
+        @staticmethod
+        def monotonic():
+            return 1.0
+
+    monkeypatch.setattr(ui, "time", Clock)
 
     progress = ui.Progress("empty")
     progress(0, 0)

@@ -43,6 +43,8 @@ def test_pdf_finding_collection_preserves_stable_ids():
     })
     findings, _, _ = _collect(data)
     assert findings[0]["id"] == data["headers"]["findings"][0]["id"]
+    assert findings[0]["confidence"] == "high"
+    assert findings[0]["validation_status"] == "requires_manual_validation"
 
 
 
@@ -121,4 +123,4 @@ def test_finding_confidence_and_validation_are_visible_in_reports():
     assert "Evidence confidence: HIGH" in markdown
     assert "Requires manual validation" in markdown
     assert "Evidence confidence" in html
-    assert "HIGH" in terminal
+    assert "[HIGH confidence]" in terminal

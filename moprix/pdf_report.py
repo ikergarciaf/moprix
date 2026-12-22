@@ -123,6 +123,8 @@ def _collect(data: dict):
                 "impact": _finding_impact("headers", item),
                 "recommendation": _header_recommendation(item),
                 "evidence": "URL: {}; HTTP status: {}".format(headers.get("url", "unknown"), headers.get("status", "unknown")),
+                "confidence": item.get("confidence", "medium"),
+                "validation_status": item.get("validation_status", "requires_manual_validation"),
             })
         passed.extend(headers.get("passed", []))
         if headers.get("grade") is not None:
@@ -141,6 +143,8 @@ def _collect(data: dict):
                 "impact": _finding_impact("web", item),
                 "recommendation": item.get("recommendation", "Review the observed web configuration."),
                 "evidence": item.get("evidence", "URL: {}".format(web.get("url", "unknown"))),
+                "confidence": item.get("confidence", "medium"),
+                "validation_status": item.get("validation_status", "requires_manual_validation"),
             })
         passed.extend(web.get("passed", []))
         observations.append(("Web configuration checks", "{} cookies inspected; GET status {}; OPTIONS status {}; redirects followed: {}.".format(
@@ -200,6 +204,8 @@ def _collect(data: dict):
                     "evidence": "Endpoint: {}:{}; protocol: {}; cipher: {}".format(
                         tls.get("host", data.get("target", "unknown")), tls.get("port", 443),
                         tls.get("protocol", "unknown"), tls.get("cipher", "unknown")),
+                    "confidence": item.get("confidence", "medium"),
+                    "validation_status": item.get("validation_status", "requires_manual_validation"),
                 })
             if tls.get("trusted") is True:
                 passed.append("TLS certificate validated by the system trust store.")
@@ -350,6 +356,7 @@ def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
             story.append(KeepTogether([
                 Paragraph("{} · {} · {}".format(index, escape(_plain(item.get("id", "MOP-UNKNOWN"))), escape(_plain(item["title"]))), styles["h2"]),
                 Paragraph("<font color='{}'><b>{}</b></font>".format(color.hexval(), escape(sev)), styles["body"]),
+                Paragraph("<b>Evidence confidence:</b> {} · <b>Validation:</b> Requires manual validation".format(escape(item.get("confidence", "medium").upper())), styles["small"]),
                 _p(item["detail"], styles["body"]),
                 Paragraph("<b>What this means:</b> " + escape(_plain(item["impact"])), styles["body"]),
                 Paragraph("<b>Recommended action:</b> " + escape(_plain(item["recommendation"])), styles["body"]),
@@ -366,6 +373,7 @@ def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
             block = [
                 Paragraph("{} · {} · {}".format(index, escape(_plain(item.get("id", "MOP-UNKNOWN"))), escape(_plain(item["title"]))), styles["h2"]),
                 Paragraph("<font color='{}'><b>{}</b></font>".format(color.hexval(), escape(sev)), styles["body"]),
+                Paragraph("<b>Evidence confidence:</b> {} · <b>Validation:</b> Requires manual validation".format(escape(item.get("confidence", "medium").upper())), styles["small"]),
                 _p(item["detail"], styles["body"]),
                 Paragraph("<b>What this means:</b> " + escape(_plain(item["impact"])), styles["body"]),
                 Paragraph("<b>Evidence:</b> " + escape(_plain(item["evidence"])), styles["body"]),
@@ -399,7 +407,7 @@ def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
     story += [
         Paragraph(("3. Scope, limitations and interpretation" if mode == "executive" else "4. Scope, limitations and interpretation" if mode == "technical" else "5. Scope, limitations and interpretation"), styles["h1"]),
         _p("Only the modules shown in this report were executed. Modules marked as not run or unavailable were not assessed. Open ports are exposure observations, not vulnerabilities by themselves. Service banners and technology fingerprints are clues and may be incomplete or inaccurate. HTTP header grades are indicative. TLS inspection reports the negotiated protocol and does not enumerate every protocol version supported by the endpoint.", styles["body"]),
-        _p("Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Actual risk depends on exposure, application context, data sensitivity and compensating controls.", styles["body"]),
+        _p("Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Evidence confidence describes how directly the observed condition was measured, not whether it can be exploited. Every finding requires manual validation. Actual risk depends on exposure, application context, data sensitivity and compensating controls.", styles["body"]),
         _p("moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests. Findings should be manually verified and prioritised in the context of the application, business impact and authorised scope.", styles["body"]),
         Spacer(1, 3*mm),
         HRFlowable(width="100%", thickness=1, color=TEAL),

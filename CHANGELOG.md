@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add an evidence-confidence label and explicit manual-validation status to every HTTP, web and TLS finding across reports.
+- Explain that evidence confidence measures directness of observation, not exploitability or business risk.
+
+
 - Centralised the HTTP User-Agent so every web probe reports the installed moprix version instead of a stale hard-coded version.
 - Ensure progress indicators close on scan errors and interruptions, reporting a stopped phase rather than a false successful completion.
 

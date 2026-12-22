@@ -59,7 +59,7 @@ Al terminar, interpreta el resumen de esta forma:
 - **Priority findings:** primeros hallazgos ordenados por severidad. El detalle completo aparece en las secciones posteriores y en el informe.
 - **Skipped / unavailable:** módulos que no se ejecutaron o que no pudieron obtener datos. No deben interpretarse como resultados negativos.
 
-La severidad no demuestra explotabilidad. Revisa siempre la evidencia, el contexto y la recomendación antes de comunicar un riesgo.
+La severidad orienta la prioridad, pero no demuestra explotabilidad. La confianza indica cuánto se apoya el hallazgo en una observación directa; no mide la posibilidad de explotarlo ni el impacto de negocio. Todos los hallazgos requieren validación manual antes de considerarse vulnerabilidades confirmadas. Revisa siempre la evidencia, el contexto y la recomendación antes de comunicar un riesgo.
 
 Para automatización, `--json` envía exclusivamente los datos JSON a stdout. Los mensajes de estado se escriben en stderr. Puedes guardar un informe estructurado con `-o analisis.json` y generar después un PDF sin repetir el escaneo. Los informes PDF en español traducen también el contenido ya maquetado de tablas y bloques, no solo los títulos. El informe HTML presenta un único resumen ejecutivo priorizado:
 

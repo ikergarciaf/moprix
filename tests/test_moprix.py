@@ -808,7 +808,7 @@ def test_markdown_and_html_reports_include_executive_summary_and_limitations():
         },
         tls={"host": "example.test", "port": 443, "protocol": "TLSv1.3",
              "cipher": "TLS_AES_256_GCM_SHA384", "trusted": True, "days_left": 60,
-             "findings": []},
+             "findings": [{"severity": "medium", "issue": "Weak cipher suite: TEST-CIPHER"}]},
     )
     markdown = report.to_markdown(data)
     html_report = report.to_html(data)
@@ -819,3 +819,5 @@ def test_markdown_and_html_reports_include_executive_summary_and_limitations():
         assert "HSTS" in output
     assert "Recommended action" in markdown
     assert "Recommended actions" in html_report
+    assert "Disable weak cipher suites" in markdown
+    assert "Disable weak cipher suites" in html_report

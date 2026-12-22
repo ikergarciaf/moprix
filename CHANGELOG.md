@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added elapsed-time feedback to interactive terminal progress indicators, including a completion line for each measured phase.
+- Guarded progress percentage calculation when a module reports an empty workload.
+
 ## 0.14.0 - 2026-12-22
 
 - Added a prioritised terminal assessment summary with severity totals, successful-check counts and the five highest-priority findings.

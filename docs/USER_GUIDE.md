@@ -42,6 +42,33 @@ python -m pip install -e .
 moprix --help
 ```
 
+## Quick start and reading results
+
+For a first, authorised assessment, run:
+
+```bash
+moprix example.com -o results/assessment.pdf
+```
+
+The direct command uses the quick profile. The terminal prints a prioritised summary followed by detailed module results. The PDF is written to the requested path; missing parent directories are created automatically.
+
+Interpret the summary as follows:
+
+- **Critical / High / Medium / Low / Info:** prioritisation labels assigned to recorded observations.
+- **Successful checks:** checks the module could confirm as passing; this is not the total number of possible tests.
+- **Priority findings:** the highest-priority items. Full details are available in the module sections and exported report.
+- **Skipped / unavailable:** modules that did not run or could not collect data. They are not negative results.
+
+Severity does not prove exploitability. Review the evidence, application context and recommendation before communicating risk.
+
+For automation, `--json` writes only JSON data to stdout; status messages go to stderr. You can save structured data and generate a PDF later without repeating network requests:
+
+```bash
+moprix example.com -o assessment.json
+moprix report assessment.json -o results/report.pdf --report-mode full
+moprix report assessment.json -o results/summary.html
+```
+
 ## Choose how to run it
 
 ### Direct target mode
@@ -59,7 +86,7 @@ A target without a subcommand starts the quick profile. It scans the configured 
 moprix
 ```
 
-Choose a scan type and enter the target. The CLI does not verify authorization: use moprix only on systems you own or have explicit permission to assess.
+Choose quick reconnaissance, focused modules, a standard full scan or a deep full scan (expanded TCP coverage and bounded crawler), then enter the target. The CLI does not verify authorization: use moprix only on systems you own or have explicit permission to assess.
 
 ### Focused commands
 

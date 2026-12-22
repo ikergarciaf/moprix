@@ -30,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
         sp.add_argument("--no-color",action="store_true",help="Disable colored output")
         sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
+        sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
     def port_opts(sp):
         sp.add_argument("-p","--ports",help="e.g. 22,80,8000-8100 (default: common ports)")
         sp.add_argument("-t","--timeout",type=float,default=1.0,help="Connect timeout in seconds")
@@ -67,6 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp=sub.add_parser("report",help="Render a saved JSON assessment without running another scan")
     sp.add_argument("report",help="Saved moprix JSON assessment")
     sp.add_argument("-o","--output",required=True,help="Output report (.pdf, .html, .json or .md)")
+    sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
     sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
     sp.add_argument("-q","--quiet",action="store_true",help="Suppress status messages")
     sp.add_argument("--no-color",action="store_true",help="Disable colored output")
@@ -84,16 +86,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
     sp.add_argument("--no-color",action="store_true",help="Disable colored output")
     sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
+    sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
     sp=sub.add_parser("completion",help="Print a shell completion script")
     sp.add_argument("shell",choices=sorted(completions.SCRIPTS))
     return p
 
-def write_output(data: dict,path: str,report_mode: str="full") -> None:
+def write_output(data: dict,path: str,report_mode: str="full",language: str="es") -> None:
     ext=Path(path).suffix.lower()
     renderers={".json":report.to_json,".md":report.to_markdown,".html":report.to_html,".pdf":__import__("moprix.pdf_report",fromlist=["render_pdf"]).render_pdf}
     if ext not in renderers: raise ValueError("Output file must end in .pdf, .html, .json or .md")
     out=Path(path); out.parent.mkdir(parents=True,exist_ok=True)
-    rendered=renderers[ext](data,mode=report_mode) if ext==".pdf" else renderers[ext](data)
+    rendered=renderers[ext](data,mode=report_mode,language=language) if ext==".pdf" else renderers[ext](data,language=language) if ext in (".html",".md") else renderers[ext](data)
     if ext==".pdf": out.write_bytes(rendered)
     else: out.write_text(rendered,encoding="utf-8")
 
@@ -202,7 +205,7 @@ def main(argv: list[str] | None=None) -> int:
             if Path(args.output).suffix.lower() not in (".pdf",".html",".json",".md"):
                 raise ValueError("Output file must end in .pdf, .html, .json or .md")
             source=compare.load_report(args.report)
-            write_output(source,args.output,args.report_mode)
+            write_output(source,args.output,args.report_mode,args.language)
             ui.status(f"Report written to {args.output}",args.quiet)
             return 0
         except (ValueError,FileNotFoundError) as exc:
@@ -236,7 +239,7 @@ def main(argv: list[str] | None=None) -> int:
             data=report.build(result["target"],comparison=result)
             print(report.to_json(data) if args.json else report.to_terminal(data))
             if args.output:
-                write_output(data,args.output,args.report_mode)
+                write_output(data,args.output,args.report_mode,args.language)
                 ui.status(f"Comparison written to {args.output}",args.quiet)
             return 0
         except (ValueError,FileNotFoundError) as exc:
@@ -254,7 +257,7 @@ def main(argv: list[str] | None=None) -> int:
     data=report.build(host,**sections)
     print(report.to_json(data) if args.json else report.to_terminal(data))
     if args.output:
-        write_output(data,args.output,args.report_mode); ui.status(f"Report written to {args.output}",args.quiet)
+        write_output(data,args.output,args.report_mode,args.language); ui.status(f"Report written to {args.output}",args.quiet)
     failed=any(isinstance(v,dict) and v.get("error") for v in sections.values())
     if args.command in ("quick","all"): failed=bool(sections.get("ports",{}).get("error"))
     return 1 if failed else 0

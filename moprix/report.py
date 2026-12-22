@@ -2,7 +2,7 @@
 from __future__ import annotations
 import copy, hashlib, html, json, re
 from datetime import datetime, timezone
-from moprix import ui
+from moprix import ui, localization
 
 def _stable_finding_id(section: str, item: dict) -> str:
     if section == "headers":
@@ -56,7 +56,7 @@ def _collect_report_data(data: dict):
     return _collect(data)
 
 
-def to_markdown(data: dict) -> str:
+def to_markdown(data: dict, language: str = "en") -> str:
     findings, passed, observations = _collect_report_data(data)
     counts = {level: sum(1 for item in findings if item.get("severity") == level)
               for level in ("critical", "high", "medium", "low")}
@@ -161,9 +161,9 @@ def to_markdown(data: dict) -> str:
               "Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.",
               "",
               "moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests."]
-    return "\n".join(lines)
+    return localization.translate_report_text("\n".join(lines), language)
 
-def to_html(data: dict) -> str:
+def to_html(data: dict, language: str = "en") -> str:
     esc=html.escape
     findings_summary, passed_summary, observations_summary = _collect_report_data(data)
     from moprix.pdf_report import _header_recommendation
@@ -242,7 +242,7 @@ def to_html(data: dict) -> str:
                      "".join("<tr><td>"+esc(area)+"</td><td>"+esc(detail)+"</td></tr>" for area, detail in observations_summary)+
                      "</table></section>")
     cards.append("<section><h2>Scope, limitations and interpretation</h2><p>Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.</p><p>moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests.</p></section>")
-    return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    html_doc = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>moprix assessment — """+title+"""</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e7edf7;font:15px/1.6 Inter,system-ui,sans-serif}
 main{max-width:1080px;margin:48px auto;padding:0 24px}header{padding:30px 0 24px;border-bottom:1px solid #26334a}
@@ -250,6 +250,7 @@ main{max-width:1080px;margin:48px auto;padding:0 24px}header{padding:30px 0 24px
 .meta,.muted{color:#9aabc4}section{background:#121a2b;border:1px solid #26334a;border-radius:14px;padding:24px;margin:22px 0}
 code{color:#65d5c4;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid #26334a;vertical-align:top}th{color:#9aabc4;font-size:12px;text-transform:uppercase}.error{color:#ff8585}footer{color:#9aabc4;font-size:12px;padding:24px 0 50px}</style></head>
 <body><main><header><div class="brand">moprix · Security assessment</div><h1>"""+title+"""</h1><div class="meta">Generated """+esc(str(data.get("generated","")))+""" · Version """+esc(str(data.get("version","")))+"""</div></header>"""+ "".join(cards)+"""<footer>moprix provides reconnaissance observations, not a guarantee of security. Validate findings manually and only assess systems with explicit authorization.</footer></main></body></html>"""
+    return localization.translate_report_text(html_doc, language)
 
 def to_terminal(data: dict) -> str:
     out=[ui.bold(f"Target: {data.get('target','')}"),ui.dim(f"Generated {data.get('generated','')}"),""]

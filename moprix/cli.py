@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, ipaddress, sys
 from pathlib import Path
 from urllib.parse import urlparse
-from moprix import __version__, compare, completions, crawler, fingerprint, headers, inventory, ports, report, subdomains, tls, ui, web_assessment
+from moprix import __version__, compare, completions, crawler, fingerprint, headers, inventory, ports, profiles, report, subdomains, tls, ui, web_assessment
 
 BANNER = """\n+------------------------------------------+\n|                  moprix                  |\n|       Network reconnaissance toolkit     |\n|                 v{v:<8}                 |\n+------------------------------------------+\n"""
 WEB_PORTS=[(443,"https"),(80,"http"),(8443,"https"),(8080,"http"),(8000,"http")]
@@ -58,6 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp=sub.add_parser("all",help="Standard modules; subdomain discovery is opt-in")
     common(sp); port_opts(sp); sp.add_argument("--insecure",action="store_true",help="Skip TLS verification")
     sp.add_argument("--profile",choices=("standard","deep"),default="standard",help="Assessment profile (deep scans ports 1-1024 plus common ports and crawls a detected web service)")
+    sp.add_argument("--profile-file",help="Load reusable scan settings from a JSON profile file")
     sp.add_argument("--max-pages",type=int,default=30,help="Deep profile crawler page limit (1-500)")
     sp.add_argument("--max-depth",type=int,default=2,help="Deep profile crawler depth (0-10)")
     sp.add_argument("--max-requests",type=int,default=40,help="Deep profile crawler request budget (1-1000)")
@@ -260,6 +261,11 @@ def main(argv: list[str] | None=None) -> int:
     ui.setup(False if args.no_color else None)
     if not args.quiet: print(ui.cyan(BANNER.format(v=__version__)),file=sys.stderr)
     try:
+        if args.command=="all" and args.profile_file:
+            settings=profiles.load_profile(args.profile_file)
+            profiles.apply_profile(args,settings,explicit_options=set(argv))
+            if settings.get("name"):
+                ui.status(f"Using custom profile: {settings['name']}",args.quiet)
         host=normalize_target(args.target)
         if args.output and Path(args.output).suffix.lower() not in (".json",".md",".html",".pdf"):
             raise ValueError("Output file must end in .pdf, .html, .json or .md")

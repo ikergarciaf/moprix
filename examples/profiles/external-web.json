@@ -1,0 +1,16 @@
+{
+  "name": "External web review",
+  "description": "Conservative web exposure review for an explicitly authorised domain.",
+  "profile": "deep",
+  "ports": "80,443,8080,8443",
+  "timeout": 1.5,
+  "threads": 80,
+  "max_pages": 40,
+  "max_depth": 3,
+  "max_requests": 60,
+  "delay": 1.0,
+  "crawl_timeout": 5.0,
+  "include_subdomains": false,
+  "no_banner": false,
+  "insecure": false
+}

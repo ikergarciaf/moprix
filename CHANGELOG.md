@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add reusable, validated JSON scan profiles for the `all` command, with explicit command-line options taking precedence.
+
+
 - Add an evidence-confidence label and explicit manual-validation status to every HTTP, web and TLS finding across reports.
 - Explain that evidence confidence measures directness of observation, not exploitability or business risk.
 

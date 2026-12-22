@@ -876,3 +876,60 @@ def test_scan_checks_every_unique_dns_address(monkeypatch):
     }
     assert {item["ip"] for item in result["open_ports"]} == {"192.0.2.10", "192.0.2.11"}
     assert progress[-1] == (4, 4)
+
+
+def test_report_language_localizes_markdown_and_html():
+    data = report.build(
+        "example.test",
+        headers={
+            "url": "https://example.test/",
+            "status": 200,
+            "grade": "B",
+            "score": 80,
+            "findings": [{
+                "id": "MOP-TEST",
+                "severity": "medium",
+                "header": "X-Frame-Options",
+                "status": "missing",
+                "detail": "Header is missing.",
+            }],
+        },
+    )
+    markdown = report.to_markdown(data, language="es")
+    html_report = report.to_html(data, language="es")
+    assert "Resumen ejecutivo" in markdown
+    assert "Hallazgos" in markdown
+    assert "Acción recomendada" in markdown
+    assert "Resumen ejecutivo" in html_report
+    assert "Cabeceras de seguridad HTTP" in html_report
+    assert "Acciones recomendadas" in html_report
+    assert "Executive summary" not in markdown
+    assert "Executive summary" not in html_report
+
+
+def test_report_language_rejects_unknown_language():
+    data = report.build("example.test")
+    with pytest.raises(ValueError, match="Report language"):
+        report.to_markdown(data, language="fr")
+    with pytest.raises(ValueError, match="Report language"):
+        report.to_html(data, language="fr")
+
+
+def test_report_command_exports_spanish_by_default(tmp_path):
+    from moprix import cli
+    source = tmp_path / "assessment.json"
+    output = tmp_path / "assessment.md"
+    source.write_text(report.to_json(report.build("example.test")), encoding="utf-8")
+    assert cli.main(["report", str(source), "-o", str(output), "-q"]) == 0
+    content = output.read_text(encoding="utf-8")
+    assert "Resumen ejecutivo" in content
+    assert "Alcance, limitaciones e interpretación" in content
+
+
+def test_pdf_report_supports_spanish_language():
+    from moprix.pdf_report import render_pdf
+    data = report.build("example.test", headers={"grade": "A", "score": 100, "findings": [], "passed": []})
+    pdf = render_pdf(data, language="es")
+    assert pdf.startswith(b"%PDF")
+    with pytest.raises(ValueError, match="Report language"):
+        render_pdf(data, language="fr")

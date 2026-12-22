@@ -103,5 +103,5 @@ def translate_report_text(value: str, language: str = "en") -> str:
     result = value
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
         result = result.replace(source, target)
-    result = re.sub(r"\\b(critical|high|medium|low|info)\\b", lambda m: _TRANSLATIONS.get(m.group(1), m.group(1)), result, flags=re.I)
+    result = re.sub(r"\b(critical|high|medium|low|info)\b", lambda m: _TRANSLATIONS.get(m.group(1), m.group(1)), result, flags=re.I)
     return result

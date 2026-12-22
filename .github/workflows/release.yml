@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   prepare:
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -61,6 +63,8 @@ jobs:
           echo "should_release=$SHOULD_RELEASE" >> "$GITHUB_OUTPUT"
 
   validate-and-scan:
+    permissions:
+      contents: read
     needs: prepare
     if: needs.prepare.outputs.should_release == 'true'
     runs-on: ubuntu-24.04
@@ -118,6 +122,8 @@ jobs:
           echo "Reports are intentionally not uploaded: they can contain infrastructure metadata belonging to the target." >> "$GITHUB_STEP_SUMMARY"
 
   windows-build:
+    permissions:
+      contents: read
     needs: [prepare, validate-and-scan]
     if: needs.prepare.outputs.should_release == 'true'
     runs-on: windows-latest

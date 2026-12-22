@@ -151,11 +151,11 @@ def test_http_banner_does_not_export_cookies_credentials_or_body():
         try:
             server.recv(1024)
             server.sendall(
-                b"HTTP/1.0 200 OK\\r\\n"
-                b"Server: TestSrv/1.0\\r\\n"
-                b"Set-Cookie: session=secret-session-token; HttpOnly\\r\\n"
-                b"Authorization: Bearer secret-bearer-token\\r\\n"
-                b"\\r\\nprivate response body"
+                b"HTTP/1.0 200 OK\r\n"
+                b"Server: TestSrv/1.0\r\n"
+                b"Set-Cookie: session=secret-session-token; HttpOnly\r\n"
+                b"Authorization: Bearer secret-bearer-token\r\n"
+                b"\r\nprivate response body"
             )
         finally:
             server.close()

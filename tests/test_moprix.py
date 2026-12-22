@@ -615,6 +615,8 @@ def test_web_assessment_cors_detects_reflected_origin():
     })
     assert findings[0]["severity"] == "high"
     assert "arbitrary origin" in findings[0]["title"].lower()
+    assert "moprix's test origin" in findings[0]["detail"].lower()
+    assert "unique" not in findings[0]["detail"].lower()
     assert passed == []
 
 

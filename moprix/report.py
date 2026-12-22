@@ -164,6 +164,7 @@ def to_markdown(data: dict) -> str:
 def to_html(data: dict) -> str:
     esc=html.escape
     findings_summary, passed_summary, observations_summary = _collect_report_data(data)
+    from moprix.pdf_report import _header_recommendation
     title=esc(str(data.get("target","Unknown target")))
     cards=[]
     p=data.get("ports")
@@ -178,6 +179,10 @@ def to_html(data: dict) -> str:
         else:
             rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["detail"])+"</td></tr>" for x in h.get("findings",[]))
             content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Finding ID</th><th>Severity</th><th>Header</th><th>Status</th><th>Detail</th></tr>{rows or '<tr><td colspan=5>No findings.</td></tr>'}</table>"
+        if not h.get("error"):
+            recommendations = "".join("<li><strong>"+esc(x.get("header", "HTTP header"))+":</strong> "+esc(_header_recommendation(x))+"</li>" for x in h.get("findings", []))
+            if recommendations:
+                content += "<h3>Recommended actions</h3><ul>"+recommendations+"</ul>"
         cards.append("<section><h2>HTTP security headers</h2>"+content+"</section>")
     w=data.get("web")
     if w:

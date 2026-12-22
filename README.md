@@ -32,11 +32,13 @@ It is built in Python. Network reconnaissance uses the standard library; ReportL
 | Technology hints | Uses observable response headers and a bounded HTML sample |
 | TLS inspection | Reads certificate metadata, trust status and negotiated protocol/cipher |
 | DNS discovery | Optional wordlist-based subdomain discovery with basic wildcard filtering |
-| Scan comparison | Compare two JSON reports and identify added, removed or changed inventory items |
+| Scan comparison | Compare JSON reports, account for TCP scan coverage and flag scope differences |
+| Reusable profiles | Load validated JSON scan profiles and override selected settings from the CLI |
+| Finding confidence | Separate evidence confidence from severity and mark findings for manual validation |
 | Asset inventory | Export hosts, IPs and TCP services to JSON or CSV from a saved report |
 | Reporting | Professional PDF, standalone HTML, JSON and Markdown reports |
 
-The terminal starts with a prioritised summary of findings and successful checks, followed by module-level evidence. Standalone HTML reports include an executive summary and a severity-ordered findings table; PDF reports provide executive, technical and full modes. JSON output remains suitable for automation. Severity is a prioritisation aid, not proof of exploitability.
+The terminal starts with a prioritised summary of findings and successful checks, followed by module-level evidence and phase timing. Standalone HTML reports include an executive summary and a severity-ordered findings table; PDF reports provide executive, technical and full modes. Findings include evidence confidence and require manual validation; confidence describes how directly a condition was observed, not whether it is exploitable. JSON output remains suitable for automation. Severity is a prioritisation aid, not proof of exploitability.
 
 moprix is an initial reconnaissance tool — **not** an exploit framework, vulnerability scanner, or replacement for Nmap.
 
@@ -44,17 +46,17 @@ moprix is an initial reconnaissance tool — **not** an exploit framework, vulne
 
 ### Recommended stable installation (pipx)
 
-For a reproducible installation, use a published release tag instead of installing the moving `main` branch. The current release is `v0.14.0`:
+For a reproducible installation, use a published release tag instead of installing the moving `main` branch. The current release is `v0.15.0`:
 
 ```bash
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.0"
 ```
 
 When a newer release is published, replace the tag with that version. To upgrade an existing pipx installation to a specific release, reinstall it with the new tag:
 
 ```bash
 pipx uninstall moprix
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.0"
 ```
 
 ### Windows (PowerShell)
@@ -98,7 +100,7 @@ moprix --help
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.0"
 ```
 
 If the `moprix` command is not found immediately after `pipx ensurepath`, close and reopen the terminal, then run `moprix --help`.
@@ -109,7 +111,7 @@ Install Python 3, Git and pipx using your distribution's package manager, then r
 
 ```bash
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.0"
 ```
 
 ## Usage

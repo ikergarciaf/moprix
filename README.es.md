@@ -32,11 +32,13 @@ Está desarrollada en Python. El reconocimiento de red utiliza la biblioteca est
 | Indicios tecnológicos | Analiza cabeceras observables y una muestra limitada de HTML |
 | Inspección TLS | Examina metadatos del certificado, confianza, protocolo y cifrado negociados |
 | Descubrimiento DNS | Enumeración opcional de subdominios mediante wordlist y filtrado comodín básico |
-| Comparación de análisis | Compara dos informes JSON e identifica activos añadidos, eliminados o modificados |
+| Comparación de análisis | Compara informes JSON, tiene en cuenta la cobertura TCP y advierte de cambios de alcance |
+| Perfiles reutilizables | Carga perfiles JSON validados y permite sobrescribir ajustes desde la CLI |
+| Confianza de hallazgos | Distingue la confianza de la evidencia de la severidad y exige validación manual |
 | Inventario de activos | Exporta hosts, IP y servicios TCP a JSON o CSV desde un informe |
 | Informes | PDF profesional, HTML independiente, JSON y Markdown |
 
-La terminal muestra un resumen priorizado de hallazgos y comprobaciones satisfactorias antes del detalle por módulos. Los informes HTML incorporan un resumen ejecutivo y una tabla de hallazgos ordenada por severidad; el PDF ofrece modalidades ejecutiva, técnica y completa. La salida JSON sigue siendo adecuada para automatizaciones. La severidad sirve para priorizar y no demuestra explotabilidad.
+La terminal muestra un resumen priorizado, comprobaciones satisfactorias y tiempos por fase antes del detalle por módulos. Los informes HTML incorporan un resumen ejecutivo y una tabla de hallazgos ordenada por severidad; el PDF ofrece modalidades ejecutiva, técnica y completa. Los hallazgos incluyen confianza de la evidencia y requieren validación manual: la confianza indica hasta qué punto se ha observado directamente una condición, no si es explotable. La salida JSON sigue siendo adecuada para automatizaciones. La severidad sirve para priorizar y no demuestra explotabilidad.
 
 moprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
 
@@ -44,17 +46,17 @@ moprix está orientada al reconocimiento inicial: **no** es un framework de expl
 
 ### Instalación estable recomendada (pipx)
 
-Para instalar una versión reproducible, utiliza una etiqueta de release en lugar de la rama `main`. La versión publicada actualmente es `v0.14.0`:
+Para instalar una versión reproducible, utiliza una etiqueta de release en lugar de la rama `main`. La versión publicada actualmente es `v0.15.0`:
 
 ```bash
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.0"
 ```
 
 Cuando se publique una versión nueva, sustituye la etiqueta por su número. Para actualizar una instalación de pipx a una versión concreta, reinstálala con la nueva etiqueta:
 
 ```bash
 pipx uninstall moprix
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.0"
 ```
 
 ### Windows (PowerShell)
@@ -98,7 +100,7 @@ moprix --help
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.0"
 ```
 
 Si el comando `moprix` no aparece tras `pipx ensurepath`, cierra y vuelve a abrir la terminal.

@@ -2,26 +2,16 @@
 
 ## Unreleased
 
-- Add reusable, validated JSON scan profiles for the `all` command, with explicit command-line options taking precedence.
+## 0.15.0 - 2026-12-22
 
-
-- Add an evidence-confidence label and explicit manual-validation status to every HTTP, web and TLS finding across reports.
-- Explain that evidence confidence measures directness of observation, not exploitability or business risk.
-
-
-- Centralised the HTTP User-Agent so every web probe reports the installed moprix version instead of a stale hard-coded version.
-- Ensure progress indicators close on scan errors and interruptions, reporting a stopped phase rather than a false successful completion.
-
-
-- Record the exact TCP port scope and connection timeout in scan results.
-- Flag TCP scan and crawler scope differences when comparing reports, so inventory changes are not presented without coverage context.
-
-
-- Fixed Spanish PDF rendering so translated text is rebuilt into ReportLab paragraphs and table cells instead of changing only their source strings.
-- Removed a duplicate executive summary from standalone HTML reports, retaining the prioritised summary with the finding table.
-
-- Added elapsed-time feedback to interactive terminal progress indicators, including a completion line for each measured phase.
-- Guarded progress percentage calculation when a module reports an empty workload.
+- Added reusable, strictly validated JSON scan profiles for the `all` command, with explicit CLI options taking precedence.
+- Added evidence-confidence labels and manual-validation status to HTTP header, web configuration and TLS findings; confidence describes observation quality, not exploitability.
+- Added scan-scope-aware comparisons: reports record TCP ports tested and timeout, compare only common ports when coverage differs, and warn about crawler or legacy-report scope differences.
+- Added elapsed phase timing to terminal progress and accurate stopped-state reporting when scans are interrupted or fail.
+- Centralised the HTTP User-Agent so every probe reports the installed moprix version.
+- Fixed Spanish PDF translation so translated content is rendered in paragraphs and tables; removed the duplicate HTML executive summary.
+- Added an example custom profile and expanded Spanish and English user documentation.
+- Expanded regression coverage for profiles, comparison scope, report output, confidence classification and progress handling.
 
 ## 0.14.0 - 2026-12-22
 

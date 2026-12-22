@@ -37,19 +37,34 @@ def _clean(data: bytes) -> str:
     if bad > len(text) * .3: return ""
     return "".join(c if c.isprintable() or c == "\n" else "." for c in text).strip()[:300]
 
+def _safe_banner(data: bytes) -> str:
+    """Keep useful HTTP identification data without exporting cookies or credentials."""
+    banner = _clean(data)
+    if not banner.startswith("HTTP/"):
+        return banner
+    lines = banner.splitlines()
+    safe = [lines[0]]
+    for line in lines[1:]:
+        if not line:
+            break
+        name, separator, value = line.partition(":")
+        if separator and name.strip().lower() == "server":
+            safe.append("Server: " + value.strip()[:120])
+    return "\n".join(safe)[:300]
+
 def grab_banner(sock: socket.socket, host: str, timeout: float, probe_http: bool = False) -> str:
     """Read passive banners; only send HTTP HEAD on explicitly recognized web ports."""
     try:
         sock.settimeout(min(timeout, .6))
         data = sock.recv(512)
-        if data: return _clean(data)
+        if data: return _safe_banner(data)
     except (socket.timeout, OSError): pass
     if not probe_http: return ""
     try:
         sock.settimeout(timeout)
         host_header = f"[{host}]" if ":" in host else host
         sock.sendall(f"HEAD / HTTP/1.0\r\nHost: {host_header}\r\nUser-Agent: moprix/0.12.0\r\nConnection: close\r\n\r\n".encode())
-        return _clean(sock.recv(512))
+        return _safe_banner(sock.recv(512))
     except (socket.timeout, OSError): return ""
 
 def identify(banner: str) -> tuple[str | None, str]:

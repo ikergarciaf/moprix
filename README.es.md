@@ -42,17 +42,17 @@ moprix está orientada al reconocimiento inicial: **no** es un framework de expl
 
 ### Instalación estable recomendada (pipx)
 
-Para instalar una versión reproducible, utiliza una etiqueta de release en lugar de la rama `main`. La versión candidata es `v0.13.0`:
+Para instalar una versión reproducible, utiliza una etiqueta de release en lugar de la rama `main`. La versión publicada actualmente es `v0.12.0`:
 
 ```bash
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
 ```
 
 Cuando se publique una versión nueva, sustituye la etiqueta por su número. Para actualizar una instalación de pipx a una versión concreta, reinstálala con la nueva etiqueta:
 
 ```bash
 pipx uninstall moprix
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
 ```
 
 ### Windows (PowerShell)
@@ -96,7 +96,7 @@ moprix --help
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.12.0"
 ```
 
 Si el comando `moprix` no aparece tras `pipx ensurepath`, cierra y vuelve a abrir la terminal.

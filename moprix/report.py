@@ -173,6 +173,35 @@ def to_html(data: dict, language: str = "en") -> str:
     from moprix.pdf_report import _header_recommendation, _finding_impact
     title=esc(str(data.get("target","Unknown target")))
     cards=[]
+    levels = ("critical", "high", "medium", "low")
+    counts = {level: sum(1 for item in findings_summary if item.get("severity") == level)
+              for level in levels}
+    counts["info"] = sum(1 for item in findings_summary if item.get("severity") not in (*levels,))
+    priority = {name: index for index, name in enumerate(("critical", "high", "medium", "low", "info"))}
+    ordered_findings = sorted(findings_summary, key=lambda item: (
+        priority.get(item.get("severity", "info"), 4),
+        str(item.get("title", "")).casefold()))
+    priority_rows = "".join(
+        "<tr><td><code>" + esc(str(item.get("id", "MOP-UNKNOWN"))) + "</code></td><td>" +
+        esc(str(item.get("severity", "info")).upper()) + "</td><td>" +
+        esc(str(item.get("title", "Finding"))) + "</td></tr>"
+        for item in ordered_findings[:10])
+    summary = (
+        "<section><h2>Executive summary</h2>"
+        "<p><strong>" + str(len(findings_summary)) + " findings</strong> · " +
+        "Critical " + str(counts["critical"]) + " · High " + str(counts["high"]) +
+        " · Medium " + str(counts["medium"]) + " · Low " + str(counts["low"]) +
+        " · Informational " + str(counts["info"]) + "</p>" +
+        "<p>" + str(len(passed_summary)) + " successful checks recorded. " +
+        "A check not listed as successful is not necessarily a failure; some modules may not have run.</p>" +
+        "<table><tr><th>Finding ID</th><th>Severity</th><th>Finding</th></tr>" +
+        (priority_rows or "<tr><td colspan='3'>No findings were recorded by the checks that ran.</td></tr>") +
+        "</table>" +
+        ("<p class='muted'>Showing the first 10 findings by priority; consult the detailed sections for the full list.</p>"
+         if len(ordered_findings) > 10 else "") +
+        "<p class='muted'>Findings are observations to validate, not proof of exploitability or a complete security rating.</p></section>"
+    )
+    cards.append(summary)
     p=data.get("ports")
     if p:
         rows="".join(f"<tr><td>{x['port']}</td><td>{esc(x.get('ip', p.get('ip') or 'unknown'))}</td><td>{esc(x['service'])}</td><td>{esc(_port_info(x))}</td></tr>" for x in p.get("open_ports",[]))
@@ -256,8 +285,43 @@ code{color:#65d5c4;overflow-wrap:anywhere}table{width:100%;border-collapse:colla
 <body><main><header><div class="brand">moprix · Security assessment</div><h1>"""+title+"""</h1><div class="meta">Generated """+esc(str(data.get("generated","")))+""" · Version """+esc(str(data.get("version","")))+"""</div></header>"""+ "".join(cards)+"""<footer>moprix provides reconnaissance observations, not a guarantee of security. Validate findings manually and only assess systems with explicit authorization.</footer></main></body></html>"""
     return localization.translate_report_text(html_doc, language)
 
+def _terminal_summary(data: dict) -> list[str]:
+    """Build a concise, prioritised summary shared by all terminal report views."""
+    findings, passed, _observations = _collect_report_data(data)
+    levels = ("critical", "high", "medium", "low")
+    counts = {level: sum(1 for item in findings if item.get("severity") == level)
+              for level in levels}
+    counts["info"] = sum(1 for item in findings if item.get("severity") not in (*levels,))
+    lines = [ui.bold(ui.blue("== Assessment summary =="))]
+    lines.append(
+        "  Findings: {}  |  Critical: {}  High: {}  Medium: {}  Low: {}  Info: {}".format(
+            len(findings), counts["critical"], counts["high"], counts["medium"],
+            counts["low"], counts["info"])
+    )
+    lines.append("  Successful checks: {}".format(len(passed)))
+    if findings:
+        priority = {name: index for index, name in enumerate(("critical", "high", "medium", "low", "info"))}
+        ordered = sorted(findings, key=lambda item: (
+            priority.get(item.get("severity", "info"), 4),
+            str(item.get("title", "")).casefold()))
+        lines.append("  Priority findings:")
+        for item in ordered[:5]:
+            level = item.get("severity", "info")
+            lines.append("    {} {} — {}".format(
+                ui.severity(level, 8), item.get("id", "MOP-UNKNOWN"),
+                item.get("title", "Finding")))
+        if len(ordered) > 5:
+            lines.append("    ... and {} more; see the detailed sections/report.".format(len(ordered) - 5))
+    else:
+        lines.append("  No findings were recorded by the checks that ran.")
+    lines.append(ui.dim("  Findings are observations to validate, not proof of exploitability."))
+    lines.append("")
+    return lines
+
+
 def to_terminal(data: dict) -> str:
     out=[ui.bold(f"Target: {data.get('target','')}"),ui.dim(f"Generated {data.get('generated','')}"),""]
+    out += _terminal_summary(data)
     p=data.get("ports")
     if p:
         out.append(ui.bold(ui.blue("== Open ports ==")))

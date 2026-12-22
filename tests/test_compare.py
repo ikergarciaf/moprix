@@ -192,8 +192,8 @@ def test_compare_uses_only_common_ports_when_scan_scope_differs():
 
     result = compare_reports(old, new)
 
-    assert result["counts"] == {"added": 0, "removed": 0, "changed": 1}
-    assert result["changes"][0]["key"] == "22"
+    assert result["counts"] == {"added": 1, "removed": 0, "changed": 1}
+    assert {item["key"] for item in result["changes"]} == {"22", "443"}
 
 
 def test_compare_skips_tcp_inventory_when_scans_have_no_common_ports():

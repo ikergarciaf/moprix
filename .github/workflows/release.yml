@@ -39,6 +39,10 @@ jobs:
             echo "pyproject.toml and moprix/__init__.py versions do not match."
             exit 1
           fi
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release version must use MAJOR.MINOR.PATCH semantic versioning."
+            exit 1
+          fi
           TAG="v$VERSION"
           LATEST="$(gh release list --limit 1 --json tagName --jq '.[0].tagName' 2>/dev/null || true)"
           if [[ "$LATEST" == "$TAG" ]]; then
@@ -162,34 +166,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - uses: actions/download-artifact@v7
         with:
           name: moprix-windows-x64
           path: release-assets
-      - name: Update stable installation instructions
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          previous = "${{ needs.prepare.outputs.previous_tag }}"
-          version = "v${{ needs.prepare.outputs.version }}"
-          for name in ("README.md", "README.es.md"):
-              path = Path(name)
-              content = path.read_text(encoding="utf-8")
-              if previous:
-                  content = content.replace(previous, version)
-              content = content.replace(f"The current release is `{previous}`", f"The current release is `{version}`")
-              content = content.replace(f"La versión publicada actualmente es `{previous}`", f"La versión publicada actualmente es `{version}`")
-              path.write_text(content, encoding="utf-8")
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md README.es.md
-          if ! git diff --cached --quiet; then
-            git commit -m "docs: point installation instructions to ${{ needs.prepare.outputs.tag }}"
-            git push origin main
-          fi
       - name: Publish GitHub Release with verified Windows assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -210,4 +192,4 @@ jobs:
 
           The Windows x64 executable is not digitally signed. Verify its SHA-256 checksum before use.
           EOF
-          gh release create "${{ needs.prepare.outputs.tag }}" --target main --title "moprix ${{ needs.prepare.outputs.tag }}" --notes-file release-notes.md release-assets/moprix.exe release-assets/moprix.exe.sha256
+          gh release create "${{ needs.prepare.outputs.tag }}" --target "$GITHUB_SHA" --title "moprix ${{ needs.prepare.outputs.tag }}" --notes-file release-notes.md release-assets/moprix.exe release-assets/moprix.exe.sha256

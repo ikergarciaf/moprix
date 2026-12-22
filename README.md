@@ -36,23 +36,25 @@ It is built in Python. Network reconnaissance uses the standard library; ReportL
 | Asset inventory | Export hosts, IPs and TCP services to JSON or CSV from a saved report |
 | Reporting | Professional PDF, standalone HTML, JSON and Markdown reports |
 
+The terminal starts with a prioritised summary of findings and successful checks, followed by module-level evidence. Standalone HTML reports include an executive summary and a severity-ordered findings table; PDF reports provide executive, technical and full modes. JSON output remains suitable for automation. Severity is a prioritisation aid, not proof of exploitability.
+
 moprix is an initial reconnaissance tool — **not** an exploit framework, vulnerability scanner, or replacement for Nmap.
 
 ## Installation
 
 ### Recommended stable installation (pipx)
 
-For a reproducible installation, use a published release tag instead of installing the moving `main` branch. The current release is `v0.13.0`:
+For a reproducible installation, use a published release tag instead of installing the moving `main` branch. The current release is `v0.14.0`:
 
 ```bash
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
 ```
 
 When a newer release is published, replace the tag with that version. To upgrade an existing pipx installation to a specific release, reinstall it with the new tag:
 
 ```bash
 pipx uninstall moprix
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
 ```
 
 ### Windows (PowerShell)
@@ -96,7 +98,7 @@ moprix --help
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
 ```
 
 If the `moprix` command is not found immediately after `pipx ensurepath`, close and reopen the terminal, then run `moprix --help`.
@@ -107,7 +109,7 @@ Install Python 3, Git and pipx using your distribution's package manager, then r
 
 ```bash
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
 ```
 
 ## Usage
@@ -134,7 +136,7 @@ Run the command without arguments in a terminal:
 moprix
 ```
 
-Select quick reconnaissance, port scanning, HTTP headers, subdomain discovery, TLS inspection or a standard full scan. The menu does not ask for an authorization confirmation; you must obtain permission and define the scope before running any scan.
+Select quick reconnaissance, port scanning, HTTP headers, subdomain discovery, TLS inspection, web checks, bounded crawling, a standard full scan or a deep full scan. The menu does not ask for an authorization confirmation; you must obtain permission and define the scope before running any scan.
 
 ### 3. Advanced commands
 

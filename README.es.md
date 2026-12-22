@@ -181,6 +181,9 @@ Códigos de salida: `0` correcto, `1` fallo de módulo, `2` uso incorrecto, `130
 
 ## Informes
 
+Puedes volver a generar cualquier formato desde un análisis JSON guardado, sin repetir el escaneo: `moprix report analisis.json -o informe.pdf` (también admite `.html`, `.md` y `.json`). Usa `--report-mode executive`, `technical` o `full` para elegir el contenido del PDF.
+
+
 El informe PDF es el formato recomendado para entregar resultados: incluye resumen ejecutivo, recuento por severidad, hallazgos con evidencias y recomendaciones, comprobaciones satisfactorias, observaciones técnicas y limitaciones. El HTML sigue disponible para consulta interactiva/local; JSON y Markdown permiten automatización y análisis posterior. Los resultados son observaciones de reconocimiento y deben validarse manualmente. moprix no es anónimo: se identifica mediante su User-Agent y el servidor puede registrar la IP de origen y las peticiones.
 
 ### Monitorización programada

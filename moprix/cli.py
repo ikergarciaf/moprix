@@ -30,8 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
         sp.add_argument("--no-color",action="store_true",help="Disable colored output")
         sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
-    sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
-    sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
+        sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
         sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
     def port_opts(sp):
         sp.add_argument("-p","--ports",help="e.g. 22,80,8000-8100 (default: common ports)")
@@ -70,6 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp=sub.add_parser("report",help="Render a saved JSON assessment without running another scan")
     sp.add_argument("report",help="Saved moprix JSON assessment")
     sp.add_argument("-o","--output",required=True,help="Output report (.pdf, .html, .json or .md)")
+    sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
     sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
     sp.add_argument("-q","--quiet",action="store_true",help="Suppress status messages")
     sp.add_argument("--no-color",action="store_true",help="Disable colored output")
@@ -87,6 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
     sp.add_argument("--no-color",action="store_true",help="Disable colored output")
     sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
+    sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
     sp=sub.add_parser("completion",help="Print a shell completion script")
     sp.add_argument("shell",choices=sorted(completions.SCRIPTS))
     return p
@@ -257,7 +258,7 @@ def main(argv: list[str] | None=None) -> int:
     data=report.build(host,**sections)
     print(report.to_json(data) if args.json else report.to_terminal(data))
     if args.output:
-        write_output(data,args.output,args.report_mode); ui.status(f"Report written to {args.output}",args.quiet)
+        write_output(data,args.output,args.report_mode,args.language); ui.status(f"Report written to {args.output}",args.quiet)
     failed=any(isinstance(v,dict) and v.get("error") for v in sections.values())
     if args.command in ("quick","all"): failed=bool(sections.get("ports",{}).get("error"))
     return 1 if failed else 0

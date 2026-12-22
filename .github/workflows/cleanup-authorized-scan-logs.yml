@@ -22,8 +22,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run delete 51125446546 --repo "$GITHUB_REPOSITORY"
-          echo "Removed the previous public validation run."
+          LEGACY_RUN_ID="51125446546"
+          if gh run view "$LEGACY_RUN_ID" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh run delete "$LEGACY_RUN_ID" --repo "$GITHUB_REPOSITORY"
+            echo "Removed the previous public validation run."
+          else
+            echo "The legacy validation run is already absent; nothing to delete."
+          fi
 
       - name: Remove completed release workflow logs
         if: github.event_name == 'workflow_run'

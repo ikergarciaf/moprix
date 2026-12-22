@@ -31,7 +31,6 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--no-color",action="store_true",help="Disable colored output")
         sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
         sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
-        sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
     def port_opts(sp):
         sp.add_argument("-p","--ports",help="e.g. 22,80,8000-8100 (default: common ports)")
         sp.add_argument("-t","--timeout",type=float,default=1.0,help="Connect timeout in seconds")

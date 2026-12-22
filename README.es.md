@@ -24,7 +24,7 @@ Está desarrollada en Python. El reconocimiento de red utiliza la biblioteca est
 
 | Capacidad | Qué hace |
 |---|---|
-| Descubrimiento TCP | Escaneo TCP connect, etiquetas de servicio y recogida prudente de banners |
+| Descubrimiento TCP | Escaneo TCP connect sobre todas las IP resueltas, etiquetas de servicio y recogida prudente de banners; no realiza escaneo UDP |
 | IPv4 / IPv6 | Resuelve nombres y admite objetivos IPv4 e IPv6 |
 | Auditoría HTTP | Revisa cabeceras de seguridad y explica directivas ausentes o débiles |
 | Configuración web | Comprueba atributos de cookies, comportamiento CORS y métodos HTTP anunciados mediante OPTIONS |
@@ -115,7 +115,7 @@ moprix 192.0.2.10
 moprix https://example.com:8443
 ```
 
-El perfil rápido comprueba puertos TCP comunes, audita cabeceras HTTP y recopila indicios tecnológicos cuando identifica un servicio web. Inspecciona TLS en puertos TLS reconocidos. No enumera subdominios por defecto.
+El perfil rápido comprueba puertos TCP comunes (no UDP), audita cabeceras HTTP y recopila indicios tecnológicos cuando identifica un servicio web. Inspecciona TLS en puertos TLS reconocidos. No enumera subdominios por defecto.
 
 ### 2. Modo interactivo
 

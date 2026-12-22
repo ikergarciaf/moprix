@@ -33,7 +33,11 @@ def load_profile(path: str) -> dict:
     try:
         if source.stat().st_size > 65536:
             raise ValueError("Profile file must not exceed 64 KiB.")
-        data = json.loads(source.read_text(encoding="utf-8"))
+        raw = source.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError("Unable to read profile file {}: {}".format(source, exc)) from exc
+    try:
+        data = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise ValueError("{} is not valid JSON: {}".format(source, exc)) from exc
 

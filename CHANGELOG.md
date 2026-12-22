@@ -2,13 +2,15 @@
 
 ## Unreleased
 
+- Require ReportLab 5.1.3 or newer and Python 3.11+ to use the maintained PDF dependency chain.
+
 - Hardened HTTP banner handling so response cookies, credentials and response bodies are not copied into reports or exports.
 - Added offline report regeneration from saved JSON assessments, without repeating network requests.
 - Added Spanish and English PDF, HTML and Markdown reports, with Spanish as the CLI default.
 - Added plain-language impact explanations for HTTP headers, web configuration and TLS findings, plus context explaining how severity should be interpreted.
 - Expanded TCP discovery across every unique IPv4/IPv6 address returned by DNS and retained the address associated with each open port.
 - Added resolved IP addresses beside open ports in terminal, Markdown, HTML and PDF reporting.
-- Clarified that port discovery uses TCP connect only and does not scan UDP; aligned user guides with the supported Python 3.10+ runtime.
+- Clarified that port discovery uses TCP connect only and does not scan UDP; aligned user guides with the supported Python 3.11+ runtime.
 - Added reproducible installation instructions pinned to the current release and clarified how to upgrade to a selected tag.
 - Added structured GitHub issue forms and a pull request template to improve bug reports, feature proposals and review quality.
 - Corrected the Spanish contribution guide's project branding.

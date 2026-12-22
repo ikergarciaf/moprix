@@ -144,6 +144,35 @@ def test_http_probe_is_explicit():
 
 
 
+
+def test_http_banner_does_not_export_cookies_credentials_or_body():
+    client, server = socket.socketpair()
+    def respond():
+        try:
+            server.recv(1024)
+            server.sendall(
+                b"HTTP/1.0 200 OK\\r\\n"
+                b"Server: TestSrv/1.0\\r\\n"
+                b"Set-Cookie: session=secret-session-token; HttpOnly\\r\\n"
+                b"Authorization: Bearer secret-bearer-token\\r\\n"
+                b"\\r\\nprivate response body"
+            )
+        finally:
+            server.close()
+    worker = threading.Thread(target=respond)
+    worker.start()
+    try:
+        banner = ports.grab_banner(client, "localhost", 1, probe_http=True)
+    finally:
+        client.close()
+        worker.join(timeout=2)
+    assert "HTTP/1.0 200 OK" in banner
+    assert "Server: TestSrv/1.0" in banner
+    for secret in ("Set-Cookie", "session=", "secret-session-token",
+                   "Authorization", "secret-bearer-token", "private response body"):
+        assert secret not in banner
+
+
 def test_scan_ipv6_loopback():
     try:
         server = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)

@@ -880,6 +880,30 @@ def test_scan_checks_every_unique_dns_address(monkeypatch):
     assert progress[-1] == (4, 4)
 
 
+def test_reports_include_ip_for_each_open_port():
+    from moprix import report
+    data = report.build("multi.example.test", ports={
+        "ip": "192.0.2.10",
+        "addresses": ["192.0.2.10", "192.0.2.11"],
+        "protocol": "TCP",
+        "udp_scanned": False,
+        "scanned": 4,
+        "open_ports": [{
+            "port": 443, "ip": "192.0.2.11", "service": "https",
+            "version": "test-server", "banner": "",
+        }],
+    })
+    terminal = report.to_terminal(data)
+    markdown = report.to_markdown(data)
+    html_report = report.to_html(data)
+    from moprix.pdf_report import _collect
+    _, _, observations = _collect(data)
+    assert "192.0.2.11" in terminal
+    assert "192.0.2.11" in markdown
+    assert "192.0.2.11" in html_report
+    assert any("192.0.2.11" in detail for _, detail in observations)
+
+
 def test_report_language_localizes_markdown_and_html():
     data = report.build(
         "example.test",

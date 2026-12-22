@@ -82,7 +82,7 @@ class Progress:
             self._last = pct
             elapsed = self._elapsed(time.monotonic() - self._started)
             print(
-                f"\\r{blue('[*]')} {self.label}: {done}/{total} ({pct}%) · {elapsed}",
+                f"\r{blue('[*]')} {self.label}: {done}/{total} ({pct}%) · {elapsed}",
                 end="",
                 file=sys.stderr,
                 flush=True,

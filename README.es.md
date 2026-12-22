@@ -36,23 +36,23 @@ Está desarrollada en Python. El reconocimiento de red utiliza la biblioteca est
 | Inventario de activos | Exporta hosts, IP y servicios TCP a JSON o CSV desde un informe |
 | Informes | PDF profesional, HTML independiente, JSON y Markdown |
 
-moprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
+La terminal muestra un resumen priorizado de hallazgos y comprobaciones satisfactorias antes del detalle por módulos. Los informes HTML incorporan un resumen ejecutivo y una tabla de hallazgos ordenada por severidad; el PDF ofrece modalidades ejecutiva, técnica y completa. La salida JSON sigue siendo adecuada para automatizaciones. La severidad sirve para priorizar y no demuestra explotabilidad.\n\nmoprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
 
 ## Instalación
 
 ### Instalación estable recomendada (pipx)
 
-Para instalar una versión reproducible, utiliza una etiqueta de release en lugar de la rama `main`. La versión publicada actualmente es `v0.13.0`:
+Para instalar una versión reproducible, utiliza una etiqueta de release en lugar de la rama `main`. La versión publicada actualmente es `v0.14.0`:
 
 ```bash
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
 ```
 
 Cuando se publique una versión nueva, sustituye la etiqueta por su número. Para actualizar una instalación de pipx a una versión concreta, reinstálala con la nueva etiqueta:
 
 ```bash
 pipx uninstall moprix
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
 ```
 
 ### Windows (PowerShell)
@@ -96,7 +96,7 @@ moprix --help
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.13.0"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.14.0"
 ```
 
 Si el comando `moprix` no aparece tras `pipx ensurepath`, cierra y vuelve a abrir la terminal.
@@ -125,7 +125,7 @@ Ejecuta el comando sin argumentos desde una terminal:
 moprix
 ```
 
-Podrás elegir reconocimiento rápido, escaneo de puertos, cabeceras HTTP, descubrimiento de subdominios, inspección TLS o escaneo completo estándar. El menú permite elegir el tipo de análisis y el objetivo sin solicitar confirmaciones adicionales.
+Podrás elegir reconocimiento rápido, escaneo de puertos, cabeceras HTTP, descubrimiento de subdominios, inspección TLS, comprobaciones web, crawler, escaneo completo estándar o escaneo completo profundo. El menú permite elegir el tipo de análisis y el objetivo sin solicitar confirmaciones adicionales.
 
 ### 3. Comandos avanzados
 

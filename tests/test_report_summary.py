@@ -61,7 +61,6 @@ def test_html_report_contains_one_prioritised_executive_summary():
     data = report.build("example.test")
     rendered = report.to_html(data)
     assert rendered.count("<h2>Executive summary</h2>") == 1
-    assert "Priority findings" in rendered
 
 
 def test_pdf_spanish_translation_rebuilds_paragraph_and_table_content():

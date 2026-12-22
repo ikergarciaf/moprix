@@ -143,7 +143,11 @@ def _collect(data: dict):
         observations.append(("TCP scan incomplete", ports["error"]))
     elif ports:
         opened = ports.get("open_ports", [])
-        observations.append(("TCP ports", "{} open out of {} checked.".format(len(opened), ports.get("scanned", 0))))
+        observations.append(("TCP ports", "{} open out of {} checked per resolved address.".format(len(opened), ports.get("scanned", 0))))
+        resolved = ports.get("resolved_ips") or ([ports.get("ip")] if ports.get("ip") else [])
+        if resolved:
+            observations.append(("Resolved target addresses", ", ".join(resolved)))
+        observations.append(("Scan coverage", "TCP connect only; UDP was not scanned. {} TCP connection checks were attempted across all resolved addresses.".format(ports.get("scanned_total", ports.get("scanned", 0) * max(1, len(resolved))))))
         for item in opened:
             observations.append(("Open port {}".format(item.get("port")), "{}; {}".format(item.get("service", "unknown"), item.get("version") or "no version identified")))
     fp = data.get("fingerprint") or {}

@@ -15,6 +15,7 @@ from reportlab.platypus import (
     KeepTogether, HRFlowable,
 )
 from xml.sax.saxutils import escape
+from moprix.localization import translate_report_text
 
 
 NAVY = colors.HexColor("#101B2D")
@@ -204,7 +205,7 @@ def _tls_recommendation(issue: str) -> str:
     return "Review the TLS configuration against current vendor and industry guidance."
 
 
-def render_pdf(data: dict, mode: str = "full") -> bytes:
+def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
     """Build an executive, technical or combined PDF report."""
     if mode not in ("executive", "technical", "full"):
         raise ValueError("PDF report mode must be executive, technical or full.")
@@ -339,6 +340,26 @@ def render_pdf(data: dict, mode: str = "full") -> bytes:
             canvas.setFillColor(MUTED)
             canvas.drawRightString(width-18*mm, 11*mm, "Page {}".format(document.page))
         canvas.restoreState()
+
+    if language not in ("es", "en"):
+        raise ValueError("Report language must be 'es' or 'en'.")
+    if language == "es":
+        def translate_flowables(items):
+            for item in items:
+                if hasattr(item, "text") and isinstance(item.text, str):
+                    item.text = translate_report_text(item.text, language)
+                cells = getattr(item, "_cellvalues", None)
+                if cells:
+                    for row in cells:
+                        for cell in row:
+                            if hasattr(cell, "text") and isinstance(cell.text, str):
+                                cell.text = translate_report_text(cell.text, language)
+                            elif isinstance(cell, (list, tuple)):
+                                translate_flowables(cell)
+                nested = getattr(item, "_content", None)
+                if nested:
+                    translate_flowables(nested)
+        translate_flowables(story)
 
     doc.build(story, onFirstPage=page, onLaterPages=page)
     return buffer.getvalue()

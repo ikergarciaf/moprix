@@ -124,7 +124,7 @@ def _cors_findings(headers) -> tuple[list[dict], list[str]]:
         findings.append({
             "severity": "high" if allow_credentials == "true" else "medium",
             "title": "CORS reflects an arbitrary origin",
-            "detail": "The response allowed moprix's unique test origin. This suggests that the server may reflect arbitrary Origin values; verify with the application's intended origin allowlist.",
+            "detail": "The response allowed moprix's test origin. This suggests that the server may reflect arbitrary Origin values; verify with the application's intended origin allowlist.",
             "evidence": "A request with Origin: {} received Access-Control-Allow-Origin: {}.".format(TEST_ORIGIN, allow_origin),
             "recommendation": "Validate Origin against a strict allowlist. Never reflect arbitrary origins, especially when credentialed requests are enabled.",
         })

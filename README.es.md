@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/ikergarciaf/moprix/actions/workflows/ci.yml"><img src="https://github.com/ikergarciaf/moprix/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white" alt="Python 3.9+">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Licencia-MIT-22c55e" alt="Licencia MIT">
   <img src="https://img.shields.io/badge/Informes-PDF%20%7C%20HTML-0f766e" alt="PDF and HTML reports">
 </p>
@@ -263,7 +263,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-Las pruebas utilizan servicios TCP, HTTP y TLS locales y respuestas DNS/HTTP simuladas. No necesitan escanear sistemas públicos. CI cubre Python 3.9–3.13 y Windows.
+Las pruebas utilizan servicios TCP, HTTP y TLS locales y respuestas DNS/HTTP simuladas. No necesitan escanear sistemas públicos. CI cubre Python 3.10–3.13 y Windows.
 
 Guía para contribuir: [Español](CONTRIBUTING.es.md) · [English](CONTRIBUTING.md).  
 Política de seguridad: [Español](SECURITY.es.md) · [English](SECURITY.md).

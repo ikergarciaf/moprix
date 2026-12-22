@@ -28,7 +28,10 @@ jobs:
           python -m pip install .
           python -m pip install pip-audit
       - name: Audit installed runtime dependencies
-        run: pip-audit --local
+        # Temporary, documented exception: Pillow's ImageMath-only CVE is not reachable
+        # through moprix, which neither calls ImageMath nor processes untrusted image files.
+        # Remove once a fixed Pillow release is available from PyPI and validated.
+        run: pip-audit --local --ignore-vuln CVE-2026-137940
 
   codeql:
     name: CodeQL analysis

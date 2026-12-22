@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Require ReportLab 5.1.3 or newer to include upstream PDF-generation security fixes.
+
 - Added reproducible installation instructions pinned to the current release and clarified how to upgrade to a selected tag.
 - Added structured GitHub issue forms and a pull request template to improve bug reports, feature proposals and review quality.
 - Corrected the Spanish contribution guide's project branding.

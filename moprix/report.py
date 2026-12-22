@@ -2,7 +2,7 @@
 from __future__ import annotations
 import copy, hashlib, html, json, re
 from datetime import datetime, timezone
-from moprix import ui
+from moprix import ui, localization
 
 def _stable_finding_id(section: str, item: dict) -> str:
     if section == "headers":
@@ -56,7 +56,7 @@ def _collect_report_data(data: dict):
     return _collect(data)
 
 
-def to_markdown(data: dict) -> str:
+def to_markdown(data: dict, language: str = "en") -> str:
     findings, passed, observations = _collect_report_data(data)
     counts = {level: sum(1 for item in findings if item.get("severity") == level)
               for level in ("critical", "high", "medium", "low")}
@@ -163,7 +163,7 @@ def to_markdown(data: dict) -> str:
               "moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests."]
     return "\n".join(lines)
 
-def to_html(data: dict) -> str:
+def to_html(data: dict, language: str = "en") -> str:
     esc=html.escape
     findings_summary, passed_summary, observations_summary = _collect_report_data(data)
     from moprix.pdf_report import _header_recommendation

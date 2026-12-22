@@ -194,10 +194,12 @@ jobs:
           cat > release-notes.md <<'EOF'
           ## Highlights
 
-          - Bilingual Spanish/English PDF, HTML and Markdown reporting.
-          - Plain-language impact explanations for HTTP headers, web configuration and TLS findings.
-          - Offline report regeneration from saved JSON assessments.
-          - Safer HTTP banner handling that excludes response cookies, credentials and bodies.
+          - Reusable, validated JSON scan profiles for repeatable assessment settings.
+          - Scope-aware comparison of saved assessments, including TCP coverage and timeout differences.
+          - Evidence-confidence labels and manual-validation status for HTTP, web configuration and TLS findings.
+          - Bilingual Spanish/English PDF, HTML and Markdown reporting, with executive, technical and full PDF modes.
+          - Phase timing and clearer interruption handling in the terminal.
+          - Consistent versioned HTTP User-Agent across all web probes.
           - Multi-address IPv4/IPv6 TCP discovery with per-IP port attribution.
           - Python 3.11+ and ReportLab 5.1.3+ runtime baseline.
 

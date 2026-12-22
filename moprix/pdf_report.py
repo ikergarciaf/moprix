@@ -40,6 +40,30 @@ def _plain(value) -> str:
 def _p(value, style):
     return Paragraph(escape(_plain(value)), style)
 
+def _translate_flowable(item, language: str):
+    """Rebuild ReportLab flowables after translating their source text.
+
+    Paragraph parses markup into internal fragments at construction time;
+    changing only its text attribute leaves the rendered PDF unchanged.
+    Rebuild paragraphs and recursively translate table and KeepTogether content.
+    """
+    if isinstance(item, Paragraph):
+        return Paragraph(translate_report_text(item.text, language), item.style)
+    if isinstance(item, Table):
+        item._cellvalues = [
+            [_translate_flowable(cell, language) for cell in row]
+            for row in item._cellvalues
+        ]
+        return item
+    if isinstance(item, (list, tuple)):
+        translated = [_translate_flowable(child, language) for child in item]
+        return tuple(translated) if isinstance(item, tuple) else translated
+    nested = getattr(item, "_content", None)
+    if nested is not None:
+        item._content = [_translate_flowable(child, language) for child in nested]
+    return item
+
+
 
 
 def _finding_impact(section: str, item: dict) -> str:
@@ -397,22 +421,7 @@ def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
     if language not in ("es", "en"):
         raise ValueError("Report language must be 'es' or 'en'.")
     if language == "es":
-        def translate_flowables(items):
-            for item in items:
-                if hasattr(item, "text") and isinstance(item.text, str):
-                    item.text = translate_report_text(item.text, language)
-                cells = getattr(item, "_cellvalues", None)
-                if cells:
-                    for row in cells:
-                        for cell in row:
-                            if hasattr(cell, "text") and isinstance(cell.text, str):
-                                cell.text = translate_report_text(cell.text, language)
-                            elif isinstance(cell, (list, tuple)):
-                                translate_flowables(cell)
-                nested = getattr(item, "_content", None)
-                if nested:
-                    translate_flowables(nested)
-        translate_flowables(story)
+        story = [_translate_flowable(item, language) for item in story]
 
     doc.build(story, onFirstPage=page, onLaterPages=page)
     return buffer.getvalue()

@@ -92,12 +92,13 @@ def scan_port(host: str, port: int, timeout: float = 1.0, banners: bool = True) 
 
 def scan(host: str, ports: list[int] | None = None, timeout: float = 1.0, threads: int = 100, banners: bool = True, progress=None) -> dict:
     """Scan selected TCP ports on every unique address returned by DNS."""
-    selected = sorted(set(ports if ports is not None else TOP_PORTS))
+    raw_selected = list(ports if ports is not None else TOP_PORTS)
+    if any(not isinstance(port, int) or isinstance(port, bool) or not 1 <= port <= 65535 for port in raw_selected):
+        raise ValueError("Ports must be integers between 1 and 65535")
+    selected = sorted(set(raw_selected))
     if not selected:
         return {"host":host,"ip":None,"addresses":[],"protocol":"TCP","udp_scanned":False,
                 "requested_ports":[],"timeout_seconds":timeout,"error":"No ports selected","open_ports":[]}
-    if any(not isinstance(port, int) or not 1 <= port <= 65535 for port in selected):
-        raise ValueError("Ports must be integers between 1 and 65535")
     if timeout <= 0: raise ValueError("Timeout must be greater than zero")
     if threads < 1: raise ValueError("Threads must be at least 1")
     try:

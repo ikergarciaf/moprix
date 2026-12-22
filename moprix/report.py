@@ -67,7 +67,7 @@ def to_markdown(data: dict) -> str:
               "_Externally observable reconnaissance only; not a penetration test certification or guarantee of security._", ""]
     p=data.get("ports")
     if p:
-        lines += ["## Open ports",""]
+        lines += ["## Open TCP ports","", f"- Resolved addresses: {", ".join(p.get("addresses", [p.get("ip", "unknown")]))}", f"- UDP scan: not performed; moprix checks TCP only.", ""]
         if p.get("error"): lines.append(f"Error: {p['error']}")
         elif p.get("open_ports"):
             lines += ["| Port | Service | Info |","|---|---|---|"]
@@ -174,7 +174,7 @@ def to_html(data: dict) -> str:
         rows="".join(f"<tr><td>{x['port']}</td><td>{esc(x['service'])}</td><td>{esc(_port_info(x))}</td></tr>" for x in p.get("open_ports",[]))
         if p.get("error"): rows=f"<tr><td colspan='3'>{esc(p['error'])}</td></tr>"
         if not rows: rows="<tr><td colspan='3'>No open ports detected.</td></tr>"
-        cards.append("<section><h2>TCP port scan</h2><p>Resolved address: "+esc(str(p.get("ip") or "unresolved"))+" · Ports scanned: "+str(p.get("scanned",0))+"</p><table><tr><th>Port</th><th>Service</th><th>Banner / version</th></tr>"+rows+"</table></section>")
+        cards.append("<section><h2>TCP port scan</h2><p>Resolved addresses: "+esc(", ".join(p.get("addresses", [p.get("ip") or "unresolved"])))+" · TCP connection attempts: "+str(p.get("scanned",0))+" · UDP: not scanned</p><table><tr><th>Port</th><th>Service</th><th>Banner / version</th></tr>"+rows+"</table></section>")
     h=data.get("headers")
     if h:
         if h.get("error"): content="<p class='error'>"+esc(h["error"])+"</p>"

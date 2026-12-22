@@ -4,7 +4,7 @@ moprix is a lightweight command-line toolkit for the initial reconnaissance stag
 
 ## Requirements
 
-- Python 3.9 or newer.
+- Python 3.10 or newer.
 - Windows, Linux or macOS.
 - Network access to the authorized target.
 - Explicit permission to assess the target.
@@ -129,7 +129,8 @@ Use `-o` to write a report. Supported extensions are `.pdf`, `.html`, `.json` an
 
 ## Important interpretation limits
 
-- A TCP connect scan is not a SYN scan.
+- moprix uses TCP connect scanning, not SYN scanning, and does not scan UDP.
+- For a hostname that resolves to multiple unique IPv4/IPv6 addresses, moprix checks the selected TCP ports on each address and records the IP associated with every open port. The reported coverage is limited to the selected port list.
 - Banners and technology signatures are clues, not proof; they can be hidden or spoofed.
 - Header grades are indicative and are not a complete application security rating.
 - TLS output reports the negotiated protocol, not every protocol version the server might support.

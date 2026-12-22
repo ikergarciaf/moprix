@@ -34,7 +34,7 @@ SEVERITY = {
 def _plain(value) -> str:
     """Return safe text supported by the built-in PDF fonts."""
     value = unicodedata.normalize("NFKD", str(value if value is not None else ""))
-    return value.encode("ascii", "replace").decode("ascii")
+    return value.encode("latin-1", "replace").decode("latin-1")
 
 
 def _p(value, style):

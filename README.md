@@ -24,7 +24,7 @@ It is built in Python. Network reconnaissance uses the standard library; ReportL
 
 | Capability | What it does |
 |---|---|
-| TCP discovery | TCP connect scan, service labels and conservative banner collection |
+| TCP discovery | TCP connect scan across all resolved IP addresses, service labels and conservative banner collection; no UDP scanning |
 | IPv4 / IPv6 | Resolves hostnames and scans IPv4 or IPv6 targets |
 | HTTP assessment | Reviews security headers and explains missing or weak directives |
 | Web configuration | Checks cookie attributes, CORS behaviour and HTTP methods advertised by OPTIONS |
@@ -124,7 +124,7 @@ moprix 192.0.2.10
 moprix https://example.com:8443
 ```
 
-The quick profile checks common TCP ports, audits HTTP headers and gathers technology hints when it identifies a web endpoint. It inspects TLS on recognized TLS ports. Subdomain enumeration is not included by default.
+The quick profile checks common TCP ports (not UDP), audits HTTP headers and gathers technology hints when it identifies a web endpoint. It inspects TLS on recognized TLS ports. Subdomain enumeration is not included by default.
 
 ### 2. Interactive mode
 

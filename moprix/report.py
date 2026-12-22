@@ -80,7 +80,7 @@ def to_markdown(data: dict, language: str = "en") -> str:
         if h.get("error"): lines.append(f"Error: {h['error']}")
         else:
             lines += [f"Grade {h['grade']} (score {h['score']}/100) for {h['url']}",""]
-    from moprix.pdf_report import _header_recommendation, _finding_impact
+            from moprix.pdf_report import _header_recommendation, _finding_impact
             for x in h.get("findings", []):
                 lines.append(f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['header']} {x['status']}: {x['detail']}")
                 lines.append(f"  - Evidence: {h.get('url', 'unknown')} (HTTP {h.get('status', 'unknown')})")
@@ -170,7 +170,7 @@ def to_markdown(data: dict, language: str = "en") -> str:
 def to_html(data: dict, language: str = "en") -> str:
     esc=html.escape
     findings_summary, passed_summary, observations_summary = _collect_report_data(data)
-            from moprix.pdf_report import _header_recommendation, _finding_impact
+    from moprix.pdf_report import _header_recommendation, _finding_impact
     title=esc(str(data.get("target","Unknown target")))
     cards=[]
     p=data.get("ports")

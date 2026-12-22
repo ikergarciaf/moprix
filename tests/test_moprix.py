@@ -144,6 +144,35 @@ def test_http_probe_is_explicit():
 
 
 
+
+def test_http_banner_does_not_export_cookies_credentials_or_body():
+    client, server = socket.socketpair()
+    def respond():
+        try:
+            server.recv(1024)
+            server.sendall(
+                b"HTTP/1.0 200 OK\r\n"
+                b"Server: TestSrv/1.0\r\n"
+                b"Set-Cookie: session=secret-session-token; HttpOnly\r\n"
+                b"Authorization: Bearer secret-bearer-token\r\n"
+                b"\r\nprivate response body"
+            )
+        finally:
+            server.close()
+    worker = threading.Thread(target=respond)
+    worker.start()
+    try:
+        banner = ports.grab_banner(client, "localhost", 1, probe_http=True)
+    finally:
+        client.close()
+        worker.join(timeout=2)
+    assert "HTTP/1.0 200 OK" in banner
+    assert "Server: TestSrv/1.0" in banner
+    for secret in ("Set-Cookie", "session=", "secret-session-token",
+                   "Authorization", "secret-bearer-token", "private response body"):
+        assert secret not in banner
+
+
 def test_scan_ipv6_loopback():
     try:
         server = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
@@ -766,3 +795,56 @@ def test_crawler_results_appear_in_all_report_formats():
     assert "Web surface discovery" in report.to_markdown(data)
     assert "Web surface discovery" in report.to_html(data)
     assert "Web surface discovery" in report.to_terminal(data)
+
+
+def test_markdown_and_html_reports_include_executive_summary_and_limitations():
+    data = report.build(
+        "example.test",
+        headers={
+            "url": "https://example.test", "status": 200, "grade": "F", "score": 10,
+            "findings": [{"header": "Strict-Transport-Security", "status": "missing",
+                          "severity": "high", "detail": "HSTS is missing."}],
+            "passed": ["A sample header check passed."],
+        },
+        tls={"host": "example.test", "port": 443, "protocol": "TLSv1.3",
+             "cipher": "TLS_AES_256_GCM_SHA384", "trusted": True, "days_left": 60,
+             "findings": [{"severity": "medium", "issue": "Weak cipher suite: TEST-CIPHER"}]},
+    )
+    markdown = report.to_markdown(data)
+    html_report = report.to_html(data)
+    for output in (markdown, html_report):
+        assert "Executive summary" in output
+        assert "Successful checks" in output
+        assert "Scope, limitations and interpretation" in output
+        assert "HSTS" in output
+    assert "Recommended action" in markdown
+    assert "Recommended actions" in html_report
+    assert "Disable weak cipher suites" in markdown
+    assert "Disable weak cipher suites" in html_report
+
+
+def test_report_command_renders_saved_json_without_rescanning(tmp_path, monkeypatch):
+    from moprix import cli
+
+    source = tmp_path / "assessment.json"
+    output = tmp_path / "assessment.html"
+    data = report.build("example.test", headers={
+        "url": "https://example.test", "status": 200, "grade": "A", "score": 100,
+        "findings": [], "passed": ["Content-Security-Policy present"],
+    })
+    source.write_text(report.to_json(data), encoding="utf-8")
+    monkeypatch.setattr(cli, "run", lambda *args, **kwargs: pytest.fail("report export must not run a scan"))
+
+    assert cli.main(["report", str(source), "-o", str(output), "-q"]) == 0
+    rendered = output.read_text(encoding="utf-8")
+    assert "example.test" in rendered
+    assert "Executive summary" in rendered
+
+
+def test_report_command_rejects_unsupported_output_extension(tmp_path, capsys):
+    from moprix import cli
+
+    source = tmp_path / "assessment.json"
+    source.write_text(report.to_json(report.build("example.test")), encoding="utf-8")
+    assert cli.main(["report", str(source), "-o", str(tmp_path / "assessment.csv"), "-q"]) == 2
+    assert "must end in" in capsys.readouterr().err

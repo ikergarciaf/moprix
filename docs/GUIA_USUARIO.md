@@ -120,6 +120,9 @@ Guarda dos análisis en formato JSON y ejecuta `moprix compare anterior.json act
 
 ## Informes
 
+Puedes regenerar un informe desde un análisis JSON guardado, sin volver a escanear: `moprix report analisis.json -o informe.pdf`. También admite HTML, Markdown y JSON.
+
+
 Para exportar un PDF ejecutivo, técnico o combinado utiliza `--report-mode executive`, `--report-mode technical` o `--report-mode full` (predeterminado). Por ejemplo: `moprix all example.com --report-mode executive -o resumen.pdf`.
 
 Utiliza `-o` para guardar un informe. Se admiten las extensiones `.pdf`, `.html`, `.json` y `.md`. El PDF es el formato recomendado para entregar resultados e incluye resumen ejecutivo, hallazgos, evidencias, recomendaciones y limitaciones. El HTML se puede abrir localmente en un navegador. Utiliza `--json` para imprimir JSON por la salida estándar y procesarlo mediante scripts.

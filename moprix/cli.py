@@ -8,7 +8,7 @@ from moprix import __version__, compare, completions, crawler, fingerprint, head
 BANNER = """\n+------------------------------------------+\n|                  moprix                  |\n|       Network reconnaissance toolkit     |\n|                 v{v:<8}                 |\n+------------------------------------------+\n"""
 WEB_PORTS=[(443,"https"),(80,"http"),(8443,"https"),(8080,"http"),(8000,"http")]
 TLS_PORTS=(443,8443)
-COMMANDS={"quick","ports","headers","subdomains","tls","web","crawl","all","completion","compare","inventory"}
+COMMANDS={"quick","ports","headers","subdomains","tls","web","crawl","all","completion","compare","inventory","report"}
 
 def normalize_target(raw: str) -> str:
     host=urlparse(raw.strip() if "://" in raw else "//"+raw.strip()).hostname
@@ -64,6 +64,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--crawl-timeout",type=float,default=5.0,help="Deep profile HTTP request timeout in seconds")
     sp.add_argument("--include-subdomains",action="store_true",help="Also enumerate subdomains")
     sp.add_argument("-w","--wordlist",help="Custom subdomain wordlist"); threads(sp)
+    sp=sub.add_parser("report",help="Render a saved JSON assessment without running another scan")
+    sp.add_argument("report",help="Saved moprix JSON assessment")
+    sp.add_argument("-o","--output",required=True,help="Output report (.pdf, .html, .json or .md)")
+    sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
+    sp.add_argument("-q","--quiet",action="store_true",help="Suppress status messages")
+    sp.add_argument("--no-color",action="store_true",help="Disable colored output")
     sp=sub.add_parser("inventory",help="Export a normalised asset inventory from a saved JSON report")
     sp.add_argument("report",help="Saved moprix JSON assessment")
     sp.add_argument("-o","--output",help="Write inventory (.json or .csv)")
@@ -190,6 +196,17 @@ def main(argv: list[str] | None=None) -> int:
     args=build_parser().parse_args(argv)
     if args.command=="completion":
         print(completions.SCRIPTS[args.shell],end=""); return 0
+    if args.command=="report":
+        ui.setup(False if args.no_color else None)
+        try:
+            if Path(args.output).suffix.lower() not in (".pdf",".html",".json",".md"):
+                raise ValueError("Output file must end in .pdf, .html, .json or .md")
+            source=compare.load_report(args.report)
+            write_output(source,args.output,args.report_mode)
+            ui.status(f"Report written to {args.output}",args.quiet)
+            return 0
+        except (ValueError,FileNotFoundError) as exc:
+            ui.error(str(exc)); return 2
     if args.command=="inventory":
         ui.setup(False if args.no_color else None)
         try:

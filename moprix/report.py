@@ -150,6 +150,9 @@ def to_markdown(data: dict, language: str = "en") -> str:
         lines += ["## Scan comparison", "",
                   f"- Added: {comparison.get('counts',{}).get('added',0)}; removed: {comparison.get('counts',{}).get('removed',0)}; changed: {comparison.get('counts',{}).get('changed',0)}",
                   f"- Compared sections: {', '.join(comparison.get('compared_sections',[])) or 'none'}"]
+        if comparison.get("scope_warnings"):
+            lines += ["", "### Comparison scope warnings", ""]
+            lines += [f"- WARNING: {warning}" for warning in comparison["scope_warnings"]]
         for item in comparison.get("changes",[]):
             lines.append(f"- {item.get('status','changed').upper()} {item.get('category')}: {item.get('key')} (before: {item.get('before')}; after: {item.get('after')})")
         lines.append(comparison.get("interpretation",""))
@@ -259,7 +262,9 @@ def to_html(data: dict, language: str = "en") -> str:
     comparison=data.get("comparison")
     if comparison:
         changes="".join("<tr><td>"+esc(str(x.get("status","")).upper())+"</td><td>"+esc(str(x.get("category","")))+"</td><td><code>"+esc(str(x.get("key","")))+"</code></td><td>"+esc(str(x.get("before")))+"</td><td>"+esc(str(x.get("after")))+"</td></tr>" for x in comparison.get("changes",[]))
-        cards.append("<section><h2>Scan comparison</h2><p>Added: "+str(comparison.get("counts",{}).get("added",0))+" · Removed: "+str(comparison.get("counts",{}).get("removed",0))+" · Changed: "+str(comparison.get("counts",{}).get("changed",0))+"</p><table><tr><th>Status</th><th>Category</th><th>Item</th><th>Before</th><th>After</th></tr>"+(changes or "<tr><td colspan='5'>No differences in comparable inventory.</td></tr>")+"</table><p class='muted'>"+esc(comparison.get("interpretation",""))+"</p></section>")
+        warnings = "".join("<li>" + esc(item) + "</li>" for item in comparison.get("scope_warnings", []))
+        warning_block = "<div class='warning'><strong>Scope limitations</strong><ul>" + warnings + "</ul></div>" if warnings else ""
+        cards.append("<section><h2>Scan comparison</h2><p>Added: "+str(comparison.get("counts",{}).get("added",0))+" · Removed: "+str(comparison.get("counts",{}).get("removed",0))+" · Changed: "+str(comparison.get("counts",{}).get("changed",0))+"</p>"+warning_block+"<table><tr><th>Status</th><th>Category</th><th>Item</th><th>Before</th><th>After</th></tr>"+(changes or "<tr><td colspan='5'>No differences in comparable inventory.</td></tr>")+"</table><p class='muted'>"+esc(comparison.get("interpretation",""))+"</p></section>")
     if data.get("skipped"):
         cards.append("<section><h2>Modules not run</h2><ul>"+"".join("<li>"+esc(x)+"</li>" for x in data["skipped"])+"</ul></section>")
     if passed_summary:
@@ -275,7 +280,7 @@ def to_html(data: dict, language: str = "en") -> str:
 main{max-width:1080px;margin:48px auto;padding:0 24px}header{padding:30px 0 24px;border-bottom:1px solid #26334a}
 .brand{color:#65d5c4;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}h1{font-size:clamp(28px,5vw,42px);margin:8px 0}
 .meta,.muted{color:#9aabc4}section{background:#121a2b;border:1px solid #26334a;border-radius:14px;padding:24px;margin:22px 0}
-code{color:#65d5c4;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid #26334a;vertical-align:top}th{color:#9aabc4;font-size:12px;text-transform:uppercase}.error{color:#ff8585}footer{color:#9aabc4;font-size:12px;padding:24px 0 50px}</style></head>
+code{color:#65d5c4;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid #26334a;vertical-align:top}th{color:#9aabc4;font-size:12px;text-transform:uppercase}.error{color:#ff8585}.warning{border-left:3px solid #d69e36;background:#2b2417;padding:12px 16px;margin:12px 0;color:#f4d28a}.warning ul{margin:6px 0}footer{color:#9aabc4;font-size:12px;padding:24px 0 50px}</style></head>
 <body><main><header><div class="brand">moprix · Security assessment</div><h1>"""+title+"""</h1><div class="meta">Generated """+esc(str(data.get("generated","")))+""" · Version """+esc(str(data.get("version","")))+"""</div></header>"""+ "".join(cards)+"""<footer>moprix provides reconnaissance observations, not a guarantee of security. Validate findings manually and only assess systems with explicit authorization.</footer></main></body></html>"""
     return localization.translate_report_text(html_doc, language)
 
@@ -387,6 +392,7 @@ def to_terminal(data: dict) -> str:
         counts=comparison.get("counts",{})
         out.append("  +{} added · -{} removed · ~{} changed".format(counts.get("added",0),counts.get("removed",0),counts.get("changed",0)))
         out += ["  {} {}: {}".format(x.get("status","").upper(),x.get("category",""),x.get("key","")) for x in comparison.get("changes",[])]
+        out += ["  SCOPE WARNING: " + warning for warning in comparison.get("scope_warnings", [])]
         out.append("  "+comparison.get("interpretation",""))
         out.append("")
     out += [ui.dim(f"  skipped: {x}") for x in data.get("skipped",[])]

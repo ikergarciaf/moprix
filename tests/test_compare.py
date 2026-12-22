@@ -116,3 +116,91 @@ def test_compare_ignores_rolling_tls_days_left_but_tracks_certificate_expiry():
     result = compare_reports(old, new)
     assert any(x["category"] == "TLS" and x["key"] == "not_after" and x["status"] == "changed"
                for x in result["changes"])
+
+
+
+def test_compare_warns_when_tcp_scan_scope_changes():
+    old = snapshot(ports={
+        "requested_ports": [22, 80, 443],
+        "timeout_seconds": 1.0,
+        "open_ports": [{"port": 80, "service": "http"}],
+    })
+    new = snapshot(ports={
+        "requested_ports": [22, 443, 8080],
+        "timeout_seconds": 2.0,
+        "open_ports": [{"port": 443, "service": "https"}],
+    })
+
+    result = compare_reports(old, new)
+
+    assert any("coverage differs" in warning for warning in result["scope_warnings"])
+    assert any("timeout differs" in warning for warning in result["scope_warnings"])
+    assert result["counts"]["added"] == 1
+    assert result["counts"]["removed"] == 0
+
+
+def test_compare_warns_when_legacy_reports_do_not_record_scan_scope():
+    result = compare_reports(
+        snapshot(ports={"open_ports": []}),
+        snapshot(ports={"open_ports": [{"port": 443, "service": "https"}]}),
+    )
+
+    assert any("metadata is missing" in warning for warning in result["scope_warnings"])
+
+
+def test_compare_warns_when_crawler_limits_change():
+    result = compare_reports(
+        snapshot(crawl={"limits": {"max_pages": 10}, "pages": []}),
+        snapshot(crawl={"limits": {"max_pages": 30}, "pages": []}),
+    )
+
+    assert any("Crawler limits differ" in warning for warning in result["scope_warnings"])
+
+
+def test_comparison_scope_warnings_appear_in_all_report_formats():
+    from moprix import report
+    from moprix.pdf_report import render_pdf
+
+    comparison = compare_reports(
+        snapshot(ports={"requested_ports": [80], "open_ports": []}),
+        snapshot(ports={"requested_ports": [80, 443], "open_ports": []}),
+    )
+    data = report.build("example.test", comparison=comparison)
+
+    assert "coverage differs" in report.to_markdown(data)
+    assert "coverage differs" in report.to_terminal(data)
+    assert "coverage differs" in report.to_html(data)
+    assert render_pdf(data).startswith(b"%PDF")
+
+
+
+def test_compare_uses_only_common_ports_when_scan_scope_differs():
+    old = snapshot(ports={
+        "requested_ports": [22, 80, 443],
+        "open_ports": [
+            {"port": 22, "service": "ssh", "version": "OpenSSH 8"},
+            {"port": 80, "service": "http"},
+        ],
+    })
+    new = snapshot(ports={
+        "requested_ports": [22, 443, 8080],
+        "open_ports": [
+            {"port": 22, "service": "ssh", "version": "OpenSSH 9"},
+            {"port": 443, "service": "https"},
+        ],
+    })
+
+    result = compare_reports(old, new)
+
+    assert result["counts"] == {"added": 1, "removed": 0, "changed": 1}
+    assert {item["key"] for item in result["changes"]} == {"22", "443"}
+
+
+def test_compare_skips_tcp_inventory_when_scans_have_no_common_ports():
+    result = compare_reports(
+        snapshot(ports={"requested_ports": [80], "open_ports": [{"port": 80, "service": "http"}]}),
+        snapshot(ports={"requested_ports": [443], "open_ports": [{"port": 443, "service": "https"}]}),
+    )
+
+    assert result["counts"] == {"added": 0, "removed": 0, "changed": 0}
+    assert any("No common TCP ports" in warning for warning in result["scope_warnings"])

@@ -1,6 +1,6 @@
 """TCP connect scanner with conservative banners and IPv4/IPv6 support."""
 from __future__ import annotations
-import re, socket
+import math, re, socket
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 COMMON_SERVICES = {21:"ftp",22:"ssh",23:"telnet",25:"smtp",53:"dns",80:"http",110:"pop3",111:"rpcbind",135:"msrpc",139:"netbios",143:"imap",443:"https",445:"smb",465:"smtps",587:"submission",993:"imaps",995:"pop3s",1433:"mssql",1521:"oracle",2049:"nfs",3306:"mysql",3389:"rdp",5432:"postgresql",5900:"vnc",6379:"redis",8000:"http-alt",8080:"http-proxy",8443:"https-alt",9200:"elasticsearch",27017:"mongodb"}
@@ -92,9 +92,15 @@ def scan_port(host: str, port: int, timeout: float = 1.0, banners: bool = True) 
 
 def scan(host: str, ports: list[int] | None = None, timeout: float = 1.0, threads: int = 100, banners: bool = True, progress=None) -> dict:
     """Scan selected TCP ports on every unique address returned by DNS."""
-    selected = ports if ports is not None else TOP_PORTS
-    if not selected: return {"host":host,"ip":None,"addresses":[],"protocol":"TCP","udp_scanned":False,"error":"No ports selected","open_ports":[]}
-    if timeout <= 0: raise ValueError("Timeout must be greater than zero")
+    raw_selected = list(ports if ports is not None else TOP_PORTS)
+    if any(not isinstance(port, int) or isinstance(port, bool) or not 1 <= port <= 65535 for port in raw_selected):
+        raise ValueError("Ports must be integers between 1 and 65535")
+    selected = sorted(set(raw_selected))
+    if not selected:
+        return {"host":host,"ip":None,"addresses":[],"protocol":"TCP","udp_scanned":False,
+                "requested_ports":[],"timeout_seconds":timeout,"error":"No ports selected","open_ports":[]}
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("Timeout must be a finite positive number")
     if threads < 1: raise ValueError("Threads must be at least 1")
     try:
         records = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
@@ -102,7 +108,9 @@ def scan(host: str, ports: list[int] | None = None, timeout: float = 1.0, thread
         if not addresses:
             raise IndexError("No stream addresses returned")
     except (socket.gaierror, IndexError) as exc:
-        return {"host":host,"ip":None,"addresses":[],"protocol":"TCP","udp_scanned":False,"error":f"DNS resolution failed: {exc}","open_ports":[]}
+        return {"host":host,"ip":None,"addresses":[],"protocol":"TCP","udp_scanned":False,
+                "requested_ports":selected,"timeout_seconds":timeout,
+                "error":f"DNS resolution failed: {exc}","open_ports":[]}
     total = len(addresses) * len(selected)
     found=[]
     pool=ThreadPoolExecutor(max_workers=max(1,min(threads,total,500)))
@@ -127,6 +135,8 @@ def scan(host: str, ports: list[int] | None = None, timeout: float = 1.0, thread
         "addresses": addresses,
         "protocol": "TCP",
         "udp_scanned": False,
+        "requested_ports": selected,
+        "timeout_seconds": timeout,
         "ports_per_address": len(selected),
         "scanned": total,
         "open_ports": sorted(found,key=lambda item:(item["ip"],item["port"])),

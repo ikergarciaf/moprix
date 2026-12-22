@@ -111,6 +111,29 @@ def test_scan_banner_and_version(tcp_server):
     assert p["port"] == tcp_server
     assert p["service"] == "ssh"          # refined from "unknown" using the banner
     assert p["version"] == "OpenSSH_9.6"
+    assert result["requested_ports"] == [tcp_server]
+    assert result["timeout_seconds"] == 1
+
+
+def test_scan_records_deduplicated_requested_scope(monkeypatch):
+    monkeypatch.setattr(
+        ports.socket, "getaddrinfo",
+        lambda *args, **kwargs: [(None, None, None, None, ("192.0.2.10", 0))],
+    )
+    monkeypatch.setattr(ports, "scan_port", lambda *args, **kwargs: None)
+
+    result = ports.scan("example.test", [443, 80, 443], timeout=2)
+
+    assert result["requested_ports"] == [80, 443]
+    assert result["ports_per_address"] == 2
+    assert result["scanned"] == 2
+    assert result["timeout_seconds"] == 2
+
+
+@pytest.mark.parametrize("timeout", [0, -1, float("inf"), float("nan")])
+def test_scan_rejects_non_positive_or_non_finite_timeout(timeout):
+    with pytest.raises(ValueError, match="finite positive"):
+        ports.scan("127.0.0.1", [80], timeout=timeout)
 
 
 def test_scan_does_not_probe_unknown_port_with_http():

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Record the exact TCP port scope and connection timeout in scan results.
+- Flag TCP scan and crawler scope differences when comparing reports, so inventory changes are not presented without coverage context.
+
+
 - Fixed Spanish PDF rendering so translated text is rebuilt into ReportLab paragraphs and table cells instead of changing only their source strings.
 - Removed a duplicate executive summary from standalone HTML reports, retaining the prioritised summary with the finding table.
 

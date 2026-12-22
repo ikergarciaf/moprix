@@ -838,7 +838,7 @@ def test_report_command_renders_saved_json_without_rescanning(tmp_path, monkeypa
     assert cli.main(["report", str(source), "-o", str(output), "-q"]) == 0
     rendered = output.read_text(encoding="utf-8")
     assert "example.test" in rendered
-    assert "Executive summary" in rendered
+    assert "Resumen ejecutivo" in rendered
 
 
 def test_report_command_rejects_unsupported_output_extension(tmp_path, capsys):

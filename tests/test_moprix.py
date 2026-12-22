@@ -111,6 +111,8 @@ def test_scan_banner_and_version(tcp_server):
     assert p["port"] == tcp_server
     assert p["service"] == "ssh"          # refined from "unknown" using the banner
     assert p["version"] == "OpenSSH_9.6"
+    assert result["requested_ports"] == [tcp_server]
+    assert result["timeout_seconds"] == 1
 
 
 def test_scan_does_not_probe_unknown_port_with_http():

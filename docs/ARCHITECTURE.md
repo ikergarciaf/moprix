@@ -70,4 +70,4 @@ moprix reports observations, not proof that a vulnerability exists or that a sys
 
 ## Testing strategy
 
-Tests use local TCP, HTTP and TLS services and mocked DNS/HTTP responses. CI tests Python 3.9–3.13, builds the package and runs a Windows smoke-test job. These tests validate implemented behaviour but cannot guarantee compatibility with every network, server, proxy or operating system configuration.
+Tests use local TCP, HTTP and TLS services and mocked DNS/HTTP responses. CI tests Python 3.11–3.13, builds the package and runs a Windows smoke-test job. These tests validate implemented behaviour but cannot guarantee compatibility with every network, server, proxy or operating system configuration.

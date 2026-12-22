@@ -4,7 +4,7 @@ moprix is a lightweight command-line toolkit for the initial reconnaissance stag
 
 ## Requirements
 
-- Python 3.10 or newer.
+- Python 3.11 or newer.
 - Windows, Linux or macOS.
 - Network access to the authorized target.
 - Explicit permission to assess the target.

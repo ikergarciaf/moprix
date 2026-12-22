@@ -4,7 +4,7 @@ moprix es una herramienta ligera de terminal para la fase inicial de reconocimie
 
 ## Requisitos
 
-- Python 3.10 o superior.
+- Python 3.11 o superior.
 - Windows, Linux o macOS.
 - Conectividad de red con el objetivo autorizado.
 - Permiso explícito para realizar la auditoría.

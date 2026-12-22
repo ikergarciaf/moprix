@@ -80,3 +80,45 @@ def test_cli_exposes_pdf_report_modes_and_passes_mode_to_renderer(tmp_path, monk
     cli.write_output({"tool": "moprix"}, str(output), report_mode="technical")
     assert seen["mode"] == "technical"
     assert output.read_bytes() == b"%PDF-test"
+
+
+
+def test_findings_include_evidence_confidence_and_manual_validation():
+    original = {
+        "findings": [{"header": "Content-Security-Policy", "status": "missing",
+                      "severity": "high", "detail": "CSP is absent."}]
+    }
+    data = report.build("example.test", headers=original, web={
+        "findings": [
+            {"title": "Cookie missing security attributes", "severity": "medium",
+             "detail": "Cookie is missing Secure."},
+            {"title": "CORS reflects an arbitrary origin", "severity": "medium",
+             "detail": "The test origin was accepted."},
+        ]
+    }, tls={"findings": [{"issue": "Certificate expires soon", "severity": "medium"}]})
+
+    assert data["headers"]["findings"][0]["confidence"] == "high"
+    assert data["web"]["findings"][0]["confidence"] == "high"
+    assert data["web"]["findings"][1]["confidence"] == "medium"
+    assert data["tls"]["findings"][0]["confidence"] == "high"
+    for section in ("headers", "web", "tls"):
+        for finding in data[section]["findings"]:
+            assert finding["validation_status"] == "requires_manual_validation"
+    assert "confidence" not in original["findings"][0]
+
+
+def test_finding_confidence_and_validation_are_visible_in_reports():
+    data = report.build("example.test", headers={
+        "url": "https://example.test", "status": 200,
+        "findings": [{"header": "Content-Security-Policy", "status": "missing",
+                      "severity": "high", "detail": "CSP is absent."}],
+    })
+
+    markdown = report.to_markdown(data)
+    html = report.to_html(data)
+    terminal = report.to_terminal(data)
+
+    assert "Evidence confidence: HIGH" in markdown
+    assert "Requires manual validation" in markdown
+    assert "Evidence confidence" in html
+    assert "HIGH" in terminal

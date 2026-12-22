@@ -848,3 +848,31 @@ def test_report_command_rejects_unsupported_output_extension(tmp_path, capsys):
     source.write_text(report.to_json(report.build("example.test")), encoding="utf-8")
     assert cli.main(["report", str(source), "-o", str(tmp_path / "assessment.csv"), "-q"]) == 2
     assert "must end in" in capsys.readouterr().err
+
+
+
+def test_scan_checks_every_unique_dns_address(monkeypatch):
+    from moprix import ports
+    monkeypatch.setattr(ports.socket, "getaddrinfo", lambda *a, **k: [
+        (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("192.0.2.10", 0)),
+        (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("192.0.2.11", 0)),
+        (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("192.0.2.10", 0)),
+    ])
+    checked = []
+    def fake_scan_port(host, port, timeout, banners):
+        checked.append((host, port))
+        return {"port": port, "state": "open", "service": "ssh", "version": "", "banner": ""}
+    monkeypatch.setattr(ports, "scan_port", fake_scan_port)
+    progress = []
+    result = ports.scan("multi.example.test", [22, 80], progress=lambda done, total: progress.append((done, total)))
+    assert result["addresses"] == ["192.0.2.10", "192.0.2.11"]
+    assert result["ip"] == "192.0.2.10"
+    assert result["protocol"] == "TCP"
+    assert result["udp_scanned"] is False
+    assert result["scanned"] == 4
+    assert set(checked) == {
+        ("192.0.2.10", 22), ("192.0.2.10", 80),
+        ("192.0.2.11", 22), ("192.0.2.11", 80),
+    }
+    assert {item["ip"] for item in result["open_ports"]} == {"192.0.2.10", "192.0.2.11"}
+    assert progress[-1] == (4, 4)

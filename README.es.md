@@ -36,7 +36,9 @@ Está desarrollada en Python. El reconocimiento de red utiliza la biblioteca est
 | Inventario de activos | Exporta hosts, IP y servicios TCP a JSON o CSV desde un informe |
 | Informes | PDF profesional, HTML independiente, JSON y Markdown |
 
-La terminal muestra un resumen priorizado de hallazgos y comprobaciones satisfactorias antes del detalle por módulos. Los informes HTML incorporan un resumen ejecutivo y una tabla de hallazgos ordenada por severidad; el PDF ofrece modalidades ejecutiva, técnica y completa. La salida JSON sigue siendo adecuada para automatizaciones. La severidad sirve para priorizar y no demuestra explotabilidad.\n\nmoprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
+La terminal muestra un resumen priorizado de hallazgos y comprobaciones satisfactorias antes del detalle por módulos. Los informes HTML incorporan un resumen ejecutivo y una tabla de hallazgos ordenada por severidad; el PDF ofrece modalidades ejecutiva, técnica y completa. La salida JSON sigue siendo adecuada para automatizaciones. La severidad sirve para priorizar y no demuestra explotabilidad.
+
+moprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
 
 ## Instalación
 

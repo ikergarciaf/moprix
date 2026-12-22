@@ -129,8 +129,13 @@ def run(args: argparse.Namespace,host: str) -> dict:
             port_list=ports.TOP_PORTS
         ui.status(f"Scanning {len(port_list)} TCP ports on {host}...",quiet)
         progress=ui.Progress("ports",enabled=not quiet)
-        sections["ports"]=ports.scan(host,port_list,timeout=args.timeout,threads=getattr(args,"threads",None) or 100,banners=not args.no_banner,progress=progress)
-        progress.close()
+        try:
+            sections["ports"]=ports.scan(host,port_list,timeout=args.timeout,threads=getattr(args,"threads",None) or 100,banners=not args.no_banner,progress=progress)
+        except BaseException:
+            progress.close(completed=False)
+            raise
+        else:
+            progress.close()
     open_list=sections.get("ports",{}).get("open_ports",[])
     open_numbers={p["port"] for p in open_list}
     if cmd=="crawl":
@@ -163,8 +168,13 @@ def run(args: argparse.Namespace,host: str) -> dict:
             words=subdomains.load_wordlist(args.wordlist)
             ui.status(f"Resolving {len(words)} common subdomain names...",quiet)
             progress=ui.Progress("subdomains",enabled=not quiet)
-            sections["subdomains"]=subdomains.enumerate_subdomains(host,words,threads=getattr(args,"threads",None) or 50,progress=progress)
-            progress.close()
+            try:
+                sections["subdomains"]=subdomains.enumerate_subdomains(host,words,threads=getattr(args,"threads",None) or 50,progress=progress)
+            except BaseException:
+                progress.close(completed=False)
+                raise
+            else:
+                progress.close()
     elif cmd=="all": skipped.append("subdomains: not requested (use --include-subdomains)")
     if cmd=="tls":
         ui.status(f"Inspecting TLS on {host}:{args.port}...",quiet); sections["tls"]=tls.inspect(host,args.port)

@@ -85,7 +85,6 @@ def to_markdown(data: dict) -> str:
                 lines.append(f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['header']} {x['status']}: {x['detail']}")
                 lines.append(f"  - Evidence: {h.get('url', 'unknown')} (HTTP {h.get('status', 'unknown')})")
                 lines.append(f"  - Recommended action: {_header_recommendation(x)}")
-            lines += [f"- PASS: {x}" for x in h.get("passed", [])]
         lines.append("")
     w=data.get("web")
     if w:
@@ -98,7 +97,6 @@ def to_markdown(data: dict) -> str:
                 lines.append(f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['title']}: {x['detail']}")
                 lines.append(f"  - Evidence: {x.get('evidence', 'Observed during the web configuration check.')}")
                 lines.append(f"  - Recommended action: {x.get('recommendation', 'Review the observed configuration.')}")
-            lines += [f"- PASS: {x}" for x in w.get("passed",[])]
             lines += [f"- Note: {x}" for x in w.get("observations",[])]
         lines.append("")
     cr=data.get("crawl")
@@ -129,7 +127,11 @@ def to_markdown(data: dict) -> str:
             lines += [f"- Negotiated protocol: {t['protocol']}",f"- Cipher: {t.get('cipher')}",
                       f"- Certificate expires: {t.get('not_after')} ({t.get('days_left')} days)",
                       f"- Trusted by default CA store: {'yes' if t.get('trusted') else 'no'}"]
-            lines += [f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()}: {x['issue']}" for x in t["findings"]]
+            from moprix.pdf_report import _tls_recommendation
+            for x in t.get("findings", []):
+                lines.append(f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()}: {x['issue']}")
+                lines.append(f"  - Evidence: {t.get('host', data.get('target', 'unknown'))}:{t.get('port', 443)}; negotiated {t.get('protocol', 'unknown')} / {t.get('cipher', 'unknown')}")
+                lines.append(f"  - Recommended action: {_tls_recommendation(x['issue'])}")
         lines.append("")
     fp=data.get("fingerprint")
     if fp:
@@ -210,7 +212,8 @@ def to_html(data: dict) -> str:
         else:
             items=[("Negotiated protocol",t.get("protocol")),("Cipher",t.get("cipher")),("Subject",t.get("subject")),("Issuer",t.get("issuer")),("Certificate expiry",t.get("not_after")),("Days remaining",t.get("days_left")),("Trusted by system CA store",t.get("trusted"))]
             dl="".join(f"<dt>{esc(k)}</dt><dd>{esc(str(v))}</dd>" for k,v in items)
-            findings="".join(f"<li><code>{esc(x.get('id','MOP-UNKNOWN'))}</code> <b>{esc(x['severity'].upper())}</b> — {esc(x['issue'])}</li>" for x in t.get("findings",[]))
+            from moprix.pdf_report import _tls_recommendation
+            findings="".join(f"<li><code>{esc(x.get('id','MOP-UNKNOWN'))}</code> <b>{esc(x['severity'].upper())}</b> — {esc(x['issue'])}<p><strong>Recommended action:</strong> {esc(_tls_recommendation(x['issue']))}</p></li>" for x in t.get("findings",[]))
             content=f"<dl>{dl}</dl><h3>Findings</h3><ul>{findings or '<li>No findings based on collected data.</li>'}</ul><p class='muted'>Only the negotiated protocol is reported; supported legacy versions are not exhaustively tested.</p>"
         cards.append("<section><h2>TLS inspection</h2>"+content+"</section>")
     fp=data.get("fingerprint")

@@ -10,7 +10,7 @@
 - Added plain-language impact explanations for HTTP headers, web configuration and TLS findings, plus context explaining how severity should be interpreted.
 - Expanded TCP discovery across every unique IPv4/IPv6 address returned by DNS and retained the address associated with each open port.
 - Added resolved IP addresses beside open ports in terminal, Markdown, HTML and PDF reporting.
-- Clarified that port discovery uses TCP connect only and does not scan UDP; aligned user guides with the supported Python 3.10+ runtime.
+- Clarified that port discovery uses TCP connect only and does not scan UDP; aligned user guides with the supported Python 3.11+ runtime.
 - Added reproducible installation instructions pinned to the current release and clarified how to upgrade to a selected tag.
 - Added structured GitHub issue forms and a pull request template to improve bug reports, feature proposals and review quality.
 - Corrected the Spanish contribution guide's project branding.

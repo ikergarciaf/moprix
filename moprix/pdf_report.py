@@ -63,7 +63,7 @@ def _finding_impact(section: str, item: dict) -> str:
         if "cookie" in title:
             return "A cookie is missing one or more browser security attributes. The practical risk depends on whether it stores a session or other sensitive state and how the application uses it."
         if "cors" in title and ("arbitrary" in title or "reflects" in title):
-            return "A response accepted moprix's unique test origin. If arbitrary origins are also trusted in real use, an untrusted site may be able to read data cross-origin; authentication and response contents determine the impact."
+            return "A response accepted moprix's test origin. If arbitrary origins are also trusted in real use, an untrusted site may be able to read data cross-origin; authentication and response contents determine the impact."
         if "cors" in title and "wildcard" in title:
             return "The resource allows browser reads from any origin. This may be correct for public content; it matters when the response contains information that should not be public."
         if "trace" in title:

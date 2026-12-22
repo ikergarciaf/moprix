@@ -1,8 +1,9 @@
 """Report generation with a standalone, semantic HTML assessment."""
 from __future__ import annotations
 import copy, hashlib, html, json, re
+from datetime import datetime, timezone
 from moprix import ui, localization
-def _stable_finding_id(section: str, item: dict) -> str:
+
     if section == "headers":
         identity = str(item.get("header", "http finding")).lower()
     elif section == "tls":

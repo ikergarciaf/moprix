@@ -30,6 +30,7 @@ The version in `pyproject.toml` is the package release version. Keep `moprix/__i
 2. Merge only after CI, Windows smoke tests, CodeQL, dependency audit and the demo-lab workflow pass.
 3. A package-version change on `main` starts the gated `Release moprix` workflow. It reruns the test suite, performs the bounded authorized-site validation configured in that workflow, regenerates PDF/HTML/Markdown reports from saved JSON without uploading target reports, builds and smoke-tests the Windows x64 executable, calculates SHA-256, then creates the tag and GitHub Release.
 4. Verify that the release tag points to the intended commit and that `moprix.exe` and `moprix.exe.sha256` are attached. Compare the downloaded executable's SHA-256 with the published checksum.
+5. Update the stable release tag in the English and Spanish README installation commands to the newly published version.
 
 The release workflow deliberately does not publish assessment reports: they can contain infrastructure metadata belonging to the target. A release is not complete merely because a tag exists; the release page, correct commit, successful build and expected assets must all be checked.
 

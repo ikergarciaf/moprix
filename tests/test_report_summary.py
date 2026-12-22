@@ -54,3 +54,24 @@ def test_html_report_contains_executive_summary_and_priorities():
     assert "MOP-TESTHIGH" in rendered
     assert "MOP-TESTINFO" in rendered
     assert "successful checks recorded" in rendered
+
+
+
+def test_html_report_contains_one_prioritised_executive_summary():
+    data = report.build("example.test")
+    rendered = report.to_html(data)
+    assert rendered.count("<h2>Executive summary</h2>") == 1
+
+
+def test_pdf_spanish_translation_rebuilds_paragraph_and_table_content():
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, Table
+    from moprix.pdf_report import _translate_flowable
+
+    style = getSampleStyleSheet()["BodyText"]
+    paragraph = _translate_flowable(Paragraph("Executive summary", style), "es")
+    table = Table([[Paragraph("Area", style)]])
+    translated_table = _translate_flowable(table, "es")
+
+    assert paragraph.getPlainText() == "Resumen ejecutivo"
+    assert translated_table._cellvalues[0][0].getPlainText() == "Área"

@@ -795,3 +795,27 @@ def test_crawler_results_appear_in_all_report_formats():
     assert "Web surface discovery" in report.to_markdown(data)
     assert "Web surface discovery" in report.to_html(data)
     assert "Web surface discovery" in report.to_terminal(data)
+
+
+def test_markdown_and_html_reports_include_executive_summary_and_limitations():
+    data = report.build(
+        "example.test",
+        headers={
+            "url": "https://example.test", "status": 200, "grade": "F", "score": 10,
+            "findings": [{"header": "Strict-Transport-Security", "status": "missing",
+                          "severity": "high", "detail": "HSTS is missing."}],
+            "passed": ["A sample header check passed."],
+        },
+        tls={"host": "example.test", "port": 443, "protocol": "TLSv1.3",
+             "cipher": "TLS_AES_256_GCM_SHA384", "trusted": True, "days_left": 60,
+             "findings": []},
+    )
+    markdown = report.to_markdown(data)
+    html_report = report.to_html(data)
+    for output in (markdown, html_report):
+        assert "Executive summary" in output
+        assert "Successful checks" in output
+        assert "Scope, limitations and interpretation" in output
+        assert "HSTS" in output
+    assert "Recommended action" in markdown
+    assert "Recommended actions" in html_report

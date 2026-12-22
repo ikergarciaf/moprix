@@ -262,12 +262,6 @@ def to_html(data: dict, language: str = "en") -> str:
         cards.append("<section><h2>Scan comparison</h2><p>Added: "+str(comparison.get("counts",{}).get("added",0))+" · Removed: "+str(comparison.get("counts",{}).get("removed",0))+" · Changed: "+str(comparison.get("counts",{}).get("changed",0))+"</p><table><tr><th>Status</th><th>Category</th><th>Item</th><th>Before</th><th>After</th></tr>"+(changes or "<tr><td colspan='5'>No differences in comparable inventory.</td></tr>")+"</table><p class='muted'>"+esc(comparison.get("interpretation",""))+"</p></section>")
     if data.get("skipped"):
         cards.append("<section><h2>Modules not run</h2><ul>"+"".join("<li>"+esc(x)+"</li>" for x in data["skipped"])+"</ul></section>")
-    counts = {level: sum(1 for item in findings_summary if item.get("severity") == level)
-              for level in ("critical", "high", "medium", "low")}
-    cards.insert(0, ("<section><h2>Executive summary</h2><p>{} findings recorded · {} successful checks.</p>"
-                     "<p>Critical: {} · High: {} · Medium: {} · Low: {}</p>"
-                     "<p class='muted'>Externally observable reconnaissance only; not a penetration test certification or guarantee of security.</p></section>").format(
-                         len(findings_summary), len(passed_summary), counts["critical"], counts["high"], counts["medium"], counts["low"]))
     if passed_summary:
         cards.append("<section><h2>Successful checks</h2><ul>"+"".join("<li>PASS — "+esc(item)+"</li>" for item in passed_summary)+"</ul></section>")
     if observations_summary:

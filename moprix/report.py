@@ -67,7 +67,7 @@ def to_markdown(data: dict) -> str:
               "_Externally observable reconnaissance only; not a penetration test certification or guarantee of security._", ""]
     p=data.get("ports")
     if p:
-        lines += ["## Open TCP ports","", f"- Resolved addresses: {", ".join(p.get("addresses", [p.get("ip", "unknown")]))}", f"- UDP scan: not performed; moprix checks TCP only.", ""]
+        lines += ["## Open TCP ports", "", f"- Resolved addresses: {', '.join(p.get('addresses', [p.get('ip', 'unknown')]))}", "- UDP scan: not performed; moprix checks TCP only.", ""]
         if p.get("error"): lines.append(f"Error: {p['error']}")
         elif p.get("open_ports"):
             lines += ["| Port | Service | Info |","|---|---|---|"]

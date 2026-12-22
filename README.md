@@ -205,7 +205,9 @@ Exit codes: `0` success, `1` module failure, `2` invalid usage, `130` interrupte
 
 ## Reports
 
-Render any format again from a saved JSON assessment without repeating the scan: `moprix report assessment.json -o report.pdf` (also supports `.html`, `.md` and `.json`). Use `--report-mode executive`, `technical` or `full` to select PDF content.
+Render any format again from a saved JSON assessment without repeating the scan: `moprix report assessment.json -o report.pdf` (also supports `.html`, `.md` and `.json`). Reports are generated in Spanish by default; add `--language en` for English or `--language es` to select Spanish explicitly. Use `--report-mode executive`, `technical` or `full` to select PDF content.
+
+You can also select the language during a scan: `moprix all example.com --language en -o report.pdf`. JSON keeps the original data and evidence unchanged for automation compatibility.
 
 
 The PDF report is the recommended deliverable for sharing: it includes an executive summary, severity counts, findings with evidence and remediation guidance, successful checks, technical observations and limitations. HTML remains available for local browser review; JSON and Markdown support automation and further analysis. Results are reconnaissance observations and should be manually validated. moprix is not anonymous: it identifies itself with its User-Agent, and the target server can log the source IP and requests.

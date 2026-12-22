@@ -88,10 +88,11 @@ class Progress:
                 flush=True,
             )
 
-    def close(self) -> None:
+    def close(self, completed: bool = True) -> None:
         if self.enabled and not self._finished:
             elapsed = self._elapsed(time.monotonic() - self._started)
             if self._last >= 0:
                 print(file=sys.stderr)
-            print(f"{green('[+]')} {self.label} completed in {elapsed}.", file=sys.stderr)
+            state = "completed in" if completed else "stopped after"
+            print(f"{green('[+]')} {self.label} {state} {elapsed}.", file=sys.stderr)
         self._finished = True

@@ -16,8 +16,9 @@ from collections import deque
 from html.parser import HTMLParser
 from urllib.robotparser import RobotFileParser
 
+from moprix import USER_AGENT
 
-USER_AGENT = "moprix/0.12.0 (+https://github.com/ikergarciaf/moprix)"
+
 SENSITIVE_HINTS = (".env", ".git", "backup", "dump", "config", "secret", "private", "debug")
 TRACKING_PARAMS = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"}
 

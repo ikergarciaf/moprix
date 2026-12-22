@@ -1,4 +1,6 @@
 """CLI usability regression tests."""
+import pytest
+
 from moprix import cli
 
 
@@ -82,3 +84,51 @@ def test_progress_handles_empty_total_without_division_error(monkeypatch, capsys
     progress.close()
 
     assert "empty: 0/0 (0%)" in stream.getvalue()
+
+
+
+def test_progress_reports_stopped_state(monkeypatch):
+    from io import StringIO
+    from moprix import ui
+
+    class TTY(StringIO):
+        def isatty(self):
+            return True
+
+    stream = TTY()
+    monkeypatch.setattr(ui.sys, "stderr", stream)
+
+    class Clock:
+        @staticmethod
+        def monotonic():
+            return 4.0
+
+    monkeypatch.setattr(ui, "time", Clock)
+    progress = ui.Progress("ports")
+    progress.close(completed=False)
+
+    assert "ports stopped after 00:00" in stream.getvalue()
+
+
+def test_port_progress_closes_as_stopped_when_scan_raises(monkeypatch):
+    closed = []
+
+    class FakeProgress:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def close(self, completed=True):
+            closed.append(completed)
+
+    monkeypatch.setattr(cli.ui, "Progress", FakeProgress)
+
+    def fail_scan(*args, **kwargs):
+        raise RuntimeError("simulated scan failure")
+
+    monkeypatch.setattr(cli.ports, "scan", fail_scan)
+    args = cli.build_parser().parse_args(["quick", "example.test", "-q"])
+
+    with pytest.raises(RuntimeError, match="simulated scan failure"):
+        cli.run(args, "example.test")
+
+    assert closed == [False]

@@ -1057,3 +1057,15 @@ def test_findings_include_plain_language_impact_in_all_report_formats():
     assert "prioricen HTTPS" in html_report
     assert "Las etiquetas de gravedad sirven para orientar la prioridad" in html_report
     assert render_pdf(data, language="es").startswith(b"%PDF")
+
+
+
+def test_http_user_agent_tracks_current_package_version():
+    from moprix import USER_AGENT, __version__, crawler, fingerprint, headers, web_assessment
+
+    expected = f"moprix/{__version__} (+https://github.com/ikergarciaf/moprix)"
+    assert USER_AGENT == expected
+    assert crawler.USER_AGENT == expected
+    assert fingerprint.USER_AGENT == expected
+    assert headers.USER_AGENT == expected
+    assert web_assessment.USER_AGENT == expected

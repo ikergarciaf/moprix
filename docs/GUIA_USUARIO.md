@@ -61,7 +61,7 @@ Al terminar, interpreta el resumen de esta forma:
 
 La severidad no demuestra explotabilidad. Revisa siempre la evidencia, el contexto y la recomendación antes de comunicar un riesgo.
 
-Para automatización, `--json` envía exclusivamente los datos JSON a stdout. Los mensajes de estado se escriben en stderr. Puedes guardar un informe estructurado con `-o analisis.json` y generar después un PDF sin repetir el escaneo:
+Para automatización, `--json` envía exclusivamente los datos JSON a stdout. Los mensajes de estado se escriben en stderr. Puedes guardar un informe estructurado con `-o analisis.json` y generar después un PDF sin repetir el escaneo. Los informes PDF en español traducen también el contenido ya maquetado de tablas y bloques, no solo los títulos. El informe HTML presenta un único resumen ejecutivo priorizado:
 
 ```bash
 moprix example.com -o analisis.json

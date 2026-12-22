@@ -111,6 +111,34 @@ El perfil `deep` amplía el escaneo TCP a los puertos 1–1024 además de los pu
 
 Al comparar dos informes JSON, moprix revisa los cambios de inventario y muestra advertencias si el alcance TCP, el tiempo de espera o los límites del crawler no coinciden. Cuando cambia la lista de puertos, solo compara los puertos que se analizaron en ambos escaneos. Si no hay puertos comunes, no calcula altas ni bajas de puertos. Los informes antiguos que no guardan esta información se marcan como comparaciones con alcance no verificable.
 
+## Perfiles de análisis reutilizables
+
+Además de los perfiles integrados `standard` y `deep`, puedes guardar tus propios ajustes en un archivo JSON y reutilizarlos:
+
+```bash
+moprix all example.com --profile-file ./profiles/external-web.json -o informe.pdf
+```
+
+Ejemplo de archivo:
+
+```json
+{
+  "name": "External web review",
+  "profile": "deep",
+  "ports": "80,443,8080",
+  "timeout": 2.0,
+  "threads": 50,
+  "max_pages": 40,
+  "max_depth": 3,
+  "max_requests": 60,
+  "delay": 1.0,
+  "crawl_timeout": 5.0,
+  "include_subdomains": false
+}
+```
+
+El archivo admite ajustes de puertos TCP, tiempos de espera, concurrencia, crawler y descubrimiento de subdominios. Los parámetros indicados explícitamente en la línea de comandos prevalecen sobre los del archivo. Los perfiles no guardan credenciales ni autorizaciones: confirma siempre el alcance antes de ejecutar el análisis.
+
 ## Inventario de activos
 
 A partir de un informe JSON guardado, ejecuta moprix inventory informe.json -o inventario.csv o -o inventario.json. El inventario recoge el objetivo, subdominios descubiertos, direcciones IP y servicios TCP observados. No implica que los subdominios se hayan sometido a un escaneo de puertos.

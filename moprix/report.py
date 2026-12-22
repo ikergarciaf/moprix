@@ -67,12 +67,12 @@ def to_markdown(data: dict, language: str = "en") -> str:
               "_Externally observable reconnaissance only; not a penetration test certification or guarantee of security._", ""]
     p=data.get("ports")
     if p:
-        lines += ["## Open TCP ports", "", f"- Resolved addresses: {', '.join(p.get('addresses', [p.get('ip', 'unknown')]))}", "- UDP scan: not performed; moprix checks TCP only.", ""]
+        lines += ["## Open TCP ports", "", f"- Resolved addresses: {', '.join(p.get('addresses', [p.get('ip', 'unknown')]))}", f"- TCP connection attempts: {p.get('scanned', 0)}; UDP scan: not performed.", ""]
         if p.get("error"): lines.append(f"Error: {p['error']}")
         elif p.get("open_ports"):
-            lines += ["| Port | Service | Info |","|---|---|---|"]
-            lines += [f"| {x['port']} | {x['service']} | `{_port_info(x).replace('|','/')}` |" for x in p["open_ports"]]
-        else: lines.append(f"No open ports found ({p.get('scanned',0)} scanned).")
+            lines += ["| Port | IP address | Service | Info |","|---|---|---|---|"]
+            lines += [f"| {x['port']} | {x.get('ip', p.get('ip') or 'unknown')} | {x['service']} | `{_port_info(x).replace('|','/')}` |" for x in p["open_ports"]]
+        else: lines.append(f"No open ports found ({p.get('scanned',0)} TCP connection attempts).")
         lines.append("")
     h=data.get("headers")
     if h:
@@ -175,10 +175,10 @@ def to_html(data: dict, language: str = "en") -> str:
     cards=[]
     p=data.get("ports")
     if p:
-        rows="".join(f"<tr><td>{x['port']}</td><td>{esc(x['service'])}</td><td>{esc(_port_info(x))}</td></tr>" for x in p.get("open_ports",[]))
-        if p.get("error"): rows=f"<tr><td colspan='3'>{esc(p['error'])}</td></tr>"
-        if not rows: rows="<tr><td colspan='3'>No open ports detected.</td></tr>"
-        cards.append("<section><h2>TCP port scan</h2><p>Resolved addresses: "+esc(", ".join(p.get("addresses", [p.get("ip") or "unresolved"])))+" · TCP connection attempts: "+str(p.get("scanned",0))+" · UDP: not scanned</p><table><tr><th>Port</th><th>Service</th><th>Banner / version</th></tr>"+rows+"</table></section>")
+        rows="".join(f"<tr><td>{x['port']}</td><td>{esc(x.get('ip', p.get('ip') or 'unknown'))}</td><td>{esc(x['service'])}</td><td>{esc(_port_info(x))}</td></tr>" for x in p.get("open_ports",[]))
+        if p.get("error"): rows=f"<tr><td colspan='4'>{esc(p['error'])}</td></tr>"
+        if not rows: rows="<tr><td colspan='4'>No open ports detected.</td></tr>"
+        cards.append("<section><h2>TCP port scan</h2><p>Resolved addresses: "+esc(", ".join(p.get("addresses", [p.get("ip") or "unresolved"])))+" · TCP connection attempts: "+str(p.get("scanned",0))+" · UDP: not scanned</p><table><tr><th>Port</th><th>IP address</th><th>Service</th><th>Banner / version</th></tr>"+rows+"</table></section>")
     h=data.get("headers")
     if h:
         if h.get("error"): content="<p class='error'>"+esc(h["error"])+"</p>"
@@ -261,11 +261,14 @@ def to_terminal(data: dict) -> str:
     p=data.get("ports")
     if p:
         out.append(ui.bold(ui.blue("== Open ports ==")))
+        addresses = p.get("addresses") or ([p.get("ip")] if p.get("ip") else [])
+        if addresses: out.append(ui.dim("  Resolved addresses: " + ", ".join(addresses)))
+        out.append(ui.dim(f"  TCP connection attempts: {p.get('scanned', 0)} · UDP: not scanned"))
         if p.get("error"): out.append(ui.red(f"  {p['error']}"))
         elif p["open_ports"]:
-            out.append(ui.dim(f"  {'PORT':<8}{'SERVICE':<15}INFO"))
-            for x in p["open_ports"]: out.append(f"  {ui.green(str(x['port']).ljust(8))}{x['service']:<15}{_port_info(x)}")
-        else: out.append(f"  No open ports found ({p.get('scanned',0)} scanned).")
+            out.append(ui.dim(f"  {'PORT':<8}{'IP ADDRESS':<40}{'SERVICE':<15}INFO"))
+            for x in p["open_ports"]: out.append(f"  {ui.green(str(x['port']).ljust(8))}{str(x.get('ip', p.get('ip') or 'unknown')):<40}{x['service']:<15}{_port_info(x)}")
+        else: out.append(f"  No open ports found ({p.get('scanned',0)} TCP connection attempts).")
         out.append("")
     h=data.get("headers")
     if h:

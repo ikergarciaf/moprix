@@ -54,6 +54,7 @@ def compare_reports(baseline: dict, current: dict) -> dict:
         raise ValueError("Reports must refer to the same target.")
     changes = []
     compared, unavailable = [], []
+    scope_warnings = []
 
     def section(name):
         old, new = baseline.get(name), current.get(name)
@@ -70,6 +71,24 @@ def compare_reports(baseline: dict, current: dict) -> dict:
     if old is not None:
         if old.get("ip") != new.get("ip"):
             changes.append({"category": "TCP scan", "key": "resolved address", "status": "changed", "before": old.get("ip"), "after": new.get("ip")})
+        old_scope, new_scope = old.get("requested_ports"), new.get("requested_ports")
+        if isinstance(old_scope, list) and isinstance(new_scope, list):
+            if set(old_scope) != set(new_scope):
+                scope_warnings.append(
+                    "TCP port scan coverage differs between the baseline and current report; "
+                    "port additions/removals may reflect scope changes."
+                )
+        else:
+            scope_warnings.append(
+                "TCP port scope metadata is missing from one or both reports; "
+                "port additions/removals may not be directly comparable."
+            )
+        if old.get("timeout_seconds") is not None and new.get("timeout_seconds") is not None:
+            if old.get("timeout_seconds") != new.get("timeout_seconds"):
+                scope_warnings.append(
+                    "TCP connection timeout differs between reports; slow or filtered services "
+                    "may be classified differently."
+                )
         _diff_maps("TCP port", _index(old.get("open_ports"), lambda x: x.get("port")),
                    _index(new.get("open_ports"), lambda x: x.get("port")), changes)
 
@@ -86,6 +105,9 @@ def compare_reports(baseline: dict, current: dict) -> dict:
                    _index(new.get("pages"), lambda x: x.get("url")), changes)
         if old.get("limits") != new.get("limits"):
             changes.append({"category": "web crawl", "key": "crawl limits", "status": "changed", "before": old.get("limits"), "after": new.get("limits")})
+            scope_warnings.append(
+                "Crawler limits differ between reports; page and resource differences may reflect coverage changes."
+            )
         _diff_maps("form", _index(old.get("forms"), lambda x: "|".join(
             str(x.get(k, "")) for k in ("page", "method", "action"))), _index(new.get("forms"), lambda x: "|".join(
             str(x.get(k, "")) for k in ("page", "method", "action"))), changes)
@@ -133,6 +155,7 @@ def compare_reports(baseline: dict, current: dict) -> dict:
         "current_generated": current.get("generated"),
         "compared_sections": sorted(compared),
         "unavailable_sections": sorted(set(unavailable)),
+        "scope_warnings": list(dict.fromkeys(scope_warnings)),
         "changes": changes,
         "counts": counts,
         "total_changes": len(changes),

@@ -360,7 +360,7 @@ def test_report_formats():
     data = report.build("t", ports={"open_ports": [{"port": 22, "service": "ssh", "version": "OpenSSH_9", "banner": "SSH"}]},
                         skipped=["tls: no TLS port open"])
     assert json.loads(report.to_json(data))["target"] == "t"
-    assert "| 22 | ssh | `OpenSSH_9` |" in report.to_markdown(data)
+    assert "| 22 | unknown | ssh | `OpenSSH_9` |" in report.to_markdown(data)
     assert "<html" in report.to_html(data)
     term = report.to_terminal(data)
     assert "OpenSSH_9" in term and "skipped: tls" in term

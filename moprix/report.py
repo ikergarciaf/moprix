@@ -150,6 +150,9 @@ def to_markdown(data: dict, language: str = "en") -> str:
         lines += ["## Scan comparison", "",
                   f"- Added: {comparison.get('counts',{}).get('added',0)}; removed: {comparison.get('counts',{}).get('removed',0)}; changed: {comparison.get('counts',{}).get('changed',0)}",
                   f"- Compared sections: {', '.join(comparison.get('compared_sections',[])) or 'none'}"]
+        if comparison.get("scope_warnings"):
+            lines += ["", "### Comparison scope warnings", ""]
+            lines += [f"- WARNING: {warning}" for warning in comparison["scope_warnings"]]
         for item in comparison.get("changes",[]):
             lines.append(f"- {item.get('status','changed').upper()} {item.get('category')}: {item.get('key')} (before: {item.get('before')}; after: {item.get('after')})")
         lines.append(comparison.get("interpretation",""))
@@ -259,7 +262,9 @@ def to_html(data: dict, language: str = "en") -> str:
     comparison=data.get("comparison")
     if comparison:
         changes="".join("<tr><td>"+esc(str(x.get("status","")).upper())+"</td><td>"+esc(str(x.get("category","")))+"</td><td><code>"+esc(str(x.get("key","")))+"</code></td><td>"+esc(str(x.get("before")))+"</td><td>"+esc(str(x.get("after")))+"</td></tr>" for x in comparison.get("changes",[]))
-        cards.append("<section><h2>Scan comparison</h2><p>Added: "+str(comparison.get("counts",{}).get("added",0))+" · Removed: "+str(comparison.get("counts",{}).get("removed",0))+" · Changed: "+str(comparison.get("counts",{}).get("changed",0))+"</p><table><tr><th>Status</th><th>Category</th><th>Item</th><th>Before</th><th>After</th></tr>"+(changes or "<tr><td colspan='5'>No differences in comparable inventory.</td></tr>")+"</table><p class='muted'>"+esc(comparison.get("interpretation",""))+"</p></section>")
+        warnings = "".join("<li>" + esc(item) + "</li>" for item in comparison.get("scope_warnings", []))
+        warning_block = "<div class='warning'><strong>Scope limitations</strong><ul>" + warnings + "</ul></div>" if warnings else ""
+        cards.append("<section><h2>Scan comparison</h2><p>Added: "+str(comparison.get("counts",{}).get("added",0))+" · Removed: "+str(comparison.get("counts",{}).get("removed",0))+" · Changed: "+str(comparison.get("counts",{}).get("changed",0))+"</p>"+warning_block+"<table><tr><th>Status</th><th>Category</th><th>Item</th><th>Before</th><th>After</th></tr>"+(changes or "<tr><td colspan='5'>No differences in comparable inventory.</td></tr>")+"</table><p class='muted'>"+esc(comparison.get("interpretation",""))+"</p></section>")
     if data.get("skipped"):
         cards.append("<section><h2>Modules not run</h2><ul>"+"".join("<li>"+esc(x)+"</li>" for x in data["skipped"])+"</ul></section>")
     if passed_summary:
@@ -387,6 +392,7 @@ def to_terminal(data: dict) -> str:
         counts=comparison.get("counts",{})
         out.append("  +{} added · -{} removed · ~{} changed".format(counts.get("added",0),counts.get("removed",0),counts.get("changed",0)))
         out += ["  {} {}: {}".format(x.get("status","").upper(),x.get("category",""),x.get("key","")) for x in comparison.get("changes",[])]
+        out += ["  SCOPE WARNING: " + warning for warning in comparison.get("scope_warnings", [])]
         out.append("  "+comparison.get("interpretation",""))
         out.append("")
     out += [ui.dim(f"  skipped: {x}") for x in data.get("skipped",[])]

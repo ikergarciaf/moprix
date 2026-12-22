@@ -4,7 +4,7 @@ moprix es una herramienta ligera de terminal para la fase inicial de reconocimie
 
 ## Requisitos
 
-- Python 3.9 o superior.
+- Python 3.10 o superior.
 - Windows, Linux o macOS.
 - Conectividad de red con el objetivo autorizado.
 - Permiso explícito para realizar la auditoría.
@@ -129,7 +129,8 @@ Utiliza `-o` para guardar un informe. Se admiten las extensiones `.pdf`, `.html`
 
 ## Límites importantes de interpretación
 
-- El escaneo TCP connect no es un escaneo SYN.
+- moprix utiliza escaneo TCP connect, no SYN, y no realiza escaneo UDP.
+- Si un dominio resuelve a varias direcciones IPv4/IPv6 únicas, moprix comprueba los puertos TCP seleccionados en cada dirección y registra la IP asociada a cada puerto abierto. La cobertura se limita a la lista de puertos seleccionada.
 - Los banners y las firmas tecnológicas son indicios, no pruebas; pueden ocultarse o falsificarse.
 - Las calificaciones de cabeceras son orientativas y no constituyen una auditoría completa de seguridad de aplicaciones.
 - El informe TLS muestra el protocolo negociado, no todas las versiones que podría admitir el servidor.

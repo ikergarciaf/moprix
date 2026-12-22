@@ -91,23 +91,43 @@ def scan_port(host: str, port: int, timeout: float = 1.0, banners: bool = True) 
     return {"port":port,"state":"open","service":service,"version":version,"banner":banner}
 
 def scan(host: str, ports: list[int] | None = None, timeout: float = 1.0, threads: int = 100, banners: bool = True, progress=None) -> dict:
+    """Scan selected TCP ports on every unique address returned by DNS."""
     selected = ports if ports is not None else TOP_PORTS
-    if not selected: return {"host":host,"ip":None,"error":"No ports selected","open_ports":[]}
+    if not selected: return {"host":host,"ip":None,"addresses":[],"protocol":"TCP","udp_scanned":False,"error":"No ports selected","open_ports":[]}
     if timeout <= 0: raise ValueError("Timeout must be greater than zero")
     if threads < 1: raise ValueError("Threads must be at least 1")
     try:
-        addresses = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
-        ip = addresses[0][4][0]
+        records = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+        addresses = list(dict.fromkeys(record[4][0] for record in records))
+        if not addresses:
+            raise IndexError("No stream addresses returned")
     except (socket.gaierror, IndexError) as exc:
-        return {"host":host,"ip":None,"error":f"DNS resolution failed: {exc}","open_ports":[]}
-    found=[]; pool=ThreadPoolExecutor(max_workers=max(1,min(threads,len(selected),500)))
+        return {"host":host,"ip":None,"addresses":[],"protocol":"TCP","udp_scanned":False,"error":f"DNS resolution failed: {exc}","open_ports":[]}
+    total = len(addresses) * len(selected)
+    found=[]
+    pool=ThreadPoolExecutor(max_workers=max(1,min(threads,total,500)))
     try:
-        futures=[pool.submit(scan_port,ip,p,timeout,banners) for p in selected]
-        for done,fut in enumerate(as_completed(futures),1):
-            item=fut.result()
-            if item: found.append(item)
-            if progress: progress(done,len(selected))
+        futures = {
+            pool.submit(scan_port, address, port, timeout, banners): address
+            for address in addresses for port in selected
+        }
+        for done, future in enumerate(as_completed(futures), 1):
+            item = future.result()
+            if item:
+                item["ip"] = futures[future]
+                found.append(item)
+            if progress: progress(done, total)
     except KeyboardInterrupt:
         pool.shutdown(wait=False,cancel_futures=True); raise
-    finally: pool.shutdown(wait=True)
-    return {"host":host,"ip":ip,"scanned":len(selected),"open_ports":sorted(found,key=lambda x:x["port"])}
+    finally:
+        pool.shutdown(wait=True)
+    return {
+        "host": host,
+        "ip": addresses[0],
+        "addresses": addresses,
+        "protocol": "TCP",
+        "udp_scanned": False,
+        "ports_per_address": len(selected),
+        "scanned": total,
+        "open_ports": sorted(found,key=lambda item:(item["ip"],item["port"])),
+    }

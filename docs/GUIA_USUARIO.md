@@ -42,6 +42,33 @@ python -m pip install -e .
 moprix --help
 ```
 
+## Inicio rápido y lectura de resultados
+
+Para una primera comprobación autorizada, basta con ejecutar:
+
+```bash
+moprix example.com -o resultados/analisis.pdf
+```
+
+El comando directo utiliza el perfil rápido. La terminal presenta primero un resumen priorizado y después el detalle de cada módulo. El PDF se guarda en la ruta indicada; si no existe el directorio, moprix lo crea automáticamente.
+
+Al terminar, interpreta el resumen de esta forma:
+
+- **Critical / High / Medium / Low / Info:** prioridad orientativa asignada a las observaciones registradas.
+- **Successful checks:** comprobaciones que el módulo pudo confirmar como satisfactorias; no equivale al número total de pruebas posibles.
+- **Priority findings:** primeros hallazgos ordenados por severidad. El detalle completo aparece en las secciones posteriores y en el informe.
+- **Skipped / unavailable:** módulos que no se ejecutaron o que no pudieron obtener datos. No deben interpretarse como resultados negativos.
+
+La severidad no demuestra explotabilidad. Revisa siempre la evidencia, el contexto y la recomendación antes de comunicar un riesgo.
+
+Para automatización, `--json` envía exclusivamente los datos JSON a stdout. Los mensajes de estado se escriben en stderr. Puedes guardar un informe estructurado con `-o analisis.json` y generar después un PDF sin repetir el escaneo:
+
+```bash
+moprix example.com -o analisis.json
+moprix report analisis.json -o resultados/informe.pdf --report-mode full
+moprix report analisis.json -o resultados/resumen.html
+```
+
 ## Formas de uso
 
 ### Modo directo

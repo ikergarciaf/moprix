@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.14.0 - 2026-12-22
+
+- Added a prioritised terminal assessment summary with severity totals, successful-check counts and the five highest-priority findings.
+- Added an executive summary and prioritised findings table to standalone HTML reports, aligned with the canonical PDF finding aggregation.
+- Improved the interactive menu with a guided deep-assessment option and initialized terminal styling consistently.
+- Expanded the Spanish user guide with a first-run workflow and clear interpretation of findings, skipped modules and JSON output.
+- Made the authorized-scan log cleanup workflow idempotent when the legacy run has already been removed.
+- Added regression coverage for terminal and HTML report summaries.
+
 ## 0.13.0 - 2026-12-22
 
 - Added Spanish and English PDF, HTML and Markdown reports, with Spanish as the CLI default.

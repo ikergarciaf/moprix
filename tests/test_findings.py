@@ -74,7 +74,7 @@ def test_cli_exposes_pdf_report_modes_and_passes_mode_to_renderer(tmp_path, monk
     assert args.report_mode == "executive"
 
     seen = {}
-    monkeypatch.setattr(pdf_report, "render_pdf", lambda data, mode="full": (
+    monkeypatch.setattr(pdf_report, "render_pdf", lambda data, mode="full", language="es": (
         seen.update({"mode": mode}) or b"%PDF-test"))
     output = tmp_path / "executive.pdf"
     cli.write_output({"tool": "moprix"}, str(output), report_mode="technical")

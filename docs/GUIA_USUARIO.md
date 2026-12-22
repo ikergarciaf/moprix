@@ -50,7 +50,7 @@ Para una primera comprobación autorizada, basta con ejecutar:
 moprix example.com -o resultados/analisis.pdf
 ```
 
-El comando directo utiliza el perfil rápido. La terminal presenta primero un resumen priorizado y después el detalle de cada módulo. El PDF se guarda en la ruta indicada; si no existe el directorio, moprix lo crea automáticamente.
+El comando directo utiliza el perfil rápido. La terminal presenta primero un resumen priorizado y después el detalle de cada módulo. En las fases con contador de progreso muestra también el tiempo transcurrido y, al cerrarse, el tiempo empleado en esa fase. Este indicador solo aparece en terminales interactivas. El PDF se guarda en la ruta indicada; si no existe el directorio, moprix lo crea automáticamente.
 
 Al terminar, interpreta el resumen de esta forma:
 

@@ -933,3 +933,19 @@ def test_pdf_report_supports_spanish_language():
     assert pdf.startswith(b"%PDF")
     with pytest.raises(ValueError, match="Report language"):
         render_pdf(data, language="fr")
+
+
+def test_report_command_can_export_english(tmp_path):
+    from moprix import cli
+    source = tmp_path / "assessment.json"
+    output = tmp_path / "assessment.md"
+    source.write_text(report.to_json(report.build("example.test")), encoding="utf-8")
+    assert cli.main(["report", str(source), "-o", str(output), "--language", "en", "-q"]) == 0
+    content = output.read_text(encoding="utf-8")
+    assert "Executive summary" in content
+    assert "Scope, limitations and interpretation" in content
+
+
+def test_pdf_plain_text_preserves_spanish_accents():
+    from moprix.pdf_report import _plain
+    assert _plain("Evaluación de seguridad") == "Evaluación de seguridad"

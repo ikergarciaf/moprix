@@ -949,3 +949,60 @@ def test_report_command_can_export_english(tmp_path):
 def test_pdf_plain_text_preserves_spanish_accents():
     from moprix.pdf_report import _plain
     assert _plain("Evaluación de seguridad") == "Evaluación de seguridad"
+
+
+def test_findings_include_plain_language_impact_in_all_report_formats():
+    from moprix.pdf_report import _collect, render_pdf
+
+    data = report.build(
+        "example.test",
+        headers={
+            "url": "https://example.test/",
+            "status": 200,
+            "grade": "C",
+            "score": 60,
+            "findings": [{
+                "id": "MOP-HSTS",
+                "severity": "high",
+                "header": "Strict-Transport-Security",
+                "status": "missing",
+                "detail": "HSTS max-age is missing or shorter than 180 days.",
+            }],
+        },
+        web={
+            "url": "https://example.test/",
+            "status": 200,
+            "options_status": 204,
+            "findings": [{
+                "id": "MOP-CORS",
+                "severity": "medium",
+                "title": "CORS allows every origin",
+                "detail": "The response allows cross-origin reads from any origin.",
+                "evidence": "Access-Control-Allow-Origin: *.",
+                "recommendation": "Restrict allowed origins when the resource is not intended to be publicly readable.",
+            }],
+        },
+        tls={
+            "host": "example.test",
+            "port": 443,
+            "protocol": "TLSv1.2",
+            "cipher": "ECDHE-RSA-AES128-GCM-SHA256",
+            "findings": [{
+                "id": "MOP-TLS",
+                "severity": "medium",
+                "issue": "Certificate expires in 10 days.",
+            }],
+        },
+    )
+    findings, _, _ = _collect(data)
+    assert len(findings) == 3
+    assert all(item.get("impact") for item in findings)
+    assert "prefer HTTPS" in findings[0]["impact"]
+    markdown = report.to_markdown(data, language="en")
+    html_report = report.to_html(data, language="es")
+    assert markdown.count("What this means") == 3
+    assert "Severity labels are prioritisation guidance" in markdown
+    assert "Qué significa" in html_report
+    assert "prioricen HTTPS" in html_report
+    assert "Las etiquetas de gravedad sirven para orientar la prioridad" in html_report
+    assert render_pdf(data, language="es").startswith(b"%PDF")

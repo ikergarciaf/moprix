@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Centralised the HTTP User-Agent so every web probe reports the installed moprix version instead of a stale hard-coded version.
+- Ensure progress indicators close on scan errors and interruptions, reporting a stopped phase rather than a false successful completion.
+
+
 - Record the exact TCP port scope and connection timeout in scan results.
 - Flag TCP scan and crawler scope differences when comparing reports, so inventory changes are not presented without coverage context.
 

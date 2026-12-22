@@ -241,6 +241,8 @@ def _collect(data: dict):
             observations.append(("{} {}".format(item.get("status", "changed").title(), item.get("category", "inventory")),
                                  "{}; before: {}; after: {}".format(item.get("key", ""),
                                  item.get("before"), item.get("after"))))
+        if comparison.get("scope_warnings"):
+            observations.extend(("Comparison scope warning", warning) for warning in comparison.get("scope_warnings", []))
         if comparison.get("unavailable_sections"):
             observations.append(("Comparison limitations", "Sections unavailable on one or both reports: {}.".format(
                 ", ".join(comparison.get("unavailable_sections", [])))))

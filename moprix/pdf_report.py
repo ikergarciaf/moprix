@@ -41,6 +41,49 @@ def _p(value, style):
     return Paragraph(escape(_plain(value)), style)
 
 
+
+def _finding_impact(section: str, item: dict) -> str:
+    """Explain the practical meaning of a finding without claiming exploitation."""
+    if section == "headers":
+        header = item.get("header", "")
+        return {
+            "Strict-Transport-Security": "Browsers are not being told to prefer HTTPS on future visits. This can weaken protection against downgrade attacks when users revisit the site through an insecure link.",
+            "Content-Security-Policy": "The browser is not given a policy that restricts where scripts and other resources may load from. If an injection weakness exists elsewhere, the impact may be greater.",
+            "X-Frame-Options": "The page may be embeddable by another website. If sensitive actions are available, this can increase exposure to clickjacking.",
+            "X-Content-Type-Options": "Some browsers may try to guess a response's content type instead of consistently respecting the declared type.",
+            "Referrer-Policy": "When users follow external links, the browser may disclose more information about the previous URL than the site intends.",
+            "Permissions-Policy": "Browser capabilities such as camera, microphone or location may not be explicitly restricted for this site.",
+            "Server": "The response reveals server software details that may help an attacker tailor reconnaissance. This is generally an informational exposure, not proof of a vulnerability.",
+            "X-Powered-By": "The response reveals framework or runtime details that may help an attacker tailor reconnaissance. This is generally an informational exposure, not proof of a vulnerability.",
+            "X-AspNet-Version": "The response reveals an ASP.NET version detail that may help an attacker tailor reconnaissance. This is generally an informational exposure, not proof of a vulnerability.",
+        }.get(header, "The observed header configuration differs from the check's expected setting. Review it against the application's actual security requirements.")
+    if section == "web":
+        title = str(item.get("title", "")).lower()
+        detail = str(item.get("detail", "")).lower()
+        if "cookie" in title:
+            return "A cookie is missing one or more browser security attributes. The practical risk depends on whether it stores a session or other sensitive state and how the application uses it."
+        if "cors" in title and ("arbitrary" in title or "reflects" in title):
+            return "A response accepted moprix's unique test origin. If arbitrary origins are also trusted in real use, an untrusted site may be able to read data cross-origin; authentication and response contents determine the impact."
+        if "cors" in title and "wildcard" in title:
+            return "The resource allows browser reads from any origin. This may be correct for public content; it matters when the response contains information that should not be public."
+        if "trace" in title:
+            return "The server advertises the TRACE method. Its practical impact depends on whether the method is enabled and what request data the server returns."
+        return "This is an observed web configuration condition. Its security impact depends on the application's data, authentication model and intended behaviour."
+    if section == "tls":
+        issue = str(item.get("issue", "")).lower()
+        if "expired" in issue:
+            return "Clients may warn users or reject the connection because the certificate is no longer valid. Users who bypass warnings may be exposed to impersonation risks."
+        if "expires" in issue:
+            return "The certificate is close to expiry. If it is not renewed in time, users may see browser warnings or fail to connect."
+        if "self-signed" in issue or "not trusted" in issue:
+            return "A normal client cannot establish trust in the certificate chain. Users may see warnings or reject the connection."
+        if "protocol" in issue:
+            return "The connection negotiated a legacy protocol version with weaker security properties than currently recommended."
+        if "cipher" in issue:
+            return "The connection negotiated a cipher suite marked as weak by moprix. Review server compatibility requirements before disabling it."
+        return "The TLS observation indicates a configuration condition that should be reviewed against current deployment requirements."
+    return "Review this observation in the context of the application and its authorised assessment scope."
+
 def _collect(data: dict):
     findings, passed, observations = [], [], []
     headers = data.get("headers") or {}
@@ -53,6 +96,7 @@ def _collect(data: dict):
                 "severity": item.get("severity", "info"),
                 "title": "{} ({})".format(item.get("header", "HTTP header"), item.get("status", "finding")),
                 "detail": item.get("detail", ""),
+                "impact": _finding_impact("headers", item),
                 "recommendation": _header_recommendation(item),
                 "evidence": "URL: {}; HTTP status: {}".format(headers.get("url", "unknown"), headers.get("status", "unknown")),
             })
@@ -70,6 +114,7 @@ def _collect(data: dict):
                 "severity": item.get("severity", "info"),
                 "title": item.get("title", "Web configuration finding"),
                 "detail": item.get("detail", ""),
+                "impact": _finding_impact("web", item),
                 "recommendation": item.get("recommendation", "Review the observed web configuration."),
                 "evidence": item.get("evidence", "URL: {}".format(web.get("url", "unknown"))),
             })
@@ -126,6 +171,7 @@ def _collect(data: dict):
                     "severity": item.get("severity", "info"),
                     "title": issue,
                     "detail": issue,
+                    "impact": _finding_impact("tls", item),
                     "recommendation": _tls_recommendation(issue),
                     "evidence": "Endpoint: {}:{}; protocol: {}; cipher: {}".format(
                         tls.get("host", data.get("target", "unknown")), tls.get("port", 443),
@@ -275,6 +321,7 @@ def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
                 Paragraph("{} · {} · {}".format(index, escape(_plain(item.get("id", "MOP-UNKNOWN"))), escape(_plain(item["title"]))), styles["h2"]),
                 Paragraph("<font color='{}'><b>{}</b></font>".format(color.hexval(), escape(sev)), styles["body"]),
                 _p(item["detail"], styles["body"]),
+                Paragraph("<b>What this means:</b> " + escape(_plain(item["impact"])), styles["body"]),
                 Paragraph("<b>Recommended action:</b> " + escape(_plain(item["recommendation"])), styles["body"]),
                 HRFlowable(width="100%", thickness=.4, color=colors.HexColor("#D7E0EA"), spaceBefore=1*mm, spaceAfter=2*mm),
             ]))
@@ -290,6 +337,7 @@ def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
                 Paragraph("{} · {} · {}".format(index, escape(_plain(item.get("id", "MOP-UNKNOWN"))), escape(_plain(item["title"]))), styles["h2"]),
                 Paragraph("<font color='{}'><b>{}</b></font>".format(color.hexval(), escape(sev)), styles["body"]),
                 _p(item["detail"], styles["body"]),
+                Paragraph("<b>What this means:</b> " + escape(_plain(item["impact"])), styles["body"]),
                 Paragraph("<b>Evidence:</b> " + escape(_plain(item["evidence"])), styles["body"]),
                 Paragraph("<b>Recommended action:</b> " + escape(_plain(item["recommendation"])), styles["body"]),
                 HRFlowable(width="100%", thickness=.4, color=colors.HexColor("#D7E0EA"), spaceBefore=1*mm, spaceAfter=2*mm),
@@ -321,6 +369,7 @@ def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
     story += [
         Paragraph(("3. Scope, limitations and interpretation" if mode == "executive" else "4. Scope, limitations and interpretation" if mode == "technical" else "5. Scope, limitations and interpretation"), styles["h1"]),
         _p("Only the modules shown in this report were executed. Modules marked as not run or unavailable were not assessed. Open ports are exposure observations, not vulnerabilities by themselves. Service banners and technology fingerprints are clues and may be incomplete or inaccurate. HTTP header grades are indicative. TLS inspection reports the negotiated protocol and does not enumerate every protocol version supported by the endpoint.", styles["body"]),
+        _p("Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Actual risk depends on exposure, application context, data sensitivity and compensating controls.", styles["body"]),
         _p("moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests. Findings should be manually verified and prioritised in the context of the application, business impact and authorised scope.", styles["body"]),
         Spacer(1, 3*mm),
         HRFlowable(width="100%", thickness=1, color=TEAL),

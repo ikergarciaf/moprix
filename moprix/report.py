@@ -80,10 +80,11 @@ def to_markdown(data: dict, language: str = "en") -> str:
         if h.get("error"): lines.append(f"Error: {h['error']}")
         else:
             lines += [f"Grade {h['grade']} (score {h['score']}/100) for {h['url']}",""]
-            from moprix.pdf_report import _header_recommendation
+            from moprix.pdf_report import _header_recommendation, _finding_impact
             for x in h.get("findings", []):
                 lines.append(f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['header']} {x['status']}: {x['detail']}")
                 lines.append(f"  - Evidence: {h.get('url', 'unknown')} (HTTP {h.get('status', 'unknown')})")
+                lines.append(f"  - What this means: {_finding_impact('headers', x)}")
                 lines.append(f"  - Recommended action: {_header_recommendation(x)}")
         lines.append("")
     w=data.get("web")
@@ -96,6 +97,7 @@ def to_markdown(data: dict, language: str = "en") -> str:
             for x in w.get("findings", []):
                 lines.append(f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()} {x['title']}: {x['detail']}")
                 lines.append(f"  - Evidence: {x.get('evidence', 'Observed during the web configuration check.')}")
+                lines.append(f"  - What this means: {_finding_impact('web', x)}")
                 lines.append(f"  - Recommended action: {x.get('recommendation', 'Review the observed configuration.')}")
             lines += [f"- Note: {x}" for x in w.get("observations",[])]
         lines.append("")
@@ -127,10 +129,11 @@ def to_markdown(data: dict, language: str = "en") -> str:
             lines += [f"- Negotiated protocol: {t['protocol']}",f"- Cipher: {t.get('cipher')}",
                       f"- Certificate expires: {t.get('not_after')} ({t.get('days_left')} days)",
                       f"- Trusted by default CA store: {'yes' if t.get('trusted') else 'no'}"]
-            from moprix.pdf_report import _tls_recommendation
+            from moprix.pdf_report import _tls_recommendation, _finding_impact
             for x in t.get("findings", []):
                 lines.append(f"- {x.get('id', 'MOP-UNKNOWN')} {x['severity'].upper()}: {x['issue']}")
                 lines.append(f"  - Evidence: {t.get('host', data.get('target', 'unknown'))}:{t.get('port', 443)}; negotiated {t.get('protocol', 'unknown')} / {t.get('cipher', 'unknown')}")
+                lines.append(f"  - What this means: {_finding_impact('tls', x)}")
                 lines.append(f"  - Recommended action: {_tls_recommendation(x['issue'])}")
         lines.append("")
     fp=data.get("fingerprint")
@@ -160,13 +163,14 @@ def to_markdown(data: dict, language: str = "en") -> str:
     lines += ["", "## Scope, limitations and interpretation", "",
               "Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.",
               "",
+              "Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Actual risk depends on exposure, application context, data sensitivity and compensating controls.",
               "moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests."]
     return localization.translate_report_text("\n".join(lines), language)
 
 def to_html(data: dict, language: str = "en") -> str:
     esc=html.escape
     findings_summary, passed_summary, observations_summary = _collect_report_data(data)
-    from moprix.pdf_report import _header_recommendation
+    from moprix.pdf_report import _header_recommendation, _finding_impact
     title=esc(str(data.get("target","Unknown target")))
     cards=[]
     p=data.get("ports")
@@ -179,8 +183,8 @@ def to_html(data: dict, language: str = "en") -> str:
     if h:
         if h.get("error"): content="<p class='error'>"+esc(h["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["detail"])+"</td></tr>" for x in h.get("findings",[]))
-            content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Finding ID</th><th>Severity</th><th>Header</th><th>Status</th><th>Detail</th></tr>{rows or '<tr><td colspan=5>No findings.</td></tr>'}</table>"
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["detail"])+"</td><td>"+esc(_finding_impact("headers", x))+"</td></tr>" for x in h.get("findings",[]))
+            content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Finding ID</th><th>Severity</th><th>Header</th><th>Status</th><th>Observed detail</th><th>What this means</th></tr>{rows or '<tr><td colspan=6>No findings.</td></tr>'}</table>"
         if not h.get("error"):
             recommendations = "".join("<li><strong>"+esc(x.get("header", "HTTP header"))+":</strong> "+esc(_header_recommendation(x))+"</li>" for x in h.get("findings", []))
             if recommendations:
@@ -190,9 +194,9 @@ def to_html(data: dict, language: str = "en") -> str:
     if w:
         if w.get("error"): content="<p class='error'>"+esc(w["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+esc(x.get("detail",""))+"</td><td>"+esc(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+esc(x.get("detail",""))+"</td><td>"+esc(_finding_impact("web", x))+"</td><td>"+esc(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
             notes="".join("<li>"+esc(x)+"</li>" for x in w.get("observations",[]))
-            content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Finding ID</th><th>Severity</th><th>Check</th><th>Detail</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=5>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
+            content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Finding ID</th><th>Severity</th><th>Check</th><th>Observed detail</th><th>What this means</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=6>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
         cards.append("<section><h2>Web configuration assessment</h2>"+content+"</section>")
     cr=data.get("crawl")
     if cr:
@@ -212,8 +216,8 @@ def to_html(data: dict, language: str = "en") -> str:
         else:
             items=[("Negotiated protocol",t.get("protocol")),("Cipher",t.get("cipher")),("Subject",t.get("subject")),("Issuer",t.get("issuer")),("Certificate expiry",t.get("not_after")),("Days remaining",t.get("days_left")),("Trusted by system CA store",t.get("trusted"))]
             dl="".join(f"<dt>{esc(k)}</dt><dd>{esc(str(v))}</dd>" for k,v in items)
-            from moprix.pdf_report import _tls_recommendation
-            findings="".join(f"<li><code>{esc(x.get('id','MOP-UNKNOWN'))}</code> <b>{esc(x['severity'].upper())}</b> — {esc(x['issue'])}<p><strong>Recommended action:</strong> {esc(_tls_recommendation(x['issue']))}</p></li>" for x in t.get("findings",[]))
+            from moprix.pdf_report import _tls_recommendation, _finding_impact
+            findings="".join(f"<li><code>{esc(x.get('id','MOP-UNKNOWN'))}</code> <b>{esc(x['severity'].upper())}</b> — {esc(x['issue'])}<p><strong>What this means:</strong> {esc(_finding_impact('tls', x))}</p><p><strong>Recommended action:</strong> {esc(_tls_recommendation(x['issue']))}</p></li>" for x in t.get("findings",[]))
             content=f"<dl>{dl}</dl><h3>Findings</h3><ul>{findings or '<li>No findings based on collected data.</li>'}</ul><p class='muted'>Only the negotiated protocol is reported; supported legacy versions are not exhaustively tested.</p>"
         cards.append("<section><h2>TLS inspection</h2>"+content+"</section>")
     fp=data.get("fingerprint")
@@ -241,7 +245,7 @@ def to_html(data: dict, language: str = "en") -> str:
         cards.append("<section><h2>Technical observations</h2><table><tr><th>Area</th><th>Observation</th></tr>"+
                      "".join("<tr><td>"+esc(area)+"</td><td>"+esc(detail)+"</td></tr>" for area, detail in observations_summary)+
                      "</table></section>")
-    cards.append("<section><h2>Scope, limitations and interpretation</h2><p>Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.</p><p>moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests.</p></section>")
+    cards.append("<section><h2>Scope, limitations and interpretation</h2><p>Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.</p><p>Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Actual risk depends on exposure, application context, data sensitivity and compensating controls.</p><p>moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests.</p></section>")
     html_doc = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>moprix assessment — """+title+"""</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e7edf7;font:15px/1.6 Inter,system-ui,sans-serif}

@@ -70,4 +70,4 @@ moprix informa de observaciones; no demuestra que exista una vulnerabilidad ni q
 
 ## Estrategia de pruebas
 
-Las pruebas utilizan servicios TCP, HTTP y TLS locales y respuestas DNS/HTTP simuladas. CI prueba Python 3.9–3.13, construye el paquete y ejecuta una comprobación en Windows. Estas pruebas validan el comportamiento implementado, pero no garantizan compatibilidad con todas las redes, servidores, proxies o configuraciones de sistema operativo.
+Las pruebas utilizan servicios TCP, HTTP y TLS locales y respuestas DNS/HTTP simuladas. CI prueba Python 3.11–3.13, construye el paquete y ejecuta una comprobación en Windows. Estas pruebas validan el comportamiento implementado, pero no garantizan compatibilidad con todas las redes, servidores, proxies o configuraciones de sistema operativo.

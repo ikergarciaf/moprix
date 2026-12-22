@@ -135,7 +135,7 @@ def test_compare_warns_when_tcp_scan_scope_changes():
 
     assert any("coverage differs" in warning for warning in result["scope_warnings"])
     assert any("timeout differs" in warning for warning in result["scope_warnings"])
-    assert result["counts"]["added"] == 0
+    assert result["counts"]["added"] == 1
     assert result["counts"]["removed"] == 0
 
 

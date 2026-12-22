@@ -46,3 +46,111 @@ def test_deep_profile_respects_explicit_port_override(monkeypatch):
     args = cli.build_parser().parse_args(["all", "example.test", "--profile", "deep", "-p", "80,443", "-q"])
     cli.run(args, "example.test")
     assert seen["ports"] == [80, 443]
+
+
+
+def test_custom_profile_file_loads_and_applies_settings(tmp_path):
+    import json
+    from moprix import profiles
+
+    source = tmp_path / "external-web.json"
+    source.write_text(json.dumps({
+        "name": "External web review",
+        "profile": "deep",
+        "ports": "80,443,8080",
+        "timeout": 2.5,
+        "threads": 24,
+        "max_pages": 45,
+        "max_depth": 3,
+        "max_requests": 75,
+        "delay": 1.5,
+        "crawl_timeout": 8.0,
+        "include_subdomains": True,
+    }), encoding="utf-8")
+
+    settings = profiles.load_profile(str(source))
+    args = cli.build_parser().parse_args(["all", "example.test"])
+
+    profiles.apply_profile(args, settings)
+
+    assert args.profile == "deep"
+    assert args.ports == "80,443,8080"
+    assert args.timeout == 2.5
+    assert args.threads == 24
+    assert args.max_pages == 45
+    assert args.max_depth == 3
+    assert args.max_requests == 75
+    assert args.delay == 1.5
+    assert args.crawl_timeout == 8.0
+    assert args.include_subdomains is True
+    assert args.profile_name == "External web review"
+
+
+def test_explicit_cli_options_override_custom_profile(tmp_path):
+    import json
+    from moprix import profiles
+
+    source = tmp_path / "profile.json"
+    source.write_text(json.dumps({
+        "profile": "deep",
+        "ports": "80,443",
+        "timeout": 2.0,
+        "max_pages": 60,
+    }), encoding="utf-8")
+
+    settings = profiles.load_profile(str(source))
+    args = cli.build_parser().parse_args([
+        "all", "example.test", "--profile", "standard", "--ports", "22", "--timeout", "3",
+    ])
+
+    profiles.apply_profile(
+        args, settings,
+        explicit_options={"--profile", "--ports", "--timeout"},
+    )
+
+    assert args.profile == "standard"
+    assert args.ports == "22"
+    assert args.timeout == 3.0
+    assert args.max_pages == 60
+
+
+def test_custom_profile_rejects_unknown_keys_and_invalid_values(tmp_path):
+    import json
+    import pytest
+    from moprix import profiles
+
+    source = tmp_path / "invalid.json"
+    source.write_text(json.dumps({"profile": "fast"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="profile"):
+        profiles.load_profile(str(source))
+
+    source.write_text(json.dumps({"unexpected": True}), encoding="utf-8")
+    with pytest.raises(ValueError, match="Unknown profile setting"):
+        profiles.load_profile(str(source))
+
+    source.write_text(json.dumps({"timeout": float("nan")}), encoding="utf-8")
+    with pytest.raises(ValueError, match="timeout"):
+        profiles.load_profile(str(source))
+
+
+def test_custom_profile_file_is_loaded_by_all_command(tmp_path, monkeypatch, capsys):
+    import json
+
+    source = tmp_path / "profile.json"
+    source.write_text(json.dumps({"profile": "deep", "ports": "80,443"}), encoding="utf-8")
+    seen = {}
+
+    def fake_run(args, host):
+        seen["profile"] = args.profile
+        seen["ports"] = args.ports
+        return {}
+
+    monkeypatch.setattr(cli, "run", fake_run)
+    monkeypatch.setattr(cli.report, "build", lambda host, **sections: {})
+    monkeypatch.setattr(cli.report, "to_terminal", lambda data: "report")
+
+    result = cli.main(["all", "example.test", "--profile-file", str(source), "-q"])
+
+    assert result == 0
+    assert seen == {"profile": "deep", "ports": "80,443"}
+    capsys.readouterr()

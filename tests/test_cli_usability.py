@@ -26,3 +26,42 @@ def test_bare_target_defaults_to_quick_scan(monkeypatch, capsys):
     assert result == 0
     assert called == {"command": "quick", "host": "example.com"}
     assert "report" in capsys.readouterr().out
+
+
+
+def test_progress_reports_elapsed_time_and_completion(monkeypatch, capsys):
+    from moprix import ui
+
+    class TTY:
+        def isatty(self):
+            return True
+
+    monkeypatch.setattr(ui.sys, "stderr", TTY())
+    ticks = iter([10.0, 12.4, 13.1])
+    monkeypatch.setattr(ui.time, "monotonic", lambda: next(ticks))
+
+    progress = ui.Progress("ports")
+    progress(5, 10)
+    progress.close()
+
+    output = capsys.readouterr().err
+    assert "ports: 5/10 (50%)" in output
+    assert "00:02" in output
+    assert "ports completed in 00:03" in output
+
+
+def test_progress_handles_empty_total_without_division_error(monkeypatch, capsys):
+    from moprix import ui
+
+    class TTY:
+        def isatty(self):
+            return True
+
+    monkeypatch.setattr(ui.sys, "stderr", TTY())
+    monkeypatch.setattr(ui.time, "monotonic", lambda: 1.0)
+
+    progress = ui.Progress("empty")
+    progress(0, 0)
+    progress.close()
+
+    assert "empty: 0/0 (0%)" in capsys.readouterr().err

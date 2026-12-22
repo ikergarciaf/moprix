@@ -142,6 +142,7 @@ _TRANSLATIONS.update({
 
 _TRANSLATIONS.update({
     "What this means": "Qué significa",
+    "Browsers are not being told to prefer HTTPS on future visits. This can weaken protection against downgrade attacks when users revisit the site through an insecure link.": "No se indica a los navegadores que prioricen HTTPS en futuras visitas. Esto puede reducir la protección frente a intentos de degradación cuando se vuelve al sitio mediante un enlace no seguro.",
     "The browser is not being told to prefer HTTPS on future visits. This can weaken protection against downgrade attacks when users revisit the site through an insecure link.": "No se indica a los navegadores que prioricen HTTPS en futuras visitas. Esto puede reducir la protección frente a intentos de degradación cuando se vuelve al sitio mediante un enlace no seguro.",
     "The browser is not given a policy that restricts where scripts and other resources may load from. If an injection weakness exists elsewhere, the impact may be greater.": "El navegador no recibe una política que limite el origen de scripts y otros recursos. Si existe además un fallo de inyección, sus consecuencias podrían ser mayores.",
     "The page may be embeddable by another website. If sensitive actions are available, this can increase exposure to clickjacking.": "Otro sitio web podría insertar esta página en un marco. Si permite realizar acciones sensibles, esto puede aumentar la exposición a ataques de clickjacking.",

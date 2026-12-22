@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 _TRANSLATIONS = {
+    'lang="en"': 'lang="es"',
     "Executive summary": "Resumen ejecutivo",
     "Technical findings and remediation": "Hallazgos técnicos y correcciones",
     "Findings and remediation": "Hallazgos y correcciones",

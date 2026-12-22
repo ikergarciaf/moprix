@@ -163,6 +163,7 @@ def to_markdown(data: dict, language: str = "en") -> str:
     lines += ["", "## Scope, limitations and interpretation", "",
               "Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.",
               "",
+              "Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Actual risk depends on exposure, application context, data sensitivity and compensating controls.",
               "moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests."]
     return localization.translate_report_text("\n".join(lines), language)
 
@@ -244,7 +245,7 @@ def to_html(data: dict, language: str = "en") -> str:
         cards.append("<section><h2>Technical observations</h2><table><tr><th>Area</th><th>Observation</th></tr>"+
                      "".join("<tr><td>"+esc(area)+"</td><td>"+esc(detail)+"</td></tr>" for area, detail in observations_summary)+
                      "</table></section>")
-    cards.append("<section><h2>Scope, limitations and interpretation</h2><p>Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.</p><p>moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests.</p></section>")
+    cards.append("<section><h2>Scope, limitations and interpretation</h2><p>Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.</p><p>Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Actual risk depends on exposure, application context, data sensitivity and compensating controls.</p><p>moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests.</p></section>")
     html_doc = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>moprix assessment — """+title+"""</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e7edf7;font:15px/1.6 Inter,system-ui,sans-serif}

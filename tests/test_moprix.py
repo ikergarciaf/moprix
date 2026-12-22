@@ -902,6 +902,8 @@ def test_reports_include_ip_for_each_open_port():
     assert "192.0.2.11" in markdown
     assert "192.0.2.11" in html_report
     assert any("192.0.2.11" in detail for _, detail in observations)
+    assert any(area == "Resolved addresses" and "192.0.2.10" in detail and "192.0.2.11" in detail
+               for area, detail in observations)
 
 
 def test_report_language_localizes_markdown_and_html():

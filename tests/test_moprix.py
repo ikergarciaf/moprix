@@ -821,3 +821,30 @@ def test_markdown_and_html_reports_include_executive_summary_and_limitations():
     assert "Recommended actions" in html_report
     assert "Disable weak cipher suites" in markdown
     assert "Disable weak cipher suites" in html_report
+
+
+def test_report_command_renders_saved_json_without_rescanning(tmp_path, monkeypatch):
+    from moprix import cli
+
+    source = tmp_path / "assessment.json"
+    output = tmp_path / "assessment.html"
+    data = report.build("example.test", headers={
+        "url": "https://example.test", "status": 200, "grade": "A", "score": 100,
+        "findings": [], "passed": ["Content-Security-Policy present"],
+    })
+    source.write_text(report.to_json(data), encoding="utf-8")
+    monkeypatch.setattr(cli, "run", lambda *args, **kwargs: pytest.fail("report export must not run a scan"))
+
+    assert cli.main(["report", str(source), "-o", str(output), "-q"]) == 0
+    rendered = output.read_text(encoding="utf-8")
+    assert "example.test" in rendered
+    assert "Executive summary" in rendered
+
+
+def test_report_command_rejects_unsupported_output_extension(tmp_path, capsys):
+    from moprix import cli
+
+    source = tmp_path / "assessment.json"
+    source.write_text(report.to_json(report.build("example.test")), encoding="utf-8")
+    assert cli.main(["report", str(source), "-o", str(tmp_path / "assessment.csv"), "-q"]) == 2
+    assert "must end in" in capsys.readouterr().err

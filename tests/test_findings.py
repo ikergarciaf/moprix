@@ -124,3 +124,20 @@ def test_finding_confidence_and_validation_are_visible_in_reports():
     assert "Requires manual validation" in markdown
     assert "Evidence confidence" in html
     assert "[HIGH confidence]" in terminal
+
+
+
+def test_wildcard_cors_evidence_is_high_confidence_but_reflection_is_medium():
+    wildcard = report.build("example.test", web={"findings": [{
+        "title": "CORS allows every origin",
+        "detail": "Access-Control-Allow-Origin: *",
+        "severity": "medium",
+    }]})
+    reflected = report.build("example.test", web={"findings": [{
+        "title": "CORS reflects an arbitrary origin",
+        "detail": "The supplied test Origin was reflected.",
+        "severity": "medium",
+    }]})
+
+    assert wildcard["web"]["findings"][0]["confidence"] == "high"
+    assert reflected["web"]["findings"][0]["confidence"] == "medium"

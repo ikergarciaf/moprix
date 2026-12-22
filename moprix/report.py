@@ -43,7 +43,12 @@ def _finding_confidence(section: str, item: dict) -> str:
         title = str(item.get("title", "")).casefold()
         if "cookie" in title:
             return "high"
-        if "cors" in title or "trace" in title:
+        if "cors" in title:
+            detail = str(item.get("detail", "")).casefold()
+            if "every origin" in title or "wildcard" in title or "*" in detail:
+                return "high"
+            return "medium"
+        if "trace" in title:
             return "medium"
     return "medium"
 

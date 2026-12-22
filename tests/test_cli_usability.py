@@ -32,11 +32,14 @@ def test_bare_target_defaults_to_quick_scan(monkeypatch, capsys):
 def test_progress_reports_elapsed_time_and_completion(monkeypatch, capsys):
     from moprix import ui
 
-    class TTY:
+    from io import StringIO
+
+    class TTY(StringIO):
         def isatty(self):
             return True
 
-    monkeypatch.setattr(ui.sys, "stderr", TTY())
+    stream = TTY()
+    monkeypatch.setattr(ui.sys, "stderr", stream)
     ticks = iter([10.0, 12.4, 13.1])
     monkeypatch.setattr(ui.time, "monotonic", lambda: next(ticks))
 
@@ -44,7 +47,7 @@ def test_progress_reports_elapsed_time_and_completion(monkeypatch, capsys):
     progress(5, 10)
     progress.close()
 
-    output = capsys.readouterr().err
+    output = stream.getvalue()
     assert "ports: 5/10 (50%)" in output
     assert "00:02" in output
     assert "ports completed in 00:03" in output
@@ -53,15 +56,18 @@ def test_progress_reports_elapsed_time_and_completion(monkeypatch, capsys):
 def test_progress_handles_empty_total_without_division_error(monkeypatch, capsys):
     from moprix import ui
 
-    class TTY:
+    from io import StringIO
+
+    class TTY(StringIO):
         def isatty(self):
             return True
 
-    monkeypatch.setattr(ui.sys, "stderr", TTY())
+    stream = TTY()
+    monkeypatch.setattr(ui.sys, "stderr", stream)
     monkeypatch.setattr(ui.time, "monotonic", lambda: 1.0)
 
     progress = ui.Progress("empty")
     progress(0, 0)
     progress.close()
 
-    assert "empty: 0/0 (0%)" in capsys.readouterr().err
+    assert "empty: 0/0 (0%)" in stream.getvalue()

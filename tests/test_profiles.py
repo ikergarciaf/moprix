@@ -154,3 +154,67 @@ def test_custom_profile_file_is_loaded_by_all_command(tmp_path, monkeypatch, cap
     assert result == 0
     assert seen == {"profile": "deep", "ports": "80,443"}
     capsys.readouterr()
+
+
+
+def test_run_uses_custom_profile_settings(monkeypatch):
+    from moprix import profiles
+
+    calls = {}
+    monkeypatch.setattr(cli.ports, "scan", lambda host, selected, **kwargs: (
+        calls.update({"ports": selected, **kwargs}) or {
+            "host": host, "ip": "192.0.2.1", "scanned": len(selected),
+            "open_ports": [{"port": 80, "service": "http"}],
+        }))
+    monkeypatch.setattr(cli.headers, "audit", lambda *a, **k: (
+        calls.update({"headers_verify_tls": k.get("verify_tls")}) or {
+            "url": "http://example.test", "grade": "A", "score": 100, "findings": [],
+        }))
+    monkeypatch.setattr(cli.fingerprint, "analyze", lambda *a, **k: {"technologies": []})
+    monkeypatch.setattr(cli.web_assessment, "audit", lambda *a, **k: (
+        calls.update({"web_verify_tls": k.get("verify_tls")}) or {"url": "http://example.test", "findings": []}))
+    monkeypatch.setattr(cli.crawler, "crawl", lambda url, **kwargs: (
+        calls.update({"crawl": kwargs}) or {
+            "url": url, "pages": [], "pages_visited": 0, "forms": [],
+            "parameter_names": [], "resources": [], "robots": {"status": 404},
+            "robots_blocked": [], "redirects": [], "errors": [],
+            "forms_submitted": 0, "redirects_followed": 0,
+        }))
+
+    args = cli.build_parser().parse_args(["all", "example.test", "-q"])
+    settings = {
+        "profile": "deep", "ports": "80,443", "timeout": 2.5,
+        "threads": 24, "no_banner": True, "insecure": True,
+        "max_pages": 45, "max_depth": 3, "max_requests": 75,
+        "delay": 1.5, "crawl_timeout": 8.0,
+    }
+    profiles.apply_profile(args, settings)
+    sections = cli.run(args, "example.test")
+
+    assert calls["ports"] == [80, 443]
+    assert calls["timeout"] == 2.5
+    assert calls["threads"] == 24
+    assert calls["banners"] is False
+    assert calls["headers_verify_tls"] is False
+    assert calls["web_verify_tls"] is False
+    assert calls["crawl"]["max_pages"] == 45
+    assert calls["crawl"]["max_depth"] == 3
+    assert calls["crawl"]["max_requests"] == 75
+    assert calls["crawl"]["delay"] == 1.5
+    assert calls["crawl"]["timeout"] == 8.0
+    assert calls["crawl"]["verify_tls"] is False
+    assert "crawl" in sections
+
+
+def test_custom_profile_rejects_malformed_and_oversized_files(tmp_path):
+    import pytest
+    from moprix import profiles
+
+    source = tmp_path / "bad.json"
+    source.write_text("{", encoding="utf-8")
+    with pytest.raises(ValueError, match="valid JSON"):
+        profiles.load_profile(str(source))
+
+    source.write_text(" " * 65537, encoding="utf-8")
+    with pytest.raises(ValueError, match="64 KiB"):
+        profiles.load_profile(str(source))

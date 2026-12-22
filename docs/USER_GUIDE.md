@@ -107,6 +107,17 @@ The `web` command sends one GET request with a harmless test Origin and one OPTI
 
 The `deep` profile expands TCP scanning to ports 1–1024 plus the common ports and runs the bounded web crawler when a web service is detected. Tune the crawler with `--max-pages`, `--max-depth`, `--max-requests` and `--delay`. Subdomain discovery still requires `--include-subdomains`.
 
+### Reusable JSON profiles
+
+You can store repeatable settings in a JSON file and load them with the all command:
+
+```bash
+moprix all example.com --profile-file examples/profiles/external-web.json -o report.pdf
+```
+
+The example profile in examples/profiles/external-web.json controls the profile type, TCP port list, timeout, worker count, crawler limits and optional subdomain discovery. Command-line options explicitly supplied in the same invocation take precedence over values in the file. Profile files are validated strictly; unknown keys, invalid ranges and malformed JSON are rejected. Review the target and authorisation scope before using a profile, especially when it enables subdomain discovery or disables TLS verification.
+
+
 ## Asset inventory
 
 From a saved JSON report, run moprix inventory assessment.json -o inventory.csv or -o inventory.json. The inventory includes the target, discovered subdomains, IP addresses and observed TCP services. It does not imply that discovered subdomains were port-scanned.

@@ -2,21 +2,17 @@
 
 ## Unreleased
 
-- Require ReportLab 5.1.3 or newer and Python 3.11+ to use the maintained PDF dependency chain.
+## 0.13.0 - 2026-12-22
 
-- Hardened HTTP banner handling so response cookies, credentials and response bodies are not copied into reports or exports.
-- Added offline report regeneration from saved JSON assessments, without repeating network requests.
 - Added Spanish and English PDF, HTML and Markdown reports, with Spanish as the CLI default.
 - Added plain-language impact explanations for HTTP headers, web configuration and TLS findings, plus context explaining how severity should be interpreted.
-- Expanded TCP discovery across every unique IPv4/IPv6 address returned by DNS and retained the address associated with each open port.
-- Added resolved IP addresses beside open ports in terminal, Markdown, HTML and PDF reporting.
-- Clarified that port discovery uses TCP connect only and does not scan UDP; aligned user guides with the supported Python 3.11+ runtime.
-- Added reproducible installation instructions pinned to the current release and clarified how to upgrade to a selected tag.
-- Added structured GitHub issue forms and a pull request template to improve bug reports, feature proposals and review quality.
-- Corrected the Spanish contribution guide's project branding.
-- Updated GitHub Actions dependencies for Python setup, checkout, artifact upload and CodeQL.
-- Added scheduled dependency updates and automated Python dependency and CodeQL security checks.
-- Documented semantic versioning and the release checklist for repeatable, verifiable releases.
+- Added offline report regeneration from saved JSON assessments, without repeating network requests.
+- Hardened HTTP banner handling so response cookies, credentials and response bodies are not copied into reports or exports.
+- Expanded TCP discovery across every unique IPv4/IPv6 address returned by DNS and retained the address associated with each open port; reports now show resolved IPs beside open ports.
+- Clarified TCP-only scanning scope and documented that UDP is not scanned.
+- Require Python 3.11+ and ReportLab 5.1.3+ for the maintained PDF dependency chain.
+- Updated GitHub Actions dependencies and aligned installation, compatibility and security documentation.
+- Added a gated release workflow that validates tests, performs a bounded authorized-site assessment, builds the Windows executable and publishes a checksum-verified GitHub Release.
 
 ## 0.12.0 - 2026-12-21
 

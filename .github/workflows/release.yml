@@ -1,0 +1,201 @@
+name: Release moprix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pyproject.toml"
+      - "moprix/__init__.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: moprix-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      previous_tag: ${{ steps.version.outputs.previous_tag }}
+      should_release: ${{ steps.version.outputs.should_release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Determine and validate release version
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          VERSION="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          INIT_VERSION="$(python -c 'import re; print(re.search(r"__version__ = \"([^\"]+)\"", open("moprix/__init__.py").read()).group(1))')"
+          if [[ "$VERSION" != "$INIT_VERSION" ]]; then
+            echo "pyproject.toml and moprix/__init__.py versions do not match."
+            exit 1
+          fi
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release version must use MAJOR.MINOR.PATCH semantic versioning."
+            exit 1
+          fi
+          TAG="v$VERSION"
+          LATEST="$(gh release list --limit 1 --json tagName --jq '.[0].tagName' 2>/dev/null || true)"
+          if [[ "$LATEST" == "$TAG" ]]; then
+            echo "Version $TAG is already the latest published release; nothing to do."
+            SHOULD_RELEASE=false
+          else
+            if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+              echo "Tag $TAG already exists. Refusing to move or reuse a release tag."
+              exit 1
+            fi
+            SHOULD_RELEASE=true
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "previous_tag=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "should_release=$SHOULD_RELEASE" >> "$GITHUB_OUTPUT"
+
+  validate-and-scan:
+    permissions:
+      contents: read
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies and audit tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+          python -m pip install pip-audit
+      - name: Audit runtime dependencies
+        run: pip-audit --local --ignore-vuln CVE-2026-137940
+      - name: Install test and build dependencies
+        run: python -m pip install pytest build
+      - name: Verify release version and run full test suite
+        run: |
+          moprix --version
+          test "$(moprix --version)" = "moprix ${{ needs.prepare.outputs.version }}"
+          python -m pytest -q
+          python -m build
+      - name: Run bounded assessment against the pre-authorized website
+        run: |
+          mkdir -p artifacts
+          # Fixed target and conservative limits: four TCP ports, five workers,
+          # one-second connect timeout, no banner grabbing, and a same-origin
+          # crawler capped at 20 pages / 30 requests with a one-second delay.
+          moprix all sport.cdpuebla.es -p 80,443,8080,8443 --threads 5 --timeout 1 --no-banner -q --no-color -o artifacts/site-assessment.json
+          moprix crawl https://sport.cdpuebla.es/ --max-pages 20 --max-depth 2 --max-requests 30 --delay 1 --timeout 5 -q --no-color -o artifacts/site-crawl.json
+      - name: Regenerate and validate report formats offline
+        run: |
+          set -euo pipefail
+          for source in site-assessment site-crawl; do
+            moprix report "artifacts/$source.json" -o "artifacts/$source.pdf" --language es --report-mode full -q --no-color
+            moprix report "artifacts/$source.json" -o "artifacts/$source.html" --language es -q --no-color
+            moprix report "artifacts/$source.json" -o "artifacts/$source.md" --language es -q --no-color
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for name in ("site-assessment", "site-crawl"):
+              data = json.loads(Path(f"artifacts/{name}.json").read_text(encoding="utf-8"))
+              assert data.get("tool") == "moprix", f"{name}: unexpected report tool"
+              assert data.get("target"), f"{name}: target missing"
+              for ext in (".pdf", ".html", ".md"):
+                  path = Path(f"artifacts/{name}{ext}")
+                  assert path.is_file() and path.stat().st_size > 100, f"{path}: missing or empty"
+              assert Path(f"artifacts/{name}.pdf").read_bytes().startswith(b"%PDF-"), f"{name}: invalid PDF"
+          print("Both assessments and their PDF, HTML and Markdown regenerations are valid.")
+          PY
+          echo "The authorized-site assessment completed and all report formats regenerated successfully." >> "$GITHUB_STEP_SUMMARY"
+          echo "Reports are intentionally not uploaded: they can contain infrastructure metadata belonging to the target." >> "$GITHUB_STEP_SUMMARY"
+
+  windows-build:
+    permissions:
+      contents: read
+    needs: [prepare, validate-and-scan]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install package and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+          python -m pip install pyinstaller
+      - name: Build standalone Windows x64 executable
+        run: pyinstaller --clean --noconfirm --onefile --name moprix --collect-all reportlab --collect-data moprix moprix/__main__.py
+      - name: Smoke-test standalone executable
+        shell: pwsh
+        run: |
+          $expected = "moprix ${{ needs.prepare.outputs.version }}"
+          $actual = & .\dist\moprix.exe --version
+          if ($actual -ne $expected) { throw "Expected $expected but got $actual" }
+          .\dist\moprix.exe --help | Out-Null
+          .\dist\moprix.exe completion bash | Out-Null
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash .\dist\moprix.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  moprix.exe" | Out-File .\dist\moprix.exe.sha256 -Encoding ascii
+      - name: Upload Windows release assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: moprix-windows-x64
+          path: |
+            dist/moprix.exe
+            dist/moprix.exe.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [prepare, validate-and-scan, windows-build]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          name: moprix-windows-x64
+          path: release-assets
+      - name: Publish GitHub Release with verified Windows assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          ## Highlights
+
+          - Bilingual Spanish/English PDF, HTML and Markdown reporting.
+          - Plain-language impact explanations for HTTP headers, web configuration and TLS findings.
+          - Offline report regeneration from saved JSON assessments.
+          - Safer HTTP banner handling that excludes response cookies, credentials and bodies.
+          - Multi-address IPv4/IPv6 TCP discovery with per-IP port attribution.
+          - Python 3.11+ and ReportLab 5.1.3+ runtime baseline.
+
+          ## Scope
+
+          moprix is an authorized reconnaissance and initial exposure-assessment tool. It is not an exploit framework, a full vulnerability scanner, or a replacement for Nmap. It performs TCP connect scanning only; UDP is not scanned. Findings are observations that require manual validation.
+
+          The Windows x64 executable is not digitally signed. Verify its SHA-256 checksum before use.
+          EOF
+          gh release create "${{ needs.prepare.outputs.tag }}" --target "$GITHUB_SHA" --title "moprix ${{ needs.prepare.outputs.tag }}" --notes-file release-notes.md release-assets/moprix.exe release-assets/moprix.exe.sha256

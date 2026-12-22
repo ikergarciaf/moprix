@@ -26,14 +26,13 @@ The version in `pyproject.toml` is the package release version. Keep `moprix/__i
 
 ## Publishing
 
-1. Merge the validated release pull request into `main`.
-2. Verify the version on `main` and confirm all required workflows are green.
-3. Create an annotated tag named `vX.Y.Z` pointing to the exact release commit on `main`.
-4. Publish a GitHub Release for that tag. Summarise only changes since the previous release, call out breaking changes and known limitations, and link to the changelog.
-5. The Windows executable workflow builds the x64 standalone executable, smoke-tests it, calculates SHA-256 and attaches both files to the release.
-6. Verify that the tag resolves to the intended commit and that the release assets exist. Compare the downloaded executable's SHA-256 with the published checksum.
+1. Open a release pull request that synchronizes `pyproject.toml`, `moprix/__init__.py`, the changelog and compatibility documentation.
+2. Merge only after CI, Windows smoke tests, CodeQL, dependency audit and the demo-lab workflow pass.
+3. A package-version change on `main` starts the gated `Release moprix` workflow. It reruns the test suite, performs the bounded authorized-site validation configured in that workflow, regenerates PDF/HTML/Markdown reports from saved JSON without uploading target reports, builds and smoke-tests the Windows x64 executable, calculates SHA-256, then creates the tag and GitHub Release.
+4. Verify that the release tag points to the intended commit and that `moprix.exe` and `moprix.exe.sha256` are attached. Compare the downloaded executable's SHA-256 with the published checksum.
+5. Update the stable release tag in the English and Spanish README installation commands to the newly published version.
 
-A release is not complete merely because a tag exists: the release page, correct commit, successful build and expected assets must all be checked.
+The release workflow deliberately does not publish assessment reports: they can contain infrastructure metadata belonging to the target. A release is not complete merely because a tag exists; the release page, correct commit, successful build and expected assets must all be checked.
 
 ## After publishing
 

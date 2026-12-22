@@ -250,7 +250,7 @@ main{max-width:1080px;margin:48px auto;padding:0 24px}header{padding:30px 0 24px
 .brand{color:#65d5c4;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}h1{font-size:clamp(28px,5vw,42px);margin:8px 0}
 .meta,.muted{color:#9aabc4}section{background:#121a2b;border:1px solid #26334a;border-radius:14px;padding:24px;margin:22px 0}
 code{color:#65d5c4;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid #26334a;vertical-align:top}th{color:#9aabc4;font-size:12px;text-transform:uppercase}.error{color:#ff8585}footer{color:#9aabc4;font-size:12px;padding:24px 0 50px}</style></head>
-<body><main><header><div class="brand">moprix · Security assessment</div><h1>"""+title+"""</h1><div class="meta">Generated """+esc(str(data.get("generated","")))+""" · Version """+esc(str(data.get("version","")))+"""</div></header>"""+ "".join(cards)+"""<footer>moprix provides reconnaissance observations, not a guarantee of security. Validate findings manually and only assess systems with explicit authorization.</footer></main></body></html>"""
+<body><main><header><div class="brand">moprix · Security assessment</div><h1>""", language)+title+"""</h1><div class="meta">Generated """+esc(str(data.get("generated","")))+""" · Version """+esc(str(data.get("version","")))+"""</div></header>"""+ "".join(cards)+"""<footer>moprix provides reconnaissance observations, not a guarantee of security. Validate findings manually and only assess systems with explicit authorization.</footer></main></body></html>""", language)
 
 def to_terminal(data: dict) -> str:
     out=[ui.bold(f"Target: {data.get('target','')}"),ui.dim(f"Generated {data.get('generated','')}"),""]

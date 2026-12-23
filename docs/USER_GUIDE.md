@@ -86,7 +86,7 @@ A target without a subcommand starts the quick profile. It scans the configured 
 moprix
 ```
 
-Choose quick reconnaissance, focused modules, a standard full scan or a deep full scan (expanded TCP coverage and bounded crawler), then enter the target. The CLI does not verify authorization: use moprix only on systems you own or have explicit permission to assess.
+Choose between a quick scan (recommended for a first look) and a standard full scan. Enter the domain, IP or URL, then optionally provide a report filename. Use moprix only on systems you own or have explicit permission to assess.
 
 ### Focused commands
 

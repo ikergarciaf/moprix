@@ -110,15 +110,15 @@ def render_report_bundle(data: dict, report_mode: str="full", language: str="es"
         "files": list(files),
     }
     readme = (
-        "Moprix - paquete de informes\\n"
-        "================================\\n\\n"
-        "Este paquete contiene el mismo análisis en cuatro formatos.\\n"
-        "- informe.pdf: documento completo para lectura y entrega.\\n"
-        "- informe.html: versión web independiente.\\n"
-        "- informe.json: datos estructurados para reutilización.\\n"
-        "- informe.md: versión de texto en Markdown.\\n\\n"
+        "Moprix - paquete de informes\n"
+        "================================\n\n"
+        "Este paquete contiene el mismo análisis en cuatro formatos.\n"
+        "- informe.pdf: documento completo para lectura y entrega.\n"
+        "- informe.html: versión web independiente.\n"
+        "- informe.json: datos estructurados para reutilización.\n"
+        "- informe.md: versión de texto en Markdown.\n\n"
         "Los datos técnicos y las evidencias se conservan en el JSON. "
-        "Los hallazgos requieren validación manual.\\n"
+        "Los hallazgos requieren validación manual.\n"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
@@ -297,7 +297,7 @@ def main(argv: list[str] | None=None) -> int:
         ui.setup(False if args.no_color else None)
         try:
             if args.output and Path(args.output).suffix.lower() not in (".json",".md",".html",".pdf",".zip"):
-                raise ValueError("Output file must end in .pdf, .html, .json or .md")
+                raise ValueError("Output file must end in .pdf, .html, .json, .md or .zip")
             baseline=compare.load_report(args.baseline)
             current=compare.load_report(args.current)
             result=compare.compare_reports(baseline,current)
@@ -319,7 +319,7 @@ def main(argv: list[str] | None=None) -> int:
                 ui.status(f"Using custom profile: {settings['name']}",args.quiet)
         host=normalize_target(args.target)
         if args.output and Path(args.output).suffix.lower() not in (".json",".md",".html",".pdf"):
-            raise ValueError("Output file must end in .pdf, .html, .json or .md")
+            raise ValueError("Output file must end in .pdf, .html, .json, .md or .zip")
         if getattr(args,"timeout",1.0)<=0: raise ValueError("Timeout must be greater than zero")
         sections=run(args,host)
     except (ValueError,FileNotFoundError) as exc: ui.error(str(exc)); return 2

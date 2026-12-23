@@ -83,7 +83,6 @@ _TRANSLATIONS = {
     "high": "alta",
     "medium": "media",
     "low": "baja",
-    "info": "informativa",
     "Findings:": "Hallazgos:",
     "Successful checks:": "Comprobaciones correctas:",
     "Added:": "Añadidos:",
@@ -181,14 +180,67 @@ _TRANSLATIONS.update({
     "Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Actual risk depends on exposure, application context, data sensitivity and compensating controls.": "Las etiquetas de gravedad sirven para orientar la prioridad; no confirman que una vulnerabilidad sea explotable. El riesgo real depende de la exposición, el contexto de la aplicación, la sensibilidad de los datos y las medidas compensatorias.",
 })
 
+
+_TRANSLATIONS.update({
+    "Open port": "Puerto abierto",
+    "UDP was not scanned.": "UDP no se analizó.",
+    "No version identified": "Versión no identificada",
+    "no version identified": "versión no identificada",
+    "Server info-leak": "Exposición de información del servidor",
+    "informational/other": "informativo/otros",
+    "Informational": "Informativo",
+    "INFORMATIONAL/OTHER": "INFORMATIVA/OTROS",
+    "Observed detail": "Detalle observado",
+    "Recommendation": "Recomendación",
+    "Check": "Comprobación",
+    "Finding": "Hallazgo",
+    "findings": "hallazgos",
+    "successful checks": "comprobaciones correctas",
+    "Critical": "Crítica",
+    "High": "Alta",
+    "Medium": "Media",
+    "Low": "Baja",
+    "Page title": "Título de la página",
+    "Findings are observations to validate, not proof of exploitability or a complete security rating.": "Los hallazgos son observaciones que deben validarse; no demuestran que exista una vía de explotación ni constituyen una valoración completa de seguridad.",
+    "A check not listed as successful is not necessarily a failure; some modules may not have run.": "Que una comprobación no figure como correcta no significa necesariamente que haya fallado; puede que algunos módulos no se hayan ejecutado.",
+})
+
 def translate_report_text(value: str, language: str = "en") -> str:
-    """Translate report labels and standard explanatory text; preserve technical evidence."""
+    """Translate complete report labels and phrases without altering technical data."""
     if language not in ("es", "en"):
         raise ValueError("Report language must be 'es' or 'en'.")
     if language == "en":
         return value
+
     result = value
+    # Match complete labels/phrases only. Substring replacement corrupts
+    # technical identifiers, English words and HTML/CSS (e.g. overflow-wrap,
+    # info-leak, followed and INFORME).
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
-        result = result.replace(source, target)
-    result = re.sub(r"\b(critical|high|medium|low|info)\b", lambda m: _TRANSLATIONS.get(m.group(1), m.group(1)), result, flags=re.I)
+        pattern = re.compile(r"(?<!\\w)" + re.escape(source) + r"(?!\\w)")
+        result = pattern.sub(lambda _match, replacement=target: replacement, result)
+
+    # These observations contain dynamic counts, so translate the complete
+    # sentence rather than individual English fragments.
+    result = re.sub(
+        r"(\\d+) successful checks recorded",
+        lambda m: f"Se registraron {m.group(1)} comprobaciones correctas",
+        result,
+    )
+    result = re.sub(
+        r"(\\d+) open out of (\\d+) TCP connection attempts across (\\d+) resolved address\\(es\\)\\. UDP was not scanned\\.",
+        lambda m: (
+            f"{m.group(1)} puertos abiertos de {m.group(2)} intentos de conexión TCP "
+            f"en {m.group(3)} direcciones resueltas. No se realizó análisis UDP."
+        ),
+        result,
+    )
+    # Translate severity words as standalone tokens; never rewrite substrings
+    # such as "overflow" or "followed".
+    result = re.sub(
+        r"\\b(critical|high|medium|low)\\b",
+        lambda m: _TRANSLATIONS.get(m.group(1), m.group(1)),
+        result,
+        flags=re.I,
+    )
     return result

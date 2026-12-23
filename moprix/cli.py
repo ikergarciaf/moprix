@@ -1,6 +1,6 @@
 """Command line interface for moprix."""
 from __future__ import annotations
-import argparse, ipaddress, sys
+import argparse, ipaddress, io, json, sys, zipfile
 from pathlib import Path
 from urllib.parse import urlparse
 from moprix import __version__, compare, completions, crawler, fingerprint, headers, inventory, ports, profiles, report, subdomains, tls, ui, web_assessment
@@ -25,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub=p.add_subparsers(dest="command",required=True)
     def common(sp):
         sp.add_argument("target",help="Domain, IP or URL")
-        sp.add_argument("-o","--output",help="Write report (.pdf, .html, .json or .md)")
+        sp.add_argument("-o","--output",help="Write report (.pdf, .html, .json, .md or .zip bundle)")
         sp.add_argument("--json",action="store_true",help="Print JSON to stdout")
         sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
         sp.add_argument("--no-color",action="store_true",help="Disable colored output")
@@ -68,7 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("-w","--wordlist",help="Custom subdomain wordlist"); threads(sp)
     sp=sub.add_parser("report",help="Render a saved JSON assessment without running another scan")
     sp.add_argument("report",help="Saved moprix JSON assessment")
-    sp.add_argument("-o","--output",required=True,help="Output report (.pdf, .html, .json or .md)")
+    sp.add_argument("-o","--output",required=True,help="Output report (.pdf, .html, .json, .md or .zip bundle)")
     sp.add_argument("--language",choices=("es","en"),default="es",help="Report language (default: Spanish)")
     sp.add_argument("--report-mode",choices=("executive","technical","full"),default="full",help="PDF report content (default: full)")
     sp.add_argument("-q","--quiet",action="store_true",help="Suppress status messages")
@@ -92,11 +92,51 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("shell",choices=sorted(completions.SCRIPTS))
     return p
 
+def render_report_bundle(data: dict, report_mode: str="full", language: str="es") -> bytes:
+    """Render one complete report in each supported format and package them."""
+    from moprix.pdf_report import render_pdf
+
+    files = {
+        "informe.pdf": render_pdf(data, mode=report_mode, language=language),
+        "informe.html": report.to_html(data, language=language).encode("utf-8"),
+        "informe.json": report.to_json(data).encode("utf-8"),
+        "informe.md": report.to_markdown(data, language=language).encode("utf-8"),
+    }
+    manifest = {
+        "target": data.get("target"),
+        "generated_at": data.get("generated_at"),
+        "language": language,
+        "pdf_mode": report_mode,
+        "files": list(files),
+    }
+    readme = (
+        "Moprix - paquete de informes\\n"
+        "================================\\n\\n"
+        "Este paquete contiene el mismo análisis en cuatro formatos.\\n"
+        "- informe.pdf: documento completo para lectura y entrega.\\n"
+        "- informe.html: versión web independiente.\\n"
+        "- informe.json: datos estructurados para reutilización.\\n"
+        "- informe.md: versión de texto en Markdown.\\n\\n"
+        "Los datos técnicos y las evidencias se conservan en el JSON. "
+        "Los hallazgos requieren validación manual.\\n"
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        for name, content in files.items():
+            archive.writestr(name, content)
+        archive.writestr("README.txt", readme.encode("utf-8"))
+        archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"))
+    return buffer.getvalue()
+
+
 def write_output(data: dict,path: str,report_mode: str="full",language: str="es") -> None:
     ext=Path(path).suffix.lower()
     renderers={".json":report.to_json,".md":report.to_markdown,".html":report.to_html,".pdf":__import__("moprix.pdf_report",fromlist=["render_pdf"]).render_pdf}
-    if ext not in renderers: raise ValueError("Output file must end in .pdf, .html, .json or .md")
+    if ext not in (*renderers, ".zip"): raise ValueError("Output file must end in .pdf, .html, .json, .md or .zip")
     out=Path(path); out.parent.mkdir(parents=True,exist_ok=True)
+    if ext==".zip":
+        out.write_bytes(render_report_bundle(data,report_mode,language))
+        return
     rendered=renderers[ext](data,mode=report_mode,language=language) if ext==".pdf" else renderers[ext](data,language=language) if ext in (".html",".md") else renderers[ext](data)
     if ext==".pdf": out.write_bytes(rendered)
     else: out.write_text(rendered,encoding="utf-8")
@@ -208,7 +248,7 @@ def interactive() -> int:
         if not target:
             ui.warn("A target is required.")
             return 2
-        output=input("Report file (Enter to skip, e.g. report.pdf): ").strip()
+        output=input("Report file (Enter to skip, e.g. report.zip): ").strip()
         command=["quick" if choice=="1" else "all",target]
         if output:
             command.extend(["-o",output])
@@ -227,7 +267,7 @@ def main(argv: list[str] | None=None) -> int:
     if args.command=="report":
         ui.setup(False if args.no_color else None)
         try:
-            if Path(args.output).suffix.lower() not in (".pdf",".html",".json",".md"):
+            if Path(args.output).suffix.lower() not in (".pdf",".html",".json",".md",".zip"):
                 raise ValueError("Output file must end in .pdf, .html, .json or .md")
             source=compare.load_report(args.report)
             write_output(source,args.output,args.report_mode,args.language)
@@ -256,7 +296,7 @@ def main(argv: list[str] | None=None) -> int:
     if args.command=="compare":
         ui.setup(False if args.no_color else None)
         try:
-            if args.output and Path(args.output).suffix.lower() not in (".json",".md",".html",".pdf"):
+            if args.output and Path(args.output).suffix.lower() not in (".json",".md",".html",".pdf",".zip"):
                 raise ValueError("Output file must end in .pdf, .html, .json or .md")
             baseline=compare.load_report(args.baseline)
             current=compare.load_report(args.current)

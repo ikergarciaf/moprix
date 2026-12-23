@@ -194,6 +194,7 @@ jobs:
           cat > release-notes.md <<'EOF'
           ## Highlights
 
+          - A simpler interactive first-run flow with quick and standard full scans.
           - Reusable, validated JSON scan profiles for repeatable assessment settings.
           - Scope-aware comparison of saved assessments, including TCP coverage and timeout differences.
           - Evidence-confidence labels and manual-validation status for HTTP, web configuration and TLS findings.

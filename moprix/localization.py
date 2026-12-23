@@ -226,6 +226,16 @@ _TRANSLATIONS.update({
 })
 
 _TRANSLATIONS.update({
+    "info-leak": "exposición informativa",
+    "Server (info-leak)": "Exposición de información del servidor",
+    "Limits referrer information leaked to other sites.": "Limita la información de referencia que se comparte con otros sitios.",
+    "Reveals technology:": "Revela la tecnología:",
+    "moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests. Findings should be manually verified and prioritised in the context of the application, business impact and authorised scope.": "moprix no explota vulnerabilidades, no realiza ataques contra credenciales, no valida CVE ni ejecuta pruebas intrusivas sobre aplicaciones. Los hallazgos deben verificarse manualmente y priorizarse según la aplicación, el impacto en el negocio y el alcance autorizado.",
+    "The response reveals server software details that may help an attacker tailor reconnaissance. This is generally an informational exposure, not proof of a vulnerability.": "La respuesta revela detalles del software del servidor que podrían ayudar a adaptar un reconocimiento. Normalmente es una exposición informativa, no una vulnerabilidad demostrada.",
+    "Indicative score, not a complete security rating.": "Puntuación orientativa, no una valoración completa de seguridad.",
+})
+
+_TRANSLATIONS.update({
     "UDP scan: not performed.": "Análisis UDP: no realizado.",
     "Negotiated protocol": "Protocolo negociado",
     "Certificate expires": "Caducidad del certificado",

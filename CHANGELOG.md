@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.15.1 - 2026-12-23
+
+- Simplified the interactive menu to quick scan, standard full scan and exit; optional report saving is available immediately after entering the target.
+- Kept specialist modules and advanced settings available through explicit CLI commands.
+- Updated the Spanish and English quick-start guides to match the simplified first-run workflow.
+
 ## 0.15.0 - 2026-12-22
 
 - Added reusable, strictly validated JSON scan profiles for the `all` command, with explicit CLI options taking precedence.

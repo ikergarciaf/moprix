@@ -104,7 +104,7 @@ def render_report_bundle(data: dict, report_mode: str="full", language: str="es"
     }
     manifest = {
         "target": data.get("target"),
-        "generated_at": data.get("generated_at"),
+        "generated_at": data.get("generated"),
         "language": language,
         "pdf_mode": report_mode,
         "files": list(files),

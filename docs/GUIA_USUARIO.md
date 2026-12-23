@@ -94,7 +94,8 @@ Para automatización, `--json` envía exclusivamente los datos JSON a stdout. Lo
 ```bash
 moprix example.com -o analisis.json
 moprix report analisis.json -o resultados/informe.pdf --report-mode full
-moprix report analisis.json -o resultados/informes.zip\nmoprix report analisis.json -o resultados/resumen.html
+moprix report analisis.json -o resultados/informes.zip
+moprix report analisis.json -o resultados/resumen.html
 ```
 
 ## Formas de uso

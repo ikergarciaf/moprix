@@ -318,7 +318,7 @@ def main(argv: list[str] | None=None) -> int:
             if settings.get("name"):
                 ui.status(f"Using custom profile: {settings['name']}",args.quiet)
         host=normalize_target(args.target)
-        if args.output and Path(args.output).suffix.lower() not in (".json",".md",".html",".pdf"):
+        if args.output and Path(args.output).suffix.lower() not in (".json", ".md", ".html", ".pdf", ".zip"):
             raise ValueError("Output file must end in .pdf, .html, .json, .md or .zip")
         if getattr(args,"timeout",1.0)<=0: raise ValueError("Timeout must be greater than zero")
         sections=run(args,host)

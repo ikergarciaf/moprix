@@ -8,7 +8,7 @@
   <a href="https://github.com/ikergarciaf/moprix/actions/workflows/ci.yml"><img src="https://github.com/ikergarciaf/moprix/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/License-MIT-22c55e" alt="MIT License">
-  <img src="https://img.shields.io/badge/Reports-PDF%20%7C%20HTML-0f766e" alt="PDF and HTML reports">
+  <img src="https://img.shields.io/badge/Reports-PDF%20%7C%20HTML%20%7C%20ZIP-0f766e" alt="PDF and HTML reports">
 </p>
 
 **English** · [Español](README.es.md) · [User guide](docs/USER_GUIDE.md) · [Guía de uso](docs/GUIA_USUARIO.md) · [Release process](docs/RELEASING.md)
@@ -71,7 +71,7 @@ Open a terminal and run:
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.2"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.3"
 ```
 
 If the `moprix` command is not available immediately, close and reopen the terminal. Then start the menu:
@@ -90,7 +90,7 @@ Install Python 3, Git and pipx using your distribution's package manager. Then r
 
 ```bash
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.2"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.3"
 ```
 
 To upgrade to another published version, replace the tag with the new version. If the command is not available, reopen the terminal.

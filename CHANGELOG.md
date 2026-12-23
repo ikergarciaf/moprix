@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.3 - 2026-12-23
+
+- Fixed ZIP output validation for scan commands so it matches the report bundle renderer.
+- Aligned installation instructions with the published release and clarified ZIP report support.
+
 ## Unreleased
 
 ## 0.15.2 - 2026-12-23

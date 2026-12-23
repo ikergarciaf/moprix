@@ -32,7 +32,7 @@ No necesitas instalar Python ni Git. El ejecutable es para Windows x64 y no est�
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.2"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.3"
 ```
 
 Si el comando no aparece, vuelve a abrir la terminal. Después ejecuta `moprix` para abrir el menú interactivo.

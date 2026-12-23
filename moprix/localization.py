@@ -293,7 +293,7 @@ def translate_report_text(value: str, language: str = "en") -> str:
     result = value
     # Translate dynamic sentences before their component labels are replaced.
     result = re.sub(
-        r"(\\d+) successful checks recorded",
+        r"(\d+) successful checks recorded",
         lambda m: (
             f"Se registró {m.group(1)} comprobación correcta"
             if m.group(1) == "1"
@@ -302,7 +302,7 @@ def translate_report_text(value: str, language: str = "en") -> str:
         result,
     )
     result = re.sub(
-        r"(\\d+) open out of (\\d+) TCP connection attempts across (\\d+) resolved address\\(es\\)\\. UDP was not scanned\\.",
+        r"(\d+) open out of (\d+) TCP connection attempts across (\d+) resolved address\(es\)\. UDP was not scanned\.",
         lambda m: (
             f"{m.group(1)} puertos abiertos de {m.group(2)} intentos de conexión TCP "
             f"en {m.group(3)} direcciones resueltas. No se realizó análisis UDP."
@@ -310,7 +310,7 @@ def translate_report_text(value: str, language: str = "en") -> str:
         result,
     )
     result = re.sub(
-        r"Requests were sequential with a ([0-9.]+) second minimum delay\\. Forms submitted: (\\d+); redirects followed: (\\d+)\\.",
+        r"Requests were sequential with a ([0-9.]+) second minimum delay\. Forms submitted: (\d+); redirects followed: (\d+)\.",
         lambda m: (
             f"Las solicitudes se realizaron secuencialmente con un intervalo mínimo de {m.group(1)} segundos. "
             f"Formularios enviados: {m.group(2)}; redirecciones seguidas: {m.group(3)}."
@@ -322,13 +322,13 @@ def translate_report_text(value: str, language: str = "en") -> str:
     # technical identifiers, English words and HTML/CSS (e.g. overflow-wrap,
     # info-leak, followed and INFORME).
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
-        pattern = re.compile(r"(?<!\\w)" + re.escape(source) + r"(?!\\w)")
+        pattern = re.compile(r"(?<!\w)" + re.escape(source) + r"(?!\w)")
         result = pattern.sub(lambda _match, replacement=target: replacement, result)
 
     # Translate severity words as standalone tokens; never rewrite substrings
     # such as "overflow" or "followed".
     result = re.sub(
-        r"\\b(critical|high|medium|low)\\b",
+        r"\b(critical|high|medium|low)\b",
         lambda m: _TRANSLATIONS.get(m.group(1), m.group(1)),
         result,
         flags=re.I,

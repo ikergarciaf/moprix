@@ -132,3 +132,44 @@ def test_port_progress_closes_as_stopped_when_scan_raises(monkeypatch):
         cli.run(args, "example.test")
 
     assert closed == [False]
+
+
+@pytest.mark.parametrize(("choice", "expected_command"), [("1", "quick"), ("2", "all")])
+def test_interactive_menu_keeps_only_simple_scan_choices(monkeypatch, capsys, choice, expected_command):
+    answers = iter([choice, "example.com", "report.pdf"])
+    called = {}
+    monkeypatch.setattr("builtins.input", lambda _prompt="": next(answers))
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr(cli, "main", lambda args: called.update(args=args) or 0)
+
+    result = cli.interactive()
+
+    assert called["args"] == [expected_command, "example.com", "-o", "report.pdf"]
+    assert result == 0
+    output = capsys.readouterr().out
+    assert "Quick scan" in output
+    assert "Full scan" in output
+    assert "Deep full scan" not in output
+
+
+def test_interactive_menu_allows_skipping_report(monkeypatch):
+    answers = iter(["1", "example.com", ""])
+    called = {}
+    monkeypatch.setattr("builtins.input", lambda _prompt="": next(answers))
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr(cli, "main", lambda args: called.update(args=args) or 0)
+
+    cli.interactive()
+
+    assert called["args"] == ["quick", "example.com"]
+
+
+def test_interactive_menu_exit_does_not_start_a_scan(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _prompt="": "0")
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr(cli, "main", lambda args: pytest.fail("scan must not start on exit"))
+
+    assert cli.interactive() == 0

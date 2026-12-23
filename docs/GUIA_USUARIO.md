@@ -86,7 +86,7 @@ Al indicar un objetivo sin subcomando se ejecuta el perfil rápido. Escanea los 
 moprix
 ```
 
-Elige el tipo de reconocimiento e introduce el objetivo. Utiliza la herramienta únicamente sobre sistemas propios o con autorización explícita.
+El menú ofrece dos opciones: análisis rápido, recomendado para empezar, y análisis completo estándar. Después introduce el dominio, IP o URL y, si lo deseas, el nombre del archivo de informe. Utiliza la herramienta únicamente sobre sistemas propios o con autorización explícita.
 
 ### Comandos específicos
 

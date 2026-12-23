@@ -188,23 +188,34 @@ def run(args: argparse.Namespace,host: str) -> dict:
     return sections
 
 def interactive() -> int:
+    """Offer the two common scan modes; keep specialist commands in the CLI."""
     ui.setup()
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         print("Use 'moprix --help' or run 'moprix example.com' for quick reconnaissance.")
         return 0
     print(ui.cyan(BANNER.format(v=__version__)))
-    print("  1) Quick reconnaissance\n  2) TCP port scan\n  3) HTTP security headers\n  4) Subdomain discovery\n  5) TLS inspection\n  6) Standard full scan\n  7) Web configuration checks\n  8) Web surface discovery (crawler)\n  9) Deep full scan (expanded ports + bounded crawler)\n  0) Exit")
+    print("\nUse moprix only on systems you own or are authorised to assess.")
+    print("\n  1) Quick scan       Recommended for a first look")
+    print("  2) Full scan        Standard network and web checks")
+    print("  0) Exit")
     try:
-        choice=input("\nSelect an option: ").strip()
+        choice=input("\nChoose an option: ").strip()
         if choice=="0": return 0
-        mapping={"1":"quick","2":"ports","3":"headers","4":"subdomains","5":"tls","6":"all","7":"web","8":"crawl","9":"all"}
-        if choice not in mapping: ui.warn("Invalid option."); return 2
+        if choice not in ("1","2"):
+            ui.warn("Please choose 1, 2 or 0.")
+            return 2
         target=input("Target (domain, IP or URL): ").strip()
-        if not target: ui.warn("A target is required."); return 2
-        command=[mapping[choice],target]
-        if choice=="9": command.extend(["--profile","deep"])
+        if not target:
+            ui.warn("A target is required.")
+            return 2
+        output=input("Report file (Enter to skip, e.g. report.pdf): ").strip()
+        command=["quick" if choice=="1" else "all",target]
+        if output:
+            command.extend(["-o",output])
         return main(command)
-    except (EOFError,KeyboardInterrupt): print(); return 130
+    except (EOFError,KeyboardInterrupt):
+        print()
+        return 130
 
 def main(argv: list[str] | None=None) -> int:
     if argv is None: argv=sys.argv[1:]

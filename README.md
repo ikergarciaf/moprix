@@ -138,7 +138,7 @@ Run the command without arguments in a terminal:
 moprix
 ```
 
-Select quick reconnaissance, port scanning, HTTP headers, subdomain discovery, TLS inspection, web checks, bounded crawling, a standard full scan or a deep full scan. The menu does not ask for an authorization confirmation; you must obtain permission and define the scope before running any scan.
+The menu keeps things simple: choose a quick scan (recommended for a first look) or a standard full scan, enter the target and optionally choose where to save the report. Specialist modules remain available as CLI commands when you need more control. Only scan systems you own or are explicitly authorised to assess.
 
 ### 3. Advanced commands
 

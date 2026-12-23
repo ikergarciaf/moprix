@@ -129,7 +129,7 @@ Ejecuta el comando sin argumentos desde una terminal:
 moprix
 ```
 
-Podrás elegir reconocimiento rápido, escaneo de puertos, cabeceras HTTP, descubrimiento de subdominios, inspección TLS, comprobaciones web, crawler, escaneo completo estándar o escaneo completo profundo. El menú permite elegir el tipo de análisis y el objetivo sin solicitar confirmaciones adicionales.
+El menú se limita a dos opciones: análisis rápido (recomendado para empezar) y análisis completo estándar. Introduce el objetivo y, si quieres, la ruta del informe. Los módulos especializados siguen disponibles como comandos para usuarios que necesiten más control.
 
 ### 3. Comandos avanzados
 

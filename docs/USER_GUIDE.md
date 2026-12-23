@@ -94,7 +94,8 @@ For automation, `--json` writes only JSON data to stdout; status messages go to 
 ```bash
 moprix example.com -o assessment.json
 moprix report assessment.json -o results/report.pdf --report-mode full
-moprix report assessment.json -o results/reports.zip\nmoprix report assessment.json -o results/summary.html
+moprix report assessment.json -o results/reports.zip
+moprix report assessment.json -o results/summary.html
 ```
 
 ## Choose how to run it

@@ -80,6 +80,8 @@ def _collect_report_data(data: dict):
 
 
 def to_markdown(data: dict, language: str = "en") -> str:
+    # Imported unconditionally because web-only reports also render finding impact.
+    from moprix.pdf_report import _finding_impact
     findings, passed, observations = _collect_report_data(data)
     counts = {level: sum(1 for item in findings if item.get("severity") == level)
               for level in ("critical", "high", "medium", "low")}

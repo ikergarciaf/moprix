@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.15.2 - 2026-12-23
+
+- Added consolidated ZIP report bundles containing PDF, standalone HTML, JSON, Markdown, a manifest and a contents guide, generated from one assessment.
+- Enabled ZIP output when rendering saved reports and comparing assessments while preserving individual report formats.
+- Hardened Spanish report localization to preserve technical identifiers and markup; fixed web-only Markdown rendering and PDF pagination.
+- Expanded regression tests and updated Spanish and English user guides.
+
 ## 0.15.1 - 2026-12-23
 
 - Simplified the interactive menu to quick scan, standard full scan and exit; optional report saving is available immediately after entering the target.

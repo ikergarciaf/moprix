@@ -192,6 +192,9 @@ moprix inventory assessment.json -o inventory.csv
 moprix all example.com --report-mode executive -o executive.pdf
 moprix all example.com --report-mode technical -o technical.pdf
 
+# Create a ZIP bundle with a complete report in each format
+moprix all example.com -o results/assessment.zip
+
 # Include subdomains and export a PDF report
 moprix all example.com --include-subdomains -o report.pdf
 ```

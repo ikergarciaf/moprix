@@ -9,6 +9,34 @@ moprix is a lightweight command-line toolkit for the initial reconnaissance stag
 - Network access to the authorized target.
 - Explicit permission to assess the target.
 
+## Recommended installation for first-time users
+
+### Windows
+
+1. Download `moprix.exe` and `moprix.exe.sha256` from [the latest release](https://github.com/ikergarciaf/moprix/releases/latest).
+2. Keep both files in the same folder.
+3. Open PowerShell in that folder and run:
+
+```powershell
+$expected = (Get-Content .\moprix.exe.sha256 -Raw).Trim().Split()[0]
+$actual = (Get-FileHash .\moprix.exe -Algorithm SHA256).Hash.ToLower()
+if ($actual -ne $expected) { throw "SHA-256 verification failed. Do not run the file." }
+.\moprix.exe
+```
+
+Python and Git are not required. The executable targets Windows x64 and is not digitally signed; verify its checksum before use.
+
+### Kali Linux / Debian
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv pipx
+pipx ensurepath
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
+```
+
+If the command is not found, reopen the terminal. Then run `moprix` to open the interactive menu.
+
 ## Install from source
 
 ### Windows PowerShell

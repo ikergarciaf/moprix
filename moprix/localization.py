@@ -209,6 +209,23 @@ _TRANSLATIONS.update({
 
 
 _TRANSLATIONS.update({
+    "Pages visited": "Páginas visitadas",
+    "pages visited": "páginas visitadas",
+    "Server header": "Cabecera Server",
+    "Set-Cookie attributes were inspected; cookie values are not collected.": "Se revisaron los atributos Set-Cookie; no se recopilaron los valores de las cookies.",
+    "Cookies inspected": "Cookies inspeccionadas",
+    "Strict-Transport-Security missing": "Strict-Transport-Security ausente",
+    "Content-Security-Policy missing": "Content-Security-Policy ausente",
+    "X-Frame-Options missing": "X-Frame-Options ausente",
+    "X-Content-Type-Options missing": "X-Content-Type-Options ausente",
+    "Referrer-Policy missing": "Referrer-Policy ausente",
+    "Permissions-Policy missing": "Permissions-Policy ausente",
+    "Limits:": "Límites:",
+    "No version identified": "Versión no identificada",
+    "no version identified": "versión no identificada",
+})
+
+_TRANSLATIONS.update({
     "UDP scan: not performed.": "Análisis UDP: no realizado.",
     "Negotiated protocol": "Protocolo negociado",
     "Certificate expires": "Caducidad del certificado",

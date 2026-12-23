@@ -82,7 +82,7 @@ moprix
 
 For a first run, choose **Quick scan** and enter only a domain, IP address or URL you are authorised to assess.
 
-### Install from source (advanced users)
+### Other installation methods
 
 ### Recommended stable installation (pipx)
 

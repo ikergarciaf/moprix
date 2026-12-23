@@ -302,11 +302,9 @@ Tests use local TCP, HTTP and TLS services and mocked DNS/HTTP responses. They d
 Contribution guidance: [English](CONTRIBUTING.md) · [Español](CONTRIBUTING.es.md).  
 Security policy: [English](SECURITY.md) · [Español](SECURITY.es.md).
 
-## Author and development
+## Author
 
-moprix is a personal project created and maintained by **Iker García Fernández**. Its scope, priorities and development have been shaped iteratively, with attention to module behaviour, limitations and the usefulness of its reports.
-
-AI tools have been used as support for programming, review and documentation tasks. Project direction, scope decisions and ongoing maintenance remain the author's responsibility.
+moprix is a personal project created and maintained by **Iker García Fernández**.
 
 - GitHub: [@ikergarciaf](https://github.com/ikergarciaf)
 - Issues and feature requests: [GitHub Issues](https://github.com/ikergarciaf/moprix/issues)

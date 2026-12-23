@@ -44,6 +44,46 @@ moprix is an initial reconnaissance tool — **not** an exploit framework, vulne
 
 ## Installation
 
+Choose the recommended route for your operating system. You do not need to clone the repository to use a published release.
+
+### Windows — easiest option
+
+1. Open [GitHub Releases](https://github.com/ikergarciaf/moprix/releases/latest).
+2. Download `moprix.exe` and `moprix.exe.sha256`.
+3. Keep both files in the same folder.
+4. Open PowerShell in that folder and verify the executable before running it:
+
+```powershell
+$expected = (Get-Content .\moprix.exe.sha256 -Raw).Trim().Split()[0]
+$actual = (Get-FileHash .\moprix.exe -Algorithm SHA256).Hash.ToLower()
+if ($actual -ne $expected) { throw "SHA-256 verification failed. Do not run the file." }
+.\moprix.exe --version
+.\moprix.exe
+```
+
+The standalone build targets Windows x64 and is not digitally signed. Windows may show a warning; verify the checksum and follow your organisation's security policies. Python and Git are not required to run this executable.
+
+### Kali Linux / Debian — recommended installation
+
+Open a terminal and run:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv pipx
+pipx ensurepath
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
+```
+
+If the `moprix` command is not available immediately, close and reopen the terminal. Then start the menu:
+
+```bash
+moprix
+```
+
+For a first run, choose **Quick scan** and enter only a domain, IP address or URL you are authorised to assess.
+
+### Install from source (advanced users)
+
 ### Recommended stable installation (pipx)
 
 For a reproducible installation, use a published release tag instead of installing the moving `main` branch. The current release is `v0.15.1`:
@@ -290,9 +330,11 @@ Tests use local TCP, HTTP and TLS services and mocked DNS/HTTP responses. They d
 Contribution guidance: [English](CONTRIBUTING.md) · [Español](CONTRIBUTING.es.md).  
 Security policy: [English](SECURITY.md) · [Español](SECURITY.es.md).
 
-## Author
+## Author and development
 
-Created and maintained by **Iker García Fernández**.
+moprix is a personal project created and maintained by **Iker García Fernández**. Its scope, priorities and development have been shaped iteratively, with attention to module behaviour, limitations and the usefulness of its reports.
+
+AI tools have been used as support for programming, review and documentation tasks. Project direction, scope decisions and ongoing maintenance remain the author's responsibility.
 
 - GitHub: [@ikergarciaf](https://github.com/ikergarciaf)
 - Issues and feature requests: [GitHub Issues](https://github.com/ikergarciaf/moprix/issues)

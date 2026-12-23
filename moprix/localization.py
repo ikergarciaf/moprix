@@ -83,7 +83,6 @@ _TRANSLATIONS = {
     "high": "alta",
     "medium": "media",
     "low": "baja",
-    "info": "informativa",
     "Findings:": "Hallazgos:",
     "Successful checks:": "Comprobaciones correctas:",
     "Added:": "Añadidos:",
@@ -181,14 +180,166 @@ _TRANSLATIONS.update({
     "Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Actual risk depends on exposure, application context, data sensitivity and compensating controls.": "Las etiquetas de gravedad sirven para orientar la prioridad; no confirman que una vulnerabilidad sea explotable. El riesgo real depende de la exposición, el contexto de la aplicación, la sensibilidad de los datos y las medidas compensatorias.",
 })
 
+
+_TRANSLATIONS.update({
+    "Open port": "Puerto abierto",
+    "information": "información",
+    "Information": "Información",
+    "UDP was not scanned.": "UDP no se analizó.",
+    "No version identified": "Versión no identificada",
+    "no version identified": "versión no identificada",
+    "Server info-leak": "Exposición de información del servidor",
+    "informational/other": "informativo/otros",
+    "Informational": "Informativo",
+    "INFORMATIONAL/OTHER": "INFORMATIVA/OTROS",
+    "Observed detail": "Detalle observado",
+    "Recommendation": "Recomendación",
+    "Check": "Comprobación",
+    "Finding": "Hallazgo",
+    "findings": "hallazgos",
+    "successful checks": "comprobaciones correctas",
+    "Critical": "Crítica",
+    "High": "Alta",
+    "Medium": "Media",
+    "Low": "Baja",
+    "Page title": "Título de la página",
+    "Findings are observations to validate, not proof of exploitability or a complete security rating.": "Los hallazgos son observaciones que deben validarse; no demuestran que exista una vía de explotación ni constituyen una valoración completa de seguridad.",
+    "A check not listed as successful is not necessarily a failure; some modules may not have run.": "Que una comprobación no figure como correcta no significa necesariamente que haya fallado; puede que algunos módulos no se hayan ejecutado.",
+})
+
+
+_TRANSLATIONS.update({
+    "Pages visited": "Páginas visitadas",
+    "pages visited": "páginas visitadas",
+    "Server header": "Cabecera Server",
+    "Set-Cookie attributes were inspected; cookie values are not collected.": "Se revisaron los atributos Set-Cookie; no se recopilaron los valores de las cookies.",
+    "Cookies inspected": "Cookies inspeccionadas",
+    "Strict-Transport-Security missing": "Strict-Transport-Security ausente",
+    "Content-Security-Policy missing": "Content-Security-Policy ausente",
+    "X-Frame-Options missing": "X-Frame-Options ausente",
+    "X-Content-Type-Options missing": "X-Content-Type-Options ausente",
+    "Referrer-Policy missing": "Referrer-Policy ausente",
+    "Permissions-Policy missing": "Permissions-Policy ausente",
+    "Limits:": "Límites:",
+    "No version identified": "Versión no identificada",
+    "no version identified": "versión no identificada",
+})
+
+_TRANSLATIONS.update({
+    "Server (info-leak)": "Exposición de información del servidor",
+    "Limits referrer information leaked to other sites.": "Limita la información de referencia que se comparte con otros sitios.",
+    "Reveals technology:": "Revela la tecnología:",
+    "moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests. Findings should be manually verified and prioritised in the context of the application, business impact and authorised scope.": "moprix no explota vulnerabilidades, no realiza ataques contra credenciales, no valida CVE ni ejecuta pruebas intrusivas sobre aplicaciones. Los hallazgos deben verificarse manualmente y priorizarse según la aplicación, el impacto en el negocio y el alcance autorizado.",
+    "The response reveals server software details that may help an attacker tailor reconnaissance. This is generally an informational exposure, not proof of a vulnerability.": "La respuesta revela detalles del software del servidor que podrían ayudar a adaptar un reconocimiento. Normalmente es una exposición informativa, no una vulnerabilidad demostrada.",
+    "Indicative score, not a complete security rating.": "Puntuación orientativa, no una valoración completa de seguridad.",
+})
+
+_TRANSLATIONS.update({
+    "UDP scan: not performed.": "Análisis UDP: no realizado.",
+    "Negotiated protocol": "Protocolo negociado",
+    "Certificate expires": "Caducidad del certificado",
+    "Trusted by default CA store": "Confianza de la tienda de autoridades del sistema",
+    "TLS certificate validated by the system trust store.": "El certificado TLS ha sido validado por el almacén de confianza del sistema.",
+    "TLS certificate is not expired and has at least 15 days remaining.": "El certificado TLS no está caducado y tiene al menos 15 días de validez restante.",
+    "The negotiated TLS protocol is not one of the legacy protocols flagged by moprix.": "El protocolo TLS negociado no pertenece a las versiones antiguas señaladas por moprix.",
+    "Fingerprinting uses observable response clues; results are indicative, not definitive.": "La identificación se basa en indicios observables en las respuestas; los resultados son orientativos, no definitivos.",
+    "Indicative score, not a complete security rating.": "Puntuación orientativa, no una valoración completa de seguridad.",
+    "Methods advertised by OPTIONS: GET, HEAD.": "Métodos anunciados por OPTIONS: GET, HEAD.",
+    "TRACE was not advertised in the OPTIONS Allow header.": "El encabezado Allow de OPTIONS no anuncia el método TRACE.",
+    "Cookie missing security attributes": "Cookie sin atributos de seguridad",
+    "Cookie": "Cookie",
+    "Client-side readability may be intentional for CSRF-token patterns; validate the framework's token flow before treating this as a weakness.": "La lectura desde JavaScript puede ser intencionada en determinados mecanismos de token CSRF; compruebe el funcionamiento del framework antes de considerarlo una debilidad.",
+    "Set Secure on HTTPS cookies. Use HttpOnly for session/authentication cookies that do not need JavaScript access; assess CSRF-token cookies against the framework's documented design. Set an appropriate SameSite value (Lax or Strict where compatible).": "Configure Secure en las cookies transmitidas por HTTPS. Utilice HttpOnly en las cookies de sesión o autenticación que no necesiten acceso desde JavaScript; evalúe las cookies de token CSRF según el diseño documentado del framework. Configure un valor SameSite adecuado (Lax o Strict cuando sea compatible).",
+    "is missing:": "no incluye:",
+    "Forces HTTPS and mitigates SSL-stripping attacks.": "Fuerza el uso de HTTPS y reduce el riesgo de ataques de degradación de conexión.",
+    "Mitigates XSS and data injection.": "Ayuda a mitigar ataques XSS y la inyección de datos.",
+    "Prevents clickjacking (or use CSP frame-ancestors).": "Ayuda a prevenir clickjacking (también puede utilizarse la directiva frame-ancestors de CSP).",
+    "Stops MIME sniffing (should be 'nosniff').": "Evita la interpretación incorrecta del tipo MIME; el valor recomendado es 'nosniff'.",
+    "Limits referrer information leaked to other sites.": "Limita la información del referente que se comparte con otros sitios.",
+    "Restricts access to browser features (camera, geolocation...).": "Restringe el acceso a funciones del navegador como la cámara o la geolocalización.",
+    "Reveals technology:": "Revela la tecnología:",
+    "missing": "ausente",
+    "Grade": "Calificación",
+    "grade": "calificación",
+    "Indicative score": "Puntuación orientativa",
+    "Páginas visited": "Páginas visitadas",
+    "pages visited": "páginas visitadas",
+    "forms found": "formularios encontrados",
+    "parameter names": "nombres de parámetros",
+    "linked resources": "recursos enlazados",
+    "Limits": "Límites",
+    "Forms submitted": "Formularios enviados",
+    "forms submitted": "formularios enviados",
+    "redirects followed": "redirecciones seguidas",
+    "Same-origin only": "Solo mismo origen",
+    "URLs excluded by robots.txt": "URL excluidas por robots.txt",
+    "HTTP requests": "Peticiones HTTP",
+    "request budget exhausted": "límite de peticiones agotado",
+    "bytes read": "bytes leídos",
+    "truncated": "truncado",
+    "not submitted": "no enviado",
+    "None found": "No se encontraron",
+    "names tested": "nombres comprobados",
+    "resolved": "resueltos",
+    "Form:": "Formulario:",
+    "on": "en",
+    "title:": "título:",
+    "type:": "tipo:",
+    "depth:": "profundidad:",
+    "No version identified": "Versión no identificada",
+    "no version identified": "versión no identificada",
+    "open out of": "puertos abiertos de",
+    "across": "en",
+})
+
 def translate_report_text(value: str, language: str = "en") -> str:
-    """Translate report labels and standard explanatory text; preserve technical evidence."""
+    """Translate complete report labels and phrases without altering technical data."""
     if language not in ("es", "en"):
         raise ValueError("Report language must be 'es' or 'en'.")
     if language == "en":
         return value
+
     result = value
+    # Translate dynamic sentences before their component labels are replaced.
+    result = re.sub(
+        r"(\d+) successful checks recorded",
+        lambda m: (
+            f"Se registró {m.group(1)} comprobación correcta"
+            if m.group(1) == "1"
+            else f"Se registraron {m.group(1)} comprobaciones correctas"
+        ),
+        result,
+    )
+    result = re.sub(
+        r"(\d+) open out of (\d+) TCP connection attempts across (\d+) resolved address\(es\)\. UDP was not scanned\.",
+        lambda m: (
+            f"{m.group(1)} puertos abiertos de {m.group(2)} intentos de conexión TCP "
+            f"en {m.group(3)} direcciones resueltas. No se realizó análisis UDP."
+        ),
+        result,
+    )
+    result = re.sub(
+        r"Requests were sequential with a ([0-9.]+) second minimum delay\. Forms submitted: (\d+); redirects followed: (\d+)\.",
+        lambda m: (
+            f"Las solicitudes se realizaron secuencialmente con un intervalo mínimo de {m.group(1)} segundos. "
+            f"Formularios enviados: {m.group(2)}; redirecciones seguidas: {m.group(3)}."
+        ),
+        result,
+    )
+
+    # Match complete labels/phrases only. Substring replacement corrupts
+    # technical identifiers, English words and HTML/CSS (e.g. overflow-wrap,
+    # info-leak, followed and INFORME).
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
-        result = result.replace(source, target)
-    result = re.sub(r"\b(critical|high|medium|low|info)\b", lambda m: _TRANSLATIONS.get(m.group(1), m.group(1)), result, flags=re.I)
+        pattern = re.compile(r"(?<!\w)" + re.escape(source) + r"(?!\w)")
+        result = pattern.sub(lambda _match, replacement=target: replacement, result)
+
+    # Translate severity words as standalone tokens; never rewrite substrings
+    # such as "overflow" or "followed".
+    result = re.sub(
+        r"\b(critical|high|medium|low)\b",
+        lambda m: _TRANSLATIONS.get(m.group(1), m.group(1)),
+        result,
+        flags=re.I,
+    )
     return result

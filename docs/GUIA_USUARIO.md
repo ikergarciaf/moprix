@@ -75,10 +75,10 @@ moprix --help
 Para una primera comprobación autorizada, basta con ejecutar:
 
 ```bash
-moprix example.com -o resultados/analisis.pdf
+moprix example.com -o resultados/analisis.zip
 ```
 
-El comando directo utiliza el perfil rápido. La terminal presenta primero un resumen priorizado y después el detalle de cada módulo. En las fases con contador de progreso muestra también el tiempo transcurrido y, al cerrarse, el tiempo empleado en esa fase. Este indicador solo aparece en terminales interactivas. El PDF se guarda en la ruta indicada; si no existe el directorio, moprix lo crea automáticamente.
+El comando directo utiliza el perfil rápido. La terminal presenta primero un resumen priorizado y después el detalle de cada módulo. En las fases con contador de progreso muestra también el tiempo transcurrido y, al cerrarse, el tiempo empleado en esa fase. Este indicador solo aparece en terminales interactivas. El archivo ZIP reúne un PDF completo, un HTML independiente, un JSON con los datos originales y un Markdown, además de un manifiesto y una guía de contenido. Si no existe el directorio de destino, moprix lo crea automáticamente. Si solo necesitas un formato, puedes indicar su extensión, por ejemplo `-o resultados/analisis.pdf`.
 
 Al terminar, interpreta el resumen de esta forma:
 
@@ -94,6 +94,7 @@ Para automatización, `--json` envía exclusivamente los datos JSON a stdout. Lo
 ```bash
 moprix example.com -o analisis.json
 moprix report analisis.json -o resultados/informe.pdf --report-mode full
+moprix report analisis.json -o resultados/informes.zip
 moprix report analisis.json -o resultados/resumen.html
 ```
 

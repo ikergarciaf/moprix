@@ -75,3 +75,65 @@ def test_pdf_spanish_translation_rebuilds_paragraph_and_table_content():
 
     assert paragraph.getPlainText() == "Resumen ejecutivo"
     assert translated_table._cellvalues[0][0].getPlainText() == "Área"
+
+
+
+def test_markdown_report_handles_web_only_findings():
+    data = report.build(
+        "example.test",
+        web={
+            "url": "https://example.test/",
+            "status": 200,
+            "options_status": 200,
+            "cookies_checked": 1,
+            "findings": [{
+                "severity": "medium",
+                "title": "Cookie missing security attributes",
+                "detail": "Session cookie is missing Secure.",
+                "recommendation": "Set Secure.",
+            }],
+            "passed": [],
+            "observations": [],
+        },
+    )
+
+    rendered = report.to_markdown(data)
+
+    assert "Cookie missing security attributes" in rendered
+    assert "What this means:" in rendered
+
+
+def test_spanish_report_translation_preserves_words_identifiers_and_html_css():
+    from moprix.localization import translate_report_text
+
+    source = (
+        "INFORME DE EVALUACIÓN\\n"
+        "informational info-leak followed overflow-wrap overflow-x Allow\\n"
+        "<style>code{overflow-wrap:anywhere} table{overflow-x:auto}</style>"
+    )
+    rendered = translate_report_text(source, "es")
+
+    assert "INFORME DE EVALUACIÓN" in rendered
+    assert "informational" in rendered
+    assert "info-leak" in rendered
+    assert "followed" in rendered
+    assert "overflow-wrap" in rendered
+    assert "overflow-x" in rendered
+    assert "Allow" in rendered
+
+
+def test_spanish_markdown_translates_port_observations_without_corrupting_terms():
+    from moprix.localization import translate_report_text
+
+    source = (
+        "Open port 22; 4 open out of 1024 TCP connection attempts across "
+        "1 resolved address(es). UDP was not scanned.\\n"
+        "Referrer-Policy missing: Limits referrer information leaked to other sites."
+    )
+    rendered = translate_report_text(source, "es")
+
+    assert "Puerto abierto 22" in rendered
+    assert "4 puertos abiertos de 1024 intentos de conexión TCP" in rendered
+    assert "No se realizó análisis UDP." in rendered
+    assert "información" in rendered
+    assert "informativarmación" not in rendered

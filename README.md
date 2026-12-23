@@ -36,9 +36,9 @@ It is built in Python. Network reconnaissance uses the standard library; ReportL
 | Reusable profiles | Load validated JSON scan profiles and override selected settings from the CLI |
 | Finding confidence | Separate evidence confidence from severity and mark findings for manual validation |
 | Asset inventory | Export hosts, IPs and TCP services to JSON or CSV from a saved report |
-| Reporting | Professional PDF, standalone HTML, JSON and Markdown reports |
+| Reporting | Professional PDF, standalone HTML, JSON, Markdown and a ZIP bundle containing all four formats |
 
-The terminal starts with a prioritised summary of findings and successful checks, followed by module-level evidence and phase timing. Standalone HTML reports include an executive summary and a severity-ordered findings table; PDF reports provide executive, technical and full modes. Findings include evidence confidence and require manual validation; confidence describes how directly a condition was observed, not whether it is exploitable. JSON output remains suitable for automation. Severity is a prioritisation aid, not proof of exploitability.
+The terminal starts with a prioritised summary of findings and successful checks, followed by module-level evidence and phase timing. Standalone HTML reports include an executive summary and a severity-ordered findings table; PDF reports provide executive, technical and full modes. Findings include evidence confidence and require manual validation; confidence describes how directly a condition was observed, not whether it is exploitable. JSON output remains suitable for automation. You can also create a ZIP bundle with one complete report in each format, a manifest and a short contents guide. Severity is a prioritisation aid, not proof of exploitability.
 
 moprix is an initial reconnaissance tool — **not** an exploit framework, vulnerability scanner, or replacement for Nmap.
 
@@ -191,6 +191,9 @@ moprix inventory assessment.json -o inventory.csv
 # Separate PDF deliverables for management and technical teams
 moprix all example.com --report-mode executive -o executive.pdf
 moprix all example.com --report-mode technical -o technical.pdf
+
+# Create a ZIP bundle with a complete report in each format
+moprix all example.com -o results/assessment.zip
 
 # Include subdomains and export a PDF report
 moprix all example.com --include-subdomains -o report.pdf

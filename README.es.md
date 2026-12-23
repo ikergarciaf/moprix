@@ -36,9 +36,9 @@ Está desarrollada en Python. El reconocimiento de red utiliza la biblioteca est
 | Perfiles reutilizables | Carga perfiles JSON validados y permite sobrescribir ajustes desde la CLI |
 | Confianza de hallazgos | Distingue la confianza de la evidencia de la severidad y exige validación manual |
 | Inventario de activos | Exporta hosts, IP y servicios TCP a JSON o CSV desde un informe |
-| Informes | PDF profesional, HTML independiente, JSON y Markdown |
+| Informes | PDF profesional, HTML independiente, JSON, Markdown y paquete ZIP con los cuatro formatos |
 
-La terminal muestra un resumen priorizado, comprobaciones satisfactorias y tiempos por fase antes del detalle por módulos. Los informes HTML incorporan un resumen ejecutivo y una tabla de hallazgos ordenada por severidad; el PDF ofrece modalidades ejecutiva, técnica y completa. Los hallazgos incluyen confianza de la evidencia y requieren validación manual: la confianza indica hasta qué punto se ha observado directamente una condición, no si es explotable. La salida JSON sigue siendo adecuada para automatizaciones. La severidad sirve para priorizar y no demuestra explotabilidad.
+La terminal muestra un resumen priorizado, comprobaciones satisfactorias y tiempos por fase antes del detalle por módulos. Los informes HTML incorporan un resumen ejecutivo y una tabla de hallazgos ordenada por severidad; el PDF ofrece modalidades ejecutiva, técnica y completa. Los hallazgos incluyen confianza de la evidencia y requieren validación manual: la confianza indica hasta qué punto se ha observado directamente una condición, no si es explotable. La salida JSON sigue siendo adecuada para automatizaciones. También puedes generar un paquete ZIP con un informe completo en cada formato, un manifiesto y una breve guía de contenido. La severidad sirve para priorizar y no demuestra explotabilidad.
 
 moprix está orientada al reconocimiento inicial: **no** es un framework de explotación, un escáner de vulnerabilidades ni un sustituto de Nmap.
 
@@ -192,6 +192,9 @@ moprix inventory informe.json -o inventario.csv
 moprix all example.com --report-mode executive -o resumen.pdf
 moprix all example.com --report-mode technical -o tecnico.pdf
 
+# Generar un paquete ZIP con un informe completo en cada formato
+moprix all example.com -o resultados/analisis.zip
+
 # Incluir subdominios y exportar un informe PDF
 moprix all example.com --include-subdomains -o informe.pdf
 ```
@@ -200,7 +203,7 @@ moprix all example.com --include-subdomains -o informe.pdf
 
 | Opción | Descripción |
 |---|---|
-| `-o FICHERO` | Guardar informe `.pdf`, `.html`, `.json` o `.md` |
+| `-o FICHERO` | Guardar un informe `.pdf`, `.html`, `.json`, `.md` o un paquete `.zip` con los cuatro formatos |
 | `--json` | Imprimir JSON procesable por scripts |
 | `-p PUERTOS` | Seleccionar puertos, por ejemplo `22,80,443,8000-8100` |
 | `--threads N` | Configurar el número de trabajadores |

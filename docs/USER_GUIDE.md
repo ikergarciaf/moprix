@@ -75,10 +75,10 @@ moprix --help
 For a first, authorised assessment, run:
 
 ```bash
-moprix example.com -o results/assessment.pdf
+moprix example.com -o results/assessment.zip
 ```
 
-The direct command uses the quick profile. The terminal prints a prioritised summary followed by detailed module results. The PDF is written to the requested path; missing parent directories are created automatically.
+The direct command uses the quick profile. The terminal prints a prioritised summary followed by detailed module results. The ZIP file contains a full PDF, standalone HTML, JSON with the original data, Markdown, a manifest and a short contents guide. Missing output directories are created automatically. If you only need one format, use its extension, for example `-o results/assessment.pdf`.
 
 Interpret the summary as follows:
 
@@ -94,7 +94,7 @@ For automation, `--json` writes only JSON data to stdout; status messages go to 
 ```bash
 moprix example.com -o assessment.json
 moprix report assessment.json -o results/report.pdf --report-mode full
-moprix report assessment.json -o results/summary.html
+moprix report assessment.json -o results/reports.zip\nmoprix report assessment.json -o results/summary.html
 ```
 
 ## Choose how to run it

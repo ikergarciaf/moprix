@@ -183,6 +183,8 @@ _TRANSLATIONS.update({
 
 _TRANSLATIONS.update({
     "Open port": "Puerto abierto",
+    "information": "información",
+    "Information": "Información",
     "UDP was not scanned.": "UDP no se analizó.",
     "No version identified": "Versión no identificada",
     "no version identified": "versión no identificada",

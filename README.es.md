@@ -192,6 +192,9 @@ moprix inventory informe.json -o inventario.csv
 moprix all example.com --report-mode executive -o resumen.pdf
 moprix all example.com --report-mode technical -o tecnico.pdf
 
+# Generar un paquete ZIP con un informe completo en cada formato
+moprix all example.com -o resultados/analisis.zip
+
 # Incluir subdominios y exportar un informe PDF
 moprix all example.com --include-subdomains -o informe.pdf
 ```

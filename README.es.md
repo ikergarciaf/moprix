@@ -82,7 +82,7 @@ moprix
 
 Para empezar, elige **Quick scan / Análisis rápido** e introduce únicamente un dominio, IP o URL que tengas autorización para analizar.
 
-### Instalación desde código fuente (usuarios avanzados)
+### Otros métodos de instalación
 
 ### Instalación estable recomendada (pipx)
 

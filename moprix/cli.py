@@ -82,7 +82,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp=sub.add_parser("compare",help="Compare two saved moprix JSON reports")
     sp.add_argument("baseline",help="Earlier moprix JSON report")
     sp.add_argument("current",help="Newer moprix JSON report")
-    sp.add_argument("-o","--output",help="Write comparison (.pdf, .html, .json or .md)")
+    sp.add_argument("-o","--output",help="Write comparison (.pdf, .html, .json, .md or .zip)")
     sp.add_argument("--json",action="store_true",help="Print JSON to stdout")
     sp.add_argument("-q","--quiet",action="store_true",help="Suppress banner and status messages")
     sp.add_argument("--no-color",action="store_true",help="Disable colored output")
@@ -268,7 +268,7 @@ def main(argv: list[str] | None=None) -> int:
         ui.setup(False if args.no_color else None)
         try:
             if Path(args.output).suffix.lower() not in (".pdf",".html",".json",".md",".zip"):
-                raise ValueError("Output file must end in .pdf, .html, .json or .md")
+                raise ValueError("Output file must end in .pdf, .html, .json, .md or .zip")
             source=compare.load_report(args.report)
             write_output(source,args.output,args.report_mode,args.language)
             ui.status(f"Report written to {args.output}",args.quiet)

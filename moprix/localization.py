@@ -217,18 +217,18 @@ def translate_report_text(value: str, language: str = "en") -> str:
     # technical identifiers, English words and HTML/CSS (e.g. overflow-wrap,
     # info-leak, followed and INFORME).
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
-        pattern = re.compile(r"(?<!\\w)" + re.escape(source) + r"(?!\\w)")
+        pattern = re.compile(r"(?<!\w)" + re.escape(source) + r"(?!\w)")
         result = pattern.sub(lambda _match, replacement=target: replacement, result)
 
     # These observations contain dynamic counts, so translate the complete
     # sentence rather than individual English fragments.
     result = re.sub(
-        r"(\\d+) successful checks recorded",
+        r"(\d+) successful checks recorded",
         lambda m: f"Se registraron {m.group(1)} comprobaciones correctas",
         result,
     )
     result = re.sub(
-        r"(\\d+) open out of (\\d+) TCP connection attempts across (\\d+) resolved address\\(es\\)\\. UDP was not scanned\\.",
+        r"(\d+) open out of (\d+) TCP connection attempts across (\d+) resolved address\(es\)\. UDP was not scanned\.",
         lambda m: (
             f"{m.group(1)} puertos abiertos de {m.group(2)} intentos de conexión TCP "
             f"en {m.group(3)} direcciones resueltas. No se realizó análisis UDP."
@@ -238,7 +238,7 @@ def translate_report_text(value: str, language: str = "en") -> str:
     # Translate severity words as standalone tokens; never rewrite substrings
     # such as "overflow" or "followed".
     result = re.sub(
-        r"\\b(critical|high|medium|low)\\b",
+        r"\b(critical|high|medium|low)\b",
         lambda m: _TRANSLATIONS.get(m.group(1), m.group(1)),
         result,
         flags=re.I,

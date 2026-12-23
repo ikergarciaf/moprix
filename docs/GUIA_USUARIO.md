@@ -32,7 +32,7 @@ No necesitas instalar Python ni Git. El ejecutable es para Windows x64 y no est�
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.2"
 ```
 
 Si el comando no aparece, vuelve a abrir la terminal. Después ejecuta `moprix` para abrir el menú interactivo.
@@ -213,7 +213,7 @@ Puedes regenerar un informe desde un análisis JSON guardado, sin volver a escan
 
 Para exportar un PDF ejecutivo, técnico o combinado utiliza `--report-mode executive`, `--report-mode technical` o `--report-mode full` (predeterminado). Por ejemplo: `moprix all example.com --report-mode executive -o resumen.pdf`.
 
-Utiliza `-o` para guardar un informe. Se admiten las extensiones `.pdf`, `.html`, `.json` y `.md`. El PDF es el formato recomendado para entregar resultados e incluye resumen ejecutivo, hallazgos, evidencias, recomendaciones y limitaciones. El HTML se puede abrir localmente en un navegador. Utiliza `--json` para imprimir JSON por la salida estándar y procesarlo mediante scripts.
+Utiliza `-o` para guardar un informe. Se admiten las extensiones `.pdf`, `.html`, `.json`, `.md` y `.zip`. El PDF es el formato recomendado para entregar resultados e incluye resumen ejecutivo, hallazgos, evidencias, recomendaciones y limitaciones. El HTML se puede abrir localmente en un navegador. Utiliza `--json` para imprimir JSON por la salida estándar y procesarlo mediante scripts.
 
 ## Límites importantes de interpretación
 

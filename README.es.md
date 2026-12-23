@@ -71,7 +71,7 @@ Abre una terminal y ejecuta:
 sudo apt update
 sudo apt install -y git python3 python3-venv pipx
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.2"
 ```
 
 Si `moprix` no aparece inmediatamente, cierra y vuelve a abrir la terminal. Después inicia el menú con:
@@ -90,7 +90,7 @@ Instala Python 3, Git y pipx con el gestor de paquetes de tu distribución. Desp
 
 ```bash
 pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.2"
 ```
 
 Para actualizar a otra versión publicada, sustituye la etiqueta por la nueva versión. Si el comando no aparece, vuelve a abrir la terminal.

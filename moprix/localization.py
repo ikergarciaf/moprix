@@ -226,7 +226,6 @@ _TRANSLATIONS.update({
 })
 
 _TRANSLATIONS.update({
-    "info-leak": "exposición informativa",
     "Server (info-leak)": "Exposición de información del servidor",
     "Limits referrer information leaked to other sites.": "Limita la información de referencia que se comparte con otros sitios.",
     "Reveals technology:": "Revela la tecnología:",

@@ -5,7 +5,7 @@ This lab runs OWASP Juice Shop locally so you can test moprix without scanning a
 ## Requirements
 
 - Docker Engine and Docker Compose plugin.
-- Python 3.9+ with moprix installed, or a future Windows standalone build.
+- Python 3.11+ with moprix installed, or the standalone Windows executable.
 
 ## Start the target
 

@@ -298,11 +298,9 @@ Las pruebas utilizan servicios TCP, HTTP y TLS locales y respuestas DNS/HTTP sim
 Guía para contribuir: [Español](CONTRIBUTING.es.md) · [English](CONTRIBUTING.md).  
 Política de seguridad: [Español](SECURITY.es.md) · [English](SECURITY.md).
 
-## Autor y desarrollo
+## Autor
 
-Moprix es un proyecto personal creado y mantenido por **Iker García Fernández**. Su alcance, prioridades y evolución se han trabajado de forma iterativa, revisando el comportamiento de cada módulo, sus límites y la utilidad de los informes.
-
-Se han utilizado herramientas de IA como apoyo en tareas de programación, revisión y documentación. La dirección del proyecto, las decisiones sobre su alcance y su mantenimiento corresponden a su autor.
+Moprix es un proyecto personal creado y mantenido por **Iker García Fernández**.
 
 - GitHub: [@ikergarciaf](https://github.com/ikergarciaf)
 - Incidencias y propuestas: [GitHub Issues](https://github.com/ikergarciaf/moprix/issues)

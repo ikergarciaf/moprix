@@ -141,7 +141,7 @@ def test_interactive_menu_keeps_only_simple_scan_choices(monkeypatch, capsys, ch
     monkeypatch.setattr("builtins.input", lambda _prompt="": next(answers))
     monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True)
-    monkeypatch.setattr(cli, "main", lambda args: called.setdefault("args", args) or 0)
+    monkeypatch.setattr(cli, "main", lambda args: called.update(args=args) or 0)
 
     result = cli.interactive()
 
@@ -159,7 +159,7 @@ def test_interactive_menu_allows_skipping_report(monkeypatch):
     monkeypatch.setattr("builtins.input", lambda _prompt="": next(answers))
     monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True)
-    monkeypatch.setattr(cli, "main", lambda args: called.setdefault("args", args) or 0)
+    monkeypatch.setattr(cli, "main", lambda args: called.update(args=args) or 0)
 
     cli.interactive()
 

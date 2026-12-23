@@ -44,22 +44,58 @@ moprix is an initial reconnaissance tool — **not** an exploit framework, vulne
 
 ## Installation
 
-### Recommended stable installation (pipx)
+Choose the recommended route for your operating system. You do not need to clone the repository to use a published release.
 
-For a reproducible installation, use a published release tag instead of installing the moving `main` branch. The current release is `v0.15.1`:
+### Windows — easiest option
+
+1. Open [GitHub Releases](https://github.com/ikergarciaf/moprix/releases/latest).
+2. Download `moprix.exe` and `moprix.exe.sha256`.
+3. Keep both files in the same folder.
+4. Open PowerShell in that folder and verify the executable before running it:
+
+```powershell
+$expected = (Get-Content .\moprix.exe.sha256 -Raw).Trim().Split()[0]
+$actual = (Get-FileHash .\moprix.exe -Algorithm SHA256).Hash.ToLower()
+if ($actual -ne $expected) { throw "SHA-256 verification failed. Do not run the file." }
+.\moprix.exe --version
+.\moprix.exe
+```
+
+The standalone build targets Windows x64 and is not digitally signed. Windows may show a warning; verify the checksum and follow your organisation's security policies. Python and Git are not required to run this executable.
+
+### Kali Linux / Debian — recommended installation
+
+Open a terminal and run:
 
 ```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv pipx
+pipx ensurepath
 pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
 ```
 
-When a newer release is published, replace the tag with that version. To upgrade an existing pipx installation to a specific release, reinstall it with the new tag:
+If the `moprix` command is not available immediately, close and reopen the terminal. Then start the menu:
 
 ```bash
-pipx uninstall moprix
+moprix
+```
+
+For a first run, choose **Quick scan** and enter only a domain, IP address or URL you are authorised to assess.
+
+### Other installation methods
+
+#### pipx on other Linux distributions
+
+Install Python 3, Git and pipx using your distribution's package manager. Then run:
+
+```bash
+pipx ensurepath
 pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
 ```
 
-### Windows (PowerShell)
+To upgrade to another published version, replace the tag with the new version. If the command is not available, reopen the terminal.
+
+#### Windows from source
 
 ```powershell
 git clone https://github.com/ikergarciaf/moprix.git
@@ -78,11 +114,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Standalone Windows executable
-
-For each published version, download `moprix.exe` and `moprix.exe.sha256` from [GitHub Releases](https://github.com/ikergarciaf/moprix/releases). Verify the SHA-256 by comparing `(Get-FileHash moprix.exe -Algorithm SHA256).Hash` with the contents of `moprix.exe.sha256` before running it. The standalone build targets Windows x64 and is not digitally signed; follow your organisation's execution policies.
-
-### Linux / macOS
+#### Linux / macOS from source
 
 ```bash
 git clone https://github.com/ikergarciaf/moprix.git
@@ -92,26 +124,6 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e .
 moprix --help
-```
-
-### Kali Linux / Debian with pipx
-
-```bash
-sudo apt update
-sudo apt install -y git python3 python3-venv pipx
-pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
-```
-
-If the `moprix` command is not found immediately after `pipx ensurepath`, close and reopen the terminal, then run `moprix --help`.
-
-### Other Linux / macOS distributions with pipx
-
-Install Python 3, Git and pipx using your distribution's package manager, then run:
-
-```bash
-pipx ensurepath
-pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
 ```
 
 ## Usage
@@ -290,9 +302,11 @@ Tests use local TCP, HTTP and TLS services and mocked DNS/HTTP responses. They d
 Contribution guidance: [English](CONTRIBUTING.md) · [Español](CONTRIBUTING.es.md).  
 Security policy: [English](SECURITY.md) · [Español](SECURITY.es.md).
 
-## Author
+## Author and development
 
-Created and maintained by **Iker García Fernández**.
+moprix is a personal project created and maintained by **Iker García Fernández**. Its scope, priorities and development have been shaped iteratively, with attention to module behaviour, limitations and the usefulness of its reports.
+
+AI tools have been used as support for programming, review and documentation tasks. Project direction, scope decisions and ongoing maintenance remain the author's responsibility.
 
 - GitHub: [@ikergarciaf](https://github.com/ikergarciaf)
 - Issues and feature requests: [GitHub Issues](https://github.com/ikergarciaf/moprix/issues)

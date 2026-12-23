@@ -9,6 +9,34 @@ moprix es una herramienta ligera de terminal para la fase inicial de reconocimie
 - Conectividad de red con el objetivo autorizado.
 - Permiso explícito para realizar la auditoría.
 
+## Instalación recomendada para empezar
+
+### Windows
+
+1. Descarga `moprix.exe` y `moprix.exe.sha256` desde [la última versión publicada](https://github.com/ikergarciaf/moprix/releases/latest).
+2. Guarda los dos archivos en la misma carpeta.
+3. Abre PowerShell en esa carpeta y ejecuta:
+
+```powershell
+$expected = (Get-Content .\moprix.exe.sha256 -Raw).Trim().Split()[0]
+$actual = (Get-FileHash .\moprix.exe -Algorithm SHA256).Hash.ToLower()
+if ($actual -ne $expected) { throw "La verificación SHA-256 no coincide. No ejecutes el archivo." }
+.\moprix.exe
+```
+
+No necesitas instalar Python ni Git. El ejecutable es para Windows x64 y no está firmado digitalmente; comprueba el hash antes de utilizarlo.
+
+### Kali Linux / Debian
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv pipx
+pipx ensurepath
+pipx install "git+https://github.com/ikergarciaf/moprix.git@v0.15.1"
+```
+
+Si el comando no aparece, vuelve a abrir la terminal. Después ejecuta `moprix` para abrir el menú interactivo.
+
 ## Instalación desde el código fuente
 
 ### Windows (PowerShell)

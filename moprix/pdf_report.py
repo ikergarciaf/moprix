@@ -15,6 +15,7 @@ from reportlab.platypus import (
     KeepTogether, HRFlowable,
 )
 from xml.sax.saxutils import escape
+from moprix import __version__
 from moprix.localization import translate_report_text
 
 
@@ -317,7 +318,7 @@ def render_pdf(data: dict, mode: str = "full", language: str = "en") -> bytes:
         HRFlowable(width="100%", thickness=2, color=TEAL, spaceAfter=5*mm),
         Paragraph("Assessment target", styles["h2"]),
         Paragraph(escape(_plain(data.get("target", "Unknown target"))), styles["h1"]),
-        Paragraph("Generated: {} &nbsp;&nbsp; | &nbsp;&nbsp; Tool version: {}".format(escape(_plain(generated)), escape(_plain(data.get("version", "unknown")))), styles["small"]),
+        Paragraph("Generated: {} &nbsp;&nbsp; | &nbsp;&nbsp; Scan data version: {} &nbsp;&nbsp; | &nbsp;&nbsp; Report renderer version: {}".format(escape(_plain(generated)), escape(_plain(data.get("version", "unknown"))), escape(_plain(__version__))), styles["small"]),
         Spacer(1, 5*mm),
     ]
 

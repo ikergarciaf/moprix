@@ -2,7 +2,7 @@
 from __future__ import annotations
 import copy, hashlib, html, json, re
 from datetime import datetime, timezone
-from moprix import ui, localization
+from moprix import __version__, ui, localization
 
 def _stable_finding_id(section: str, item: dict) -> str:
     if section == "headers":
@@ -85,7 +85,7 @@ def to_markdown(data: dict, language: str = "en") -> str:
     findings, passed, observations = _collect_report_data(data)
     counts = {level: sum(1 for item in findings if item.get("severity") == level)
               for level in ("critical", "high", "medium", "low")}
-    lines=[f"# moprix report: {data.get('target','')}","",f"_Generated: {data.get('generated','')}_",""]
+    lines=[f"# moprix report: {data.get('target','')}","",f"_Generated: {data.get('generated','')}_",f"_Scan data version: {data.get('version','unknown')} · Report renderer version: {__version__}_",""]
     lines += ["", "## Executive summary", "",
               f"- Findings: {len(findings)} (critical: {counts['critical']}, high: {counts['high']}, medium: {counts['medium']}, low: {counts['low']})",
               f"- Successful checks: {len(passed)}",
@@ -203,6 +203,9 @@ def to_markdown(data: dict, language: str = "en") -> str:
 
 def to_html(data: dict, language: str = "en") -> str:
     esc=html.escape
+    def tr(value):
+        """Translate dynamic report text before HTML escaping it."""
+        return esc(localization.translate_report_text(str(value if value is not None else ""), language))
     findings_summary, passed_summary, observations_summary = _collect_report_data(data)
     from moprix.pdf_report import _header_recommendation, _finding_impact
     title=esc(str(data.get("target","Unknown target")))
@@ -246,10 +249,10 @@ def to_html(data: dict, language: str = "en") -> str:
     if h:
         if h.get("error"): content="<p class='error'>"+esc(h["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["detail"])+"</td><td>"+esc(x.get("confidence","medium").upper())+"</td><td>Requires manual validation</td><td>"+esc(_finding_impact("headers", x))+"</td></tr>" for x in h.get("findings",[]))
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+tr(x["detail"])+"</td><td>"+esc(x.get("confidence","medium").upper())+"</td><td>Requires manual validation</td><td>"+tr(_finding_impact("headers", x))+"</td></tr>" for x in h.get("findings",[]))
             content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Finding ID</th><th>Severity</th><th>Header</th><th>Status</th><th>Observed detail</th><th>Evidence confidence</th><th>Validation</th><th>What this means</th></tr>{rows or '<tr><td colspan=8>No findings.</td></tr>'}</table>"
         if not h.get("error"):
-            recommendations = "".join("<li><strong>"+esc(x.get("header", "HTTP header"))+":</strong> "+esc(_header_recommendation(x))+"</li>" for x in h.get("findings", []))
+            recommendations = "".join("<li><strong>"+esc(x.get("header", "HTTP header"))+":</strong> "+tr(_header_recommendation(x))+"</li>" for x in h.get("findings", []))
             if recommendations:
                 content += "<h3>Recommended actions</h3><ul>"+recommendations+"</ul>"
         cards.append("<section><h2>HTTP security headers</h2>"+content+"</section>")
@@ -257,7 +260,7 @@ def to_html(data: dict, language: str = "en") -> str:
     if w:
         if w.get("error"): content="<p class='error'>"+esc(w["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+esc(x.get("detail",""))+"</td><td>"+esc(x.get("confidence","medium").upper())+"</td><td>"+esc(x.get("evidence","Observed during the web configuration check."))+"</td><td>Requires manual validation</td><td>"+esc(_finding_impact("web", x))+"</td><td>"+esc(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+tr(x.get("detail",""))+"</td><td>"+esc(x.get("confidence","medium").upper())+"</td><td>"+esc(x.get("evidence","Observed during the web configuration check."))+"</td><td>Requires manual validation</td><td>"+tr(_finding_impact("web", x))+"</td><td>"+tr(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
             notes="".join("<li>"+esc(x)+"</li>" for x in w.get("observations",[]))
             content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Finding ID</th><th>Severity</th><th>Check</th><th>Observed detail</th><th>Evidence confidence</th><th>Evidence</th><th>Validation</th><th>What this means</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=9>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
         cards.append("<section><h2>Web configuration assessment</h2>"+content+"</section>")
@@ -280,7 +283,7 @@ def to_html(data: dict, language: str = "en") -> str:
             items=[("Negotiated protocol",t.get("protocol")),("Cipher",t.get("cipher")),("Subject",t.get("subject")),("Issuer",t.get("issuer")),("Certificate expiry",t.get("not_after")),("Days remaining",t.get("days_left")),("Trusted by system CA store",t.get("trusted"))]
             dl="".join(f"<dt>{esc(k)}</dt><dd>{esc(str(v))}</dd>" for k,v in items)
             from moprix.pdf_report import _tls_recommendation, _finding_impact
-            findings="".join(f"<li><code>{esc(x.get('id','MOP-UNKNOWN'))}</code> <b>{esc(x['severity'].upper())}</b> — {esc(x['issue'])}<p><strong>Evidence confidence:</strong> {esc(x.get('confidence','medium').upper())} · <strong>Validation:</strong> Requires manual validation</p><p><strong>Evidence:</strong> {esc(t.get('host', data.get('target','unknown')))}:{t.get('port',443)} · {esc(str(t.get('protocol','unknown')))} / {esc(str(t.get('cipher','unknown')))}</p><p><strong>What this means:</strong> {esc(_finding_impact('tls', x))}</p><p><strong>Recommended action:</strong> {esc(_tls_recommendation(x['issue']))}</p></li>" for x in t.get("findings",[]))
+            findings="".join(f"<li><code>{esc(x.get('id','MOP-UNKNOWN'))}</code> <b>{esc(x['severity'].upper())}</b> — {tr(x['issue'])}<p><strong>Evidence confidence:</strong> {esc(x.get('confidence','medium').upper())} · <strong>Validation:</strong> Requires manual validation</p><p><strong>Evidence:</strong> {esc(t.get('host', data.get('target','unknown')))}:{t.get('port',443)} · {esc(str(t.get('protocol','unknown')))} / {esc(str(t.get('cipher','unknown')))}</p><p><strong>What this means:</strong> {tr(_finding_impact('tls', x))}</p><p><strong>Recommended action:</strong> {tr(_tls_recommendation(x['issue']))}</p></li>" for x in t.get("findings",[]))
             content=f"<dl>{dl}</dl><h3>Findings</h3><ul>{findings or '<li>No findings based on collected data.</li>'}</ul><p class='muted'>Only the negotiated protocol is reported; supported legacy versions are not exhaustively tested.</p>"
         cards.append("<section><h2>TLS inspection</h2>"+content+"</section>")
     fp=data.get("fingerprint")
@@ -312,7 +315,7 @@ main{max-width:1080px;margin:48px auto;padding:0 24px}header{padding:30px 0 24px
 .brand{color:#65d5c4;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}h1{font-size:clamp(28px,5vw,42px);margin:8px 0}
 .meta,.muted{color:#9aabc4}section{background:#121a2b;border:1px solid #26334a;border-radius:14px;padding:24px;margin:22px 0}
 code{color:#65d5c4;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}th,td{padding:11px 13px;text-align:left;border-bottom:1px solid #26334a;vertical-align:top}th{color:#9aabc4;font-size:12px;text-transform:uppercase}.error{color:#ff8585}.warning{border-left:3px solid #d69e36;background:#2b2417;padding:12px 16px;margin:12px 0;color:#f4d28a}.warning ul{margin:6px 0}footer{color:#9aabc4;font-size:12px;padding:24px 0 50px}</style></head>
-<body><main><header><div class="brand">moprix · Security assessment</div><h1>"""+title+"""</h1><div class="meta">Generated """+esc(str(data.get("generated","")))+""" · Version """+esc(str(data.get("version","")))+"""</div></header>"""+ "".join(cards)+"""<footer>moprix provides reconnaissance observations, not a guarantee of security. Validate findings manually and only assess systems with explicit authorization.</footer></main></body></html>"""
+<body><main><header><div class="brand">moprix · Security assessment</div><h1>"""+title+"""</h1><div class="meta">Generated """+esc(str(data.get("generated","")))+""" · Scan data version """+esc(str(data.get("version","unknown")))+""" · Report renderer version """+esc(__version__)+"""</div></header>"""+ "".join(cards)+"""<footer>moprix provides reconnaissance observations, not a guarantee of security. Validate findings manually and only assess systems with explicit authorization.</footer></main></body></html>"""
     return localization.translate_report_text(html_doc, language)
 
 def _terminal_summary(data: dict) -> list[str]:

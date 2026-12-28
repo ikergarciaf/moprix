@@ -50,6 +50,8 @@ _TRANSLATIONS = {
     "Observation": "Observación",
     "Assessment target": "Objetivo evaluado",
     "Generated": "Generado",
+    "Scan data version": "Versión de los datos del análisis",
+    "Report renderer version": "Versión del generador del informe",
     "SECURITY ASSESSMENT REPORT": "INFORME DE EVALUACIÓN DE SEGURIDAD",
     "EXECUTIVE SECURITY REPORT": "INFORME EJECUTIVO DE SEGURIDAD",
     "TECHNICAL SECURITY REPORT": "INFORME TÉCNICO DE SEGURIDAD",
@@ -331,7 +333,7 @@ def translate_report_text(value: str, language: str = "en") -> str:
     # technical identifiers, English words and HTML/CSS (e.g. overflow-wrap,
     # info-leak, followed and INFORME).
     for source, target in sorted(_TRANSLATIONS.items(), key=lambda item: len(item[0]), reverse=True):
-        pattern = re.compile(r"(?<!\w)" + re.escape(source) + r"(?!\w)")
+        pattern = re.compile(r"(?<![A-Za-z0-9-])" + re.escape(source) + r"(?![A-Za-z0-9-])")
         result = pattern.sub(lambda _match, replacement=target: replacement, result)
 
     # Translate severity words as standalone tokens; never rewrite substrings

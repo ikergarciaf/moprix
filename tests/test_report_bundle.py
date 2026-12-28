@@ -12,7 +12,7 @@ def test_zip_bundle_contains_one_complete_report_per_format(tmp_path, monkeypatc
     monkeypatch.setattr(report, "to_markdown", lambda data, language: "# Full report")
 
     output = tmp_path / "results" / "assessment.zip"
-    cli.write_output({"target": "example.test", "generated_at": "2026-12-23T12:00:00Z"}, str(output))
+    cli.write_output({"target": "example.test", "version": "0.15.3", "generated": "2026-12-23T12:00:00Z"}, str(output))
 
     assert output.is_file()
     with zipfile.ZipFile(output) as archive:

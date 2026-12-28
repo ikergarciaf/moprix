@@ -137,3 +137,43 @@ def test_spanish_markdown_translates_port_observations_without_corrupting_terms(
     assert "No se realizó análisis UDP." in rendered
     assert "información" in rendered
     assert "informativarmación" not in rendered
+
+ 
+def test_spanish_html_translates_dynamic_finding_content_and_versions():
+    data = report.build(
+        "example.test",
+        headers={
+            "url": "https://example.test", "status": 200, "grade": "F", "score": 20,
+            "findings": [{
+                "severity": "medium", "header": "X-Content-Type-Options",
+                "status": "missing",
+                "detail": "Stops MIME sniffing (should be 'nosniff').",
+            }],
+        },
+        web={
+            "url": "https://example.test/", "status": 200, "options_status": 200,
+            "cookies_checked": 1,
+            "findings": [{
+                "severity": "medium", "title": "Cookie missing security attributes",
+                "detail": "Cookie 'session' does not include: Secure.",
+                "recommendation": "Set Secure on HTTPS cookies. Use HttpOnly for session/authentication cookies that do not need JavaScript access; assess CSRF-token cookies against the framework's documented design. Set an appropriate SameSite value (Lax or Strict where compatible).",
+            }],
+        },
+    )
+
+    rendered = report.to_html(data, language="es")
+
+    assert '<html lang="es">' in rendered
+    assert "Evita la interpretación incorrecta del tipo MIME" in rendered
+    assert "Algunos navegadores podrían intentar deducir" in rendered
+    assert "Configure Secure en las cookies transmitidas por HTTPS" in rendered
+    assert "Stops MIME sniffing" not in rendered
+    assert "Set Secure on HTTPS cookies" not in rendered
+    assert "Versión de los datos del análisis" in rendered
+    assert "Versión del generador del informe" in rendered
+
+
+def test_spanish_markdown_translates_disclaimer_inside_emphasis():
+    rendered = report.to_markdown(sample_report(), language="es")
+    assert "Reconocimiento basado únicamente en información observable desde el exterior" in rendered
+    assert "Externally observable reconnaissance only" not in rendered

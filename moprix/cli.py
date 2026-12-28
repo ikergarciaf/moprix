@@ -1,6 +1,7 @@
 """Command line interface for moprix."""
 from __future__ import annotations
 import argparse, ipaddress, io, json, sys, zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from moprix import __version__, compare, completions, crawler, fingerprint, headers, inventory, ports, profiles, report, subdomains, tls, ui, web_assessment
@@ -105,6 +106,9 @@ def render_report_bundle(data: dict, report_mode: str="full", language: str="es"
     manifest = {
         "target": data.get("target"),
         "generated_at": data.get("generated"),
+        "assessment_version": data.get("version", "unknown"),
+        "report_renderer_version": __version__,
+        "package_created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "language": language,
         "pdf_mode": report_mode,
         "files": list(files),
@@ -113,6 +117,7 @@ def render_report_bundle(data: dict, report_mode: str="full", language: str="es"
         "Moprix - paquete de informes\n"
         "================================\n\n"
         "Este paquete contiene el mismo análisis en cuatro formatos.\n"
+        f"Evaluación original: Moprix {data.get('version', 'desconocido')}. Generador de informes: Moprix {__version__}.\n"
         "- informe.pdf: documento completo para lectura y entrega.\n"
         "- informe.html: versión web independiente.\n"
         "- informe.json: datos estructurados para reutilización.\n"

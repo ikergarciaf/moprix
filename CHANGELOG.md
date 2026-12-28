@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.4 - 2026-12-28
+
+- Fixed Spanish HTML report translations for dynamic finding details, impact descriptions and remediation guidance.
+- Translated the Markdown disclaimer consistently and clarified source assessment versus report renderer versions in PDF, HTML and ZIP metadata.
+- Added report-generation timestamp and renderer version to bundle manifests and documented provenance in README.txt.
+- Expanded regression coverage for Spanish report output and bundle metadata.
+
 ## 0.15.3 - 2026-12-23
 
 - Fixed ZIP output validation for scan commands so it matches the report bundle renderer.

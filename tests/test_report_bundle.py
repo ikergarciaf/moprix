@@ -27,6 +27,9 @@ def test_zip_bundle_contains_one_complete_report_per_format(tmp_path, monkeypatc
         assert manifest["target"] == "example.test"
         assert manifest["language"] == "es"
         assert manifest["pdf_mode"] == "full"
+        assert manifest["assessment_version"] == "0.15.3"
+        assert manifest["report_renderer_version"] == cli.__version__
+        assert manifest["package_created_at"]
 
 
 def test_report_cli_accepts_zip_output():

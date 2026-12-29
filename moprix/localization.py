@@ -320,6 +320,15 @@ _TRANSLATIONS.update({
     "redirects followed": "redirecciones seguidas",
 })
 
+
+_TRANSLATIONS.update({
+    "no eligible field names detected": "no se detectaron nombres de campos aptos",
+    "info-leak": "exposición de información",
+    "depth": "profundidad",
+    "Note:": "Nota:",
+    "moprix provides reconnaissance observations, not a guarantee of security. Validate findings manually and only assess systems with explicit authorization.": "moprix ofrece observaciones de reconocimiento, no una garantía de seguridad. Valide los hallazgos manualmente y evalúe únicamente sistemas con autorización explícita.",
+})
+
 def translate_report_text(value: str, language: str = "en") -> str:
     """Translate complete report labels and phrases without altering technical data."""
     if language not in ("es", "en"):

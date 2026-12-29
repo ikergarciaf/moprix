@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.5 - 2026-12-29
+
+- Completed Spanish localization of PDF, HTML and Markdown report summaries and crawler labels.
+- Added regression coverage for mixed-language report output and preserved technical identifiers.
+
 ## 0.15.4 - 2026-12-28
 
 - Fixed Spanish HTML report translations for dynamic finding details, impact descriptions and remediation guidance.

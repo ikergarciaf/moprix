@@ -357,7 +357,7 @@ def translate_report_text(value: str, language: str = "en") -> str:
 
     # Translate report-specific compound summaries before their individual labels.
     result = re.sub(
-        r"(\\d+) findings \\(([^)]*)\\) and (\\d+) successful checks recorded\\.",
+        r"(\d+) findings \(([^)]*)\) and (\d+) successful checks recorded\.",
         lambda m: (
             f"{m.group(1)} hallazgos ({m.group(2).replace('informational/other', 'informativo/otros')}) "
             f"y {m.group(3)} comprobaciones correctas registradas."
@@ -365,12 +365,12 @@ def translate_report_text(value: str, language: str = "en") -> str:
         result,
     )
     result = re.sub(
-        r"Grade ([A-F]) \\(score (\\d+)/100\\) for (https?://\\S+)",
+        r"Grade ([A-F]) \(score (\d+)/100\) for (https?://\S+)",
         lambda m: f"Calificación {m.group(1)} (puntuación {m.group(2)}/100) para {m.group(3)}",
         result,
     )
     result = re.sub(
-        r"(\\d+) cookies inspected; GET status (\\d+); OPTIONS status (\\d+); redirects followed: (\\d+)\\.",
+        r"(\d+) cookies inspected; GET status (\d+); OPTIONS status (\d+); redirects followed: (\d+)\.",
         lambda m: (
             f"Cookies inspeccionadas: {m.group(1)}; estado GET: {m.group(2)}; "
             f"estado OPTIONS: {m.group(3)}; redirecciones seguidas: {m.group(4)}."

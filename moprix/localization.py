@@ -329,6 +329,15 @@ def translate_report_text(value: str, language: str = "en") -> str:
 
     result = value
     # Translate dynamic sentences before their component labels are replaced.
+    # Translate the combined PDF summary before the generic successful-check pattern.
+    result = re.sub(
+        r"(\d+) findings \(([^)]*)\) and (\d+) successful checks recorded\.",
+        lambda m: (
+            f"{m.group(1)} hallazgos ({m.group(2).replace('informational/other', 'informativo/otros')}) "
+            f"y {m.group(3)} comprobaciones correctas registradas."
+        ),
+        result,
+    )
     result = re.sub(
         r"(\d+) successful checks recorded",
         lambda m: (

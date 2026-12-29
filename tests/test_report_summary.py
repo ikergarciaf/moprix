@@ -177,3 +177,28 @@ def test_spanish_markdown_translates_disclaimer_inside_emphasis():
     rendered = report.to_markdown(sample_report(), language="es")
     assert "Reconocimiento basado únicamente en información observable desde el exterior" in rendered
     assert "Externally observable reconnaissance only" not in rendered
+
+
+
+def test_spanish_reports_translate_remaining_labels_and_compound_summaries():
+    from moprix.localization import translate_report_text
+
+    source = (
+        "9 findings (0 informational/other) and 4 successful checks recorded.\\n"
+        "Grade F (score 7/100) for https://example.test\\n"
+        "2 cookies inspected; GET status 200; OPTIONS status 200; redirects followed: 0.\\n"
+        "Forms (not submitted) · Field names · Redirects (not followed) · Linked resources · Depth\\n"
+        "No findings based on collected data. · Server (info-leak)"
+    )
+    rendered = translate_report_text(source, "es")
+
+    assert "9 hallazgos (0 informativo/otros) y 4 comprobaciones correctas registradas." in rendered
+    assert "Calificación F (puntuación 7/100) para https://example.test" in rendered
+    assert "Cookies inspeccionadas: 2; estado GET: 200; estado OPTIONS: 200; redirecciones seguidas: 0." in rendered
+    assert "Formularios (no enviados)" in rendered
+    assert "Nombres de campos" in rendered
+    assert "Redirecciones (no seguidas)" in rendered
+    assert "Recursos enlazados" in rendered
+    assert "Profundidad" in rendered
+    assert "No se registraron hallazgos según los datos recopilados." in rendered
+    assert "Exposición de información del servidor" in rendered

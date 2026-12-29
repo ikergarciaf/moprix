@@ -300,7 +300,6 @@ _TRANSLATIONS.update({
     "Security assessment": "Evaluación de seguridad",
     "Grade": "Calificación",
     "score": "puntuación",
-    "for": "para",
     "Forms (not submitted)": "Formularios (no enviados)",
     "Field names": "Nombres de campos",
     "Redirects (not followed)": "Redirecciones (no seguidas)",

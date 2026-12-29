@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.6 - 2026-12-29
+
+- Completed Spanish localization for crawler form observations, depth labels, finding status values and HTML footer text.
+- Routed dynamic HTML finding statuses and technical observations through the report translator.
+- Added regression tests for the remaining mixed-language report strings.
+
+
 ## 0.15.5 - 2026-12-29
 
 - Completed Spanish localization of PDF, HTML and Markdown report summaries and crawler labels.

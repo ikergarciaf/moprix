@@ -249,7 +249,7 @@ def to_html(data: dict, language: str = "en") -> str:
     if h:
         if h.get("error"): content="<p class='error'>"+esc(h["error"])+"</p>"
         else:
-            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+esc(x["status"])+"</td><td>"+tr(x["detail"])+"</td><td>"+esc(x.get("confidence","medium").upper())+"</td><td>Requires manual validation</td><td>"+tr(_finding_impact("headers", x))+"</td></tr>" for x in h.get("findings",[]))
+            rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x["severity"].upper())+"</td><td>"+esc(x["header"])+"</td><td>"+tr(x["status"])+"</td><td>"+tr(x["detail"])+"</td><td>"+esc(x.get("confidence","medium").upper())+"</td><td>Requires manual validation</td><td>"+tr(_finding_impact("headers", x))+"</td></tr>" for x in h.get("findings",[]))
             content=f"<p><strong>Grade {esc(h['grade'])}</strong> · {h['score']}/100 · HTTP {h.get('status','?')} · <code>{esc(h.get('url',''))}</code></p><table><tr><th>Finding ID</th><th>Severity</th><th>Header</th><th>Status</th><th>Observed detail</th><th>Evidence confidence</th><th>Validation</th><th>What this means</th></tr>{rows or '<tr><td colspan=8>No findings.</td></tr>'}</table>"
         if not h.get("error"):
             recommendations = "".join("<li><strong>"+esc(x.get("header", "HTTP header"))+":</strong> "+tr(_header_recommendation(x))+"</li>" for x in h.get("findings", []))
@@ -261,7 +261,7 @@ def to_html(data: dict, language: str = "en") -> str:
         if w.get("error"): content="<p class='error'>"+esc(w["error"])+"</p>"
         else:
             rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+tr(x.get("detail",""))+"</td><td>"+esc(x.get("confidence","medium").upper())+"</td><td>"+esc(x.get("evidence","Observed during the web configuration check."))+"</td><td>Requires manual validation</td><td>"+tr(_finding_impact("web", x))+"</td><td>"+tr(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
-            notes="".join("<li>"+esc(x)+"</li>" for x in w.get("observations",[]))
+            notes="".join("<li>"+tr(x)+"</li>" for x in w.get("observations",[]))
             content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Finding ID</th><th>Severity</th><th>Check</th><th>Observed detail</th><th>Evidence confidence</th><th>Evidence</th><th>Validation</th><th>What this means</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=9>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
         cards.append("<section><h2>Web configuration assessment</h2>"+content+"</section>")
     cr=data.get("crawl")
@@ -305,7 +305,7 @@ def to_html(data: dict, language: str = "en") -> str:
         cards.append("<section><h2>Successful checks</h2><ul>"+"".join("<li>PASS — "+esc(item)+"</li>" for item in passed_summary)+"</ul></section>")
     if observations_summary:
         cards.append("<section><h2>Technical observations</h2><table><tr><th>Area</th><th>Observation</th></tr>"+
-                     "".join("<tr><td>"+esc(area)+"</td><td>"+esc(detail)+"</td></tr>" for area, detail in observations_summary)+
+                     "".join(" <tr><td>"+tr(area)+"</td><td>"+tr(detail)+"</td></tr>" for area, detail in observations_summary)+
                      "</table></section>")
     cards.append("<section><h2>Scope, limitations and interpretation</h2><p>Only the modules and checks shown in this report were executed. Open ports and technology banners are exposure observations, not vulnerabilities by themselves. Fingerprints may be incomplete or inaccurate. Findings require manual validation in the context of the application and authorised scope.</p><p>Severity labels are prioritisation guidance, not confirmation that a vulnerability is exploitable. Evidence confidence describes how directly the observed condition was measured, not whether it can be exploited. Every finding requires manual validation. Actual risk depends on exposure, application context, data sensitivity and compensating controls.</p><p>moprix does not exploit vulnerabilities, perform credential attacks, validate CVEs, or execute intrusive application tests.</p></section>")
     html_doc = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

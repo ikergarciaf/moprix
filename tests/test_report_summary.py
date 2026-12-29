@@ -184,10 +184,10 @@ def test_spanish_reports_translate_remaining_labels_and_compound_summaries():
     from moprix.localization import translate_report_text
 
     source = (
-        "9 findings (0 informational/other) and 4 successful checks recorded.\\n"
-        "Grade F (score 7/100) for https://example.test\\n"
-        "2 cookies inspected; GET status 200; OPTIONS status 200; redirects followed: 0.\\n"
-        "Forms (not submitted) · Field names · Redirects (not followed) · Linked resources · Depth\\n"
+        "9 findings (0 informational/other) and 4 successful checks recorded.\n"
+        "Grade F (score 7/100) for https://example.test\n"
+        "2 cookies inspected; GET status 200; OPTIONS status 200; redirects followed: 0.\n"
+        "Forms (not submitted) · Field names · Redirects (not followed) · Linked resources · Depth\n"
         "No findings based on collected data. · Server (info-leak)"
     )
     rendered = translate_report_text(source, "es")

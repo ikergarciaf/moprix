@@ -364,15 +364,6 @@ def translate_report_text(value: str, language: str = "en") -> str:
         result,
     )
 
-    # Translate report-specific compound summaries before their individual labels.
-    result = re.sub(
-        r"(\d+) findings \(([^)]*)\) and (\d+) successful checks recorded\.",
-        lambda m: (
-            f"{m.group(1)} hallazgos ({m.group(2).replace('informational/other', 'informativo/otros')}) "
-            f"y {m.group(3)} comprobaciones correctas registradas."
-        ),
-        result,
-    )
     result = re.sub(
         r"Grade ([A-F]) \(score (\d+)/100\) for (https?://\S+)",
         lambda m: f"Calificación {m.group(1)} (puntuación {m.group(2)}/100) para {m.group(3)}",

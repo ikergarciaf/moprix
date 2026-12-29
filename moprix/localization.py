@@ -294,6 +294,32 @@ _TRANSLATIONS.update({
     "across": "en",
 })
 
+
+_TRANSLATIONS.update({
+    "moprix assessment": "informe moprix",
+    "Security assessment": "Evaluación de seguridad",
+    "Grade": "Calificación",
+    "score": "puntuación",
+    "Forms (not submitted)": "Formularios (no enviados)",
+    "Field names": "Nombres de campos",
+    "Redirects (not followed)": "Redirecciones (no seguidas)",
+    "Linked resources": "Recursos enlazados",
+    "Depth": "Profundidad",
+    "Method": "Método",
+    "Action": "Acción",
+    "Title": "Título",
+    "forms": "formularios",
+    "fields": "campos",
+    "submitted: no": "enviado: no",
+    "not followed": "no seguida",
+    "No findings based on collected data.": "No se registraron hallazgos según los datos recopilados.",
+    "No findings recorded.": "No se registraron hallazgos.",
+    "No findings.": "Sin hallazgos.",
+    "Server (info-leak)": "Exposición de información del servidor",
+    "cookies inspected": "cookies inspeccionadas",
+    "redirects followed": "redirecciones seguidas",
+})
+
 def translate_report_text(value: str, language: str = "en") -> str:
     """Translate complete report labels and phrases without altering technical data."""
     if language not in ("es", "en"):
@@ -303,6 +329,15 @@ def translate_report_text(value: str, language: str = "en") -> str:
 
     result = value
     # Translate dynamic sentences before their component labels are replaced.
+    # Translate the combined PDF summary before the generic successful-check pattern.
+    result = re.sub(
+        r"(\d+) findings \(([^)]*)\) and (\d+) successful checks recorded\.",
+        lambda m: (
+            f"{m.group(1)} hallazgos ({m.group(2).replace('informational/other', 'informativo/otros')}) "
+            f"y {m.group(3)} comprobaciones correctas registradas."
+        ),
+        result,
+    )
     result = re.sub(
         r"(\d+) successful checks recorded",
         lambda m: (
@@ -325,6 +360,20 @@ def translate_report_text(value: str, language: str = "en") -> str:
         lambda m: (
             f"Las solicitudes se realizaron secuencialmente con un intervalo mínimo de {m.group(1)} segundos. "
             f"Formularios enviados: {m.group(2)}; redirecciones seguidas: {m.group(3)}."
+        ),
+        result,
+    )
+
+    result = re.sub(
+        r"Grade ([A-F]) \(score (\d+)/100\) for (https?://\S+)",
+        lambda m: f"Calificación {m.group(1)} (puntuación {m.group(2)}/100) para {m.group(3)}",
+        result,
+    )
+    result = re.sub(
+        r"(\d+) cookies inspected; GET status (\d+); OPTIONS status (\d+); redirects followed: (\d+)\.",
+        lambda m: (
+            f"Cookies inspeccionadas: {m.group(1)}; estado GET: {m.group(2)}; "
+            f"estado OPTIONS: {m.group(3)}; redirecciones seguidas: {m.group(4)}."
         ),
         result,
     )

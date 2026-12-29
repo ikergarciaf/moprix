@@ -261,7 +261,7 @@ def to_html(data: dict, language: str = "en") -> str:
         if w.get("error"): content="<p class='error'>"+esc(w["error"])+"</p>"
         else:
             rows="".join("<tr><td>"+esc(x.get("id","MOP-UNKNOWN"))+"</td><td>"+esc(x.get("severity","info").upper())+"</td><td>"+esc(x.get("title",""))+"</td><td>"+tr(x.get("detail",""))+"</td><td>"+esc(x.get("confidence","medium").upper())+"</td><td>"+esc(x.get("evidence","Observed during the web configuration check."))+"</td><td>Requires manual validation</td><td>"+tr(_finding_impact("web", x))+"</td><td>"+tr(x.get("recommendation",""))+"</td></tr>" for x in w.get("findings",[]))
-            notes="".join("<li>"+esc(x)+"</li>" for x in w.get("observations",[]))
+            notes="".join("<li>"+tr(x)+"</li>" for x in w.get("observations",[]))
             content=f"<p><code>{esc(w.get('url',''))}</code> · GET {w.get('status','?')} · OPTIONS {w.get('options_status','?')} · Cookies inspected: {w.get('cookies_checked',0)}</p><table><tr><th>Finding ID</th><th>Severity</th><th>Check</th><th>Observed detail</th><th>Evidence confidence</th><th>Evidence</th><th>Validation</th><th>What this means</th><th>Recommendation</th></tr>{rows or '<tr><td colspan=9>No findings recorded.</td></tr>'}</table><ul>{notes}</ul>"
         cards.append("<section><h2>Web configuration assessment</h2>"+content+"</section>")
     cr=data.get("crawl")
